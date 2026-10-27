@@ -124,6 +124,14 @@ td.f { font-family: var(--mono); font-size: 0.95rem; color: var(--accent); }
 .script button[aria-pressed="true"] { background: var(--accent); color: var(--surface); }
 .script button:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
 .tr { color: var(--muted); font-size: 0.9em; }
+.trn { display: block; font-family: var(--body); font-size: 0.8rem; color: var(--muted); font-weight: 400; text-transform: none; letter-spacing: 0; }
+.trn.in { display: inline; font-size: 0.92em; }
+.inf { display: block; font-family: var(--mono); font-size: 0.85rem; color: var(--ink); text-transform: none; letter-spacing: 0; font-weight: 500; }
+.trn-tg { align-self: flex-start; display: inline-flex; gap: 6px; align-items: center; font-size: 0.9rem; color: var(--muted); cursor: pointer; }
+:has(> .trn-tg input:not(:checked)) .trn { display: none; }
+@media (max-width: 420px) { .cheat-body:has(> .trn-tg) :is(td, th), section.rule:has(> .trn-tg) :is(td, th) { padding-left: 3px; padding-right: 3px; } .cheat-body:has(> .trn-tg) td.f, section.rule:has(> .trn-tg) td.f { font-size: 0.82rem; } }
+.cheat-body:has(> .trn-tg) :is(td, th) { white-space: normal; }
+.inf-note { display: block; text-transform: none; letter-spacing: 0; font-size: 0.72rem; font-weight: 400; }
 .parse { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; }
 .parse-h { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -209,27 +217,28 @@ header details.cheat { margin-top: 10px; }
   <details class="cheat" id="cheat">
     <summary>Шпаргалка: se и порядок слов</summary>
     <div class="cheat-body">
+      <label class="trn-tg"><input type="checkbox" checked> Показывать перевод</label>
       <div class="tbl">
         <table>
-          <thead><tr><th>Кто</th><th>zvati se</th><th>buditi se</th></tr></thead>
+          <thead><tr><th>Инфинитив<span class="inf-note">начальная форма глагола</span></th><th><span class="inf">zvati se</span><span class="trn">называться</span></th><th><span class="inf">buditi se</span><span class="trn">просыпаться</span></th></tr></thead>
           <tbody>
-            <tr><td>ja <span class="tr">(я)</span></td><td class="f">zovem se</td><td class="f">budim se</td></tr>
-            <tr><td>ti <span class="tr">(ты)</span></td><td class="f">zoveš se</td><td class="f">budiš se</td></tr>
-            <tr><td>on / ona / ono <span class="tr">(он / она / оно)</span></td><td class="f">zove se</td><td class="f">budi se</td></tr>
-            <tr><td>mi <span class="tr">(мы)</span></td><td class="f">zovemo se</td><td class="f">budimo se</td></tr>
-            <tr><td>vi <span class="tr">(вы)</span></td><td class="f">zovete se</td><td class="f">budite se</td></tr>
-            <tr><td>oni / one / ona <span class="tr">(они)</span></td><td class="f">zovu se</td><td class="f">bude se</td></tr>
+            <tr><td>ja <span class="tr">(я)</span></td><td class="f">zovem se<span class="trn">меня зовут</span></td><td class="f">budim se<span class="trn">просыпаюсь</span></td></tr>
+            <tr><td>ti <span class="tr">(ты)</span></td><td class="f">zoveš se<span class="trn">тебя зовут</span></td><td class="f">budiš se<span class="trn">просыпаешься</span></td></tr>
+            <tr><td>on / ona / ono <span class="tr">(он / она / оно)</span></td><td class="f">zove se<span class="trn">его / её зовут</span></td><td class="f">budi se<span class="trn">просыпается</span></td></tr>
+            <tr><td>mi <span class="tr">(мы)</span></td><td class="f">zovemo se<span class="trn">нас зовут</span></td><td class="f">budimo se<span class="trn">просыпаемся</span></td></tr>
+            <tr><td>vi <span class="tr">(вы)</span></td><td class="f">zovete se<span class="trn">вас зовут</span></td><td class="f">budite se<span class="trn">просыпаетесь</span></td></tr>
+            <tr><td>oni / one / ona <span class="tr">(они)</span></td><td class="f">zovu se<span class="trn">их зовут</span></td><td class="f">bude se<span class="trn">просыпаются</span></td></tr>
           </tbody>
         </table>
       </div>
       <ul class="rules">
-        <li><b>se</b> = русское «-ся» или «себя», но в сербском это отдельное слово, и оно одно для всех лиц: ja se, ti se, mi se…</li>
-        <li>se <b>никогда не стоит первым</b>. Оно встаёт на второе место: <b>Zovem se</b> Marko, <b>Ja se</b> zovem Marko, <b>Kako se</b> zoveš?</li>
-        <li>Если рядом короткое mi / ti / mu (мне / тебе / ему), оно идёт раньше: <b>Sviđa mi se</b> stan.</li>
-        <li>С отрицанием: ne прямо перед глаголом, se после: <b>Ne sećam se</b>. «Ne se…» не бывает.</li>
-        <li>Не как в русском. С se: <b>odmarati se</b> (отдыхать), <b>sećati se</b> (помнить), <b>igrati se</b> (играть), <b>dešavati se</b> (происходить). Без se: <b>počinjati</b> (начинаться), <b>ostajati</b> (оставаться).</li>
-        <li>Безличное se: <b>Izdaje se stan</b> (сдаётся квартира), <b>Kako se kaže…?</b> (как сказать…?), <b>Ovde se ne puši</b> (здесь не курят).</li>
-        <li>Частые глаголы с se: zvati se (называться), buditi se (просыпаться), seliti se (переезжать), useljavati se (въезжать), vraćati se (возвращаться), osećati se (чувствовать себя), baviti se (заниматься), nadati se (надеяться), plašiti se (бояться), sviđati se (нравиться).</li>
+        <li><b>se</b> = русское «-ся» или «себя», но в сербском это отдельное слово, и оно одно для всех лиц: ja se, ti se, mi se…<span class="trn in"> (я -ся, ты -ся, мы -ся…)</span></li>
+        <li>se <b>никогда не стоит первым</b>. Оно встаёт на второе место: <b>Zovem se</b> Marko<span class="trn in"> (меня зовут Марко)</span>, <b>Ja se</b> zovem Marko<span class="trn in"> (меня зовут Марко)</span>, <b>Kako se</b> zoveš?<span class="trn in"> (как тебя зовут?)</span></li>
+        <li>Если рядом короткое mi / ti / mu (мне / тебе / ему), оно идёт раньше: <b>Sviđa mi se</b> stan<span class="trn in"> (мне нравится квартира)</span>.</li>
+        <li>С отрицанием: ne прямо перед глаголом, se после: <b>Ne sećam se</b><span class="trn in"> (не помню)</span>. «Ne se…» не бывает.</li>
+        <li>Не как в русском. С se: <b>odmarati se</b><span class="trn in"> (отдыхать)</span>, <b>sećati se</b><span class="trn in"> (помнить)</span>, <b>igrati se</b><span class="trn in"> (играть)</span>, <b>dešavati se</b><span class="trn in"> (происходить)</span>. Без se: <b>počinjati</b><span class="trn in"> (начинаться)</span>, <b>ostajati</b><span class="trn in"> (оставаться)</span>.</li>
+        <li>Безличное se: <b>Izdaje se stan</b><span class="trn in"> (сдаётся квартира)</span>, <b>Kako se kaže…?</b><span class="trn in"> (как сказать…?)</span>, <b>Ovde se ne puši</b><span class="trn in"> (здесь не курят)</span>.</li>
+        <li>Частые глаголы с se: zvati se<span class="trn in"> (называться)</span>, buditi se<span class="trn in"> (просыпаться)</span>, seliti se<span class="trn in"> (переезжать)</span>, useljavati se<span class="trn in"> (въезжать)</span>, vraćati se<span class="trn in"> (возвращаться)</span>, osećati se<span class="trn in"> (чувствовать себя)</span>, baviti se<span class="trn in"> (заниматься)</span>, nadati se<span class="trn in"> (надеяться)</span>, plašiti se<span class="trn in"> (бояться)</span>, sviđati se<span class="trn in"> (нравиться)</span>.</li>
       </ul>
     </div>
   </details>

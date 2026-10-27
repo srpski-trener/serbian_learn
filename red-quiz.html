@@ -124,6 +124,14 @@ td.f { font-family: var(--mono); font-size: 0.95rem; color: var(--accent); }
 .script button[aria-pressed="true"] { background: var(--accent); color: var(--surface); }
 .script button:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
 .tr { color: var(--muted); font-size: 0.9em; }
+.trn { display: block; font-family: var(--body); font-size: 0.8rem; color: var(--muted); font-weight: 400; text-transform: none; letter-spacing: 0; }
+.trn.in { display: inline; font-size: 0.92em; }
+.inf { display: block; font-family: var(--mono); font-size: 0.85rem; color: var(--ink); text-transform: none; letter-spacing: 0; font-weight: 500; }
+.trn-tg { align-self: flex-start; display: inline-flex; gap: 6px; align-items: center; font-size: 0.9rem; color: var(--muted); cursor: pointer; }
+:has(> .trn-tg input:not(:checked)) .trn { display: none; }
+@media (max-width: 420px) { .cheat-body:has(> .trn-tg) :is(td, th), section.rule:has(> .trn-tg) :is(td, th) { padding-left: 3px; padding-right: 3px; } .cheat-body:has(> .trn-tg) td.f, section.rule:has(> .trn-tg) td.f { font-size: 0.82rem; } }
+.cheat-body:has(> .trn-tg) :is(td, th) { white-space: normal; }
+.inf-note { display: block; text-transform: none; letter-spacing: 0; font-size: 0.72rem; font-weight: 400; }
 .parse { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; }
 .parse-h { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -209,14 +217,15 @@ header details.cheat { margin-top: 10px; }
   <details class="cheat" id="cheat">
     <summary>Шпаргалка: порядок слов</summary>
     <div class="cheat-body">
+      <label class="trn-tg"><input type="checkbox" checked> Показывать перевод</label>
       <ul class="rules">
         <li>В целом порядок свободный, как в русском. Главное правило одно: <b>короткие слова стоят вторыми</b> и никогда не первыми.</li>
-        <li>Короткие слова: <b>sam, si, je, smo, ste, su</b> (biti), <b>se</b>, <b>mi, ti, mu, joj, nam, vam, im</b> (кому), <b>me, te, ga, je, nas, vas, ih</b> (кого), <b>li</b>.</li>
-        <li>Второе место = после первого слова или первой группы: <b>Ja sam</b> iz Rusije, <b>Iz Rusije sam</b>, <b>Sutra ga</b> zovem.</li>
-        <li>Если коротких слов несколько, они идут цепочкой в таком порядке: <b>li → sam/si/smo/ste/su → mi/ti/mu (кому) → ga/je/ih (кого) → se → je</b>. Например: Da li <b>ti se</b> sviđa? Hladno <b>mi je</b>. Daje <b>mi ga</b>.</li>
-        <li>Вопрос: <b>Da li si…?</b> или глагол + li: <b>Govorite li…?</b></li>
-        <li>Отрицание: <b>ne</b> прямо перед глаголом, короткие слова после глагола: <b>Ne sećam se</b>, <b>Ne sviđa mi se</b>. nisam, nije могут стоять первыми.</li>
-        <li>После <b>da</b> начинается новая часть, и короткое слово встаёт сразу за da: Mislim <b>da je</b> stan slobodan.</li>
+        <li>Короткие слова: <b>sam, si, je, smo, ste, su</b><span class="trn in"> (формы biti: есмь, еси, есть…)</span>, <b>se</b><span class="trn in"> (-ся, себя)</span>, <b>mi, ti, mu, joj, nam, vam, im</b><span class="trn in"> (мне, тебе, ему, ей, нам, вам, им)</span>, <b>me, te, ga, je, nas, vas, ih</b><span class="trn in"> (меня, тебя, его, её, нас, вас, их)</span>, <b>li</b><span class="trn in"> (ли)</span>.</li>
+        <li>Второе место = после первого слова или первой группы: <b>Ja sam</b> iz Rusije<span class="trn in"> (я из России)</span>, <b>Iz Rusije sam</b><span class="trn in"> (я из России)</span>, <b>Sutra ga</b> zovem<span class="trn in"> (завтра ему позвоню)</span>.</li>
+        <li>Если коротких слов несколько, они идут цепочкой в таком порядке: <b>li → sam/si/smo/ste/su → mi/ti/mu (кому) → ga/je/ih (кого) → se → je</b>. Например: Da li <b>ti se</b> sviđa?<span class="trn in"> (Тебе нравится?)</span> Hladno <b>mi je</b>.<span class="trn in"> (Мне холодно.)</span> Daje <b>mi ga</b>.<span class="trn in"> (Он даёт его мне.)</span></li>
+        <li>Вопрос: <b>Da li si…?</b><span class="trn in"> (ты …?)</span> или глагол + li: <b>Govorite li…?</b><span class="trn in"> (вы говорите …?)</span></li>
+        <li>Отрицание: <b>ne</b> прямо перед глаголом, короткие слова после глагола: <b>Ne sećam se</b><span class="trn in"> (не помню)</span>, <b>Ne sviđa mi se</b><span class="trn in"> (мне не нравится)</span>. nisam, nije<span class="trn in"> (я не, он не)</span> могут стоять первыми.</li>
+        <li>После <b>da</b><span class="trn in"> (что)</span> начинается новая часть, и короткое слово встаёт сразу за da: Mislim <b>da je</b> stan slobodan<span class="trn in"> (думаю, что квартира свободна)</span>.</li>
       </ul>
     </div>
   </details>

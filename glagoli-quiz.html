@@ -122,6 +122,14 @@ td.f b { color: var(--accent); font-weight: 500; }
 .miss .s b { color: var(--good); }
 .miss .r { color: var(--muted); font-size: 0.92rem; }
 .tr { color: var(--muted); font-size: 0.9em; }
+.trn { display: block; font-family: var(--body); font-size: 0.8rem; color: var(--muted); font-weight: 400; text-transform: none; letter-spacing: 0; }
+.trn.in { display: inline; font-size: 0.92em; }
+.inf { display: block; font-family: var(--mono); font-size: 0.85rem; color: var(--ink); text-transform: none; letter-spacing: 0; font-weight: 500; }
+.trn-tg { align-self: flex-start; display: inline-flex; gap: 6px; align-items: center; font-size: 0.9rem; color: var(--muted); cursor: pointer; }
+:has(> .trn-tg input:not(:checked)) .trn { display: none; }
+@media (max-width: 420px) { .cheat-body:has(> .trn-tg) :is(td, th), section.rule:has(> .trn-tg) :is(td, th) { padding-left: 3px; padding-right: 3px; } .cheat-body:has(> .trn-tg) td.f, section.rule:has(> .trn-tg) td.f { font-size: 0.82rem; } }
+.cheat-body:has(> .trn-tg) :is(td, th) { white-space: normal; }
+.inf-note { display: block; text-transform: none; letter-spacing: 0; font-size: 0.72rem; font-weight: 400; }
 .parse { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; }
 .parse-h { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -188,38 +196,39 @@ header details.cheat { margin-top: 10px; }
   <details class="cheat" id="cheat">
     <summary>Шпаргалка: три типа окончаний и неправильные глаголы</summary>
     <div class="cheat-body">
+      <label class="trn-tg"><input type="checkbox" checked> Показывать перевод</label>
       <div class="tbl">
         <table>
-          <thead><tr><th></th><th>на -am</th><th>на -im</th><th>на -em</th></tr></thead>
+          <thead><tr><th>Инфинитив<span class="inf-note">начальная форма глагола</span></th><th><span class="inf">gledati</span><span class="trn">смотреть</span></th><th><span class="inf">raditi</span><span class="trn">работать</span></th><th><span class="inf">jesti</span><span class="trn">есть, кушать</span></th></tr></thead>
           <tbody>
-            <tr><td>ja <span class="tr">(я)</span></td><td class="f">gled<b>am</b></td><td class="f">rad<b>im</b></td><td class="f">jed<b>em</b></td></tr>
-            <tr><td>ti <span class="tr">(ты)</span></td><td class="f">gled<b>aš</b></td><td class="f">rad<b>iš</b></td><td class="f">jed<b>eš</b></td></tr>
-            <tr><td>on / ona / ono <span class="tr">(он / она / оно)</span></td><td class="f">gled<b>a</b></td><td class="f">rad<b>i</b></td><td class="f">jed<b>e</b></td></tr>
-            <tr><td>mi <span class="tr">(мы)</span></td><td class="f">gled<b>amo</b></td><td class="f">rad<b>imo</b></td><td class="f">jed<b>emo</b></td></tr>
-            <tr><td>vi <span class="tr">(вы)</span></td><td class="f">gled<b>ate</b></td><td class="f">rad<b>ite</b></td><td class="f">jed<b>ete</b></td></tr>
-            <tr><td>oni / one / ona <span class="tr">(они: муж. / жен. / ср. род)</span></td><td class="f">gled<b>aju</b></td><td class="f">rad<b>e</b></td><td class="f">jed<b>u</b></td></tr>
+            <tr><td>ja <span class="tr">(я)</span></td><td class="f">gled<b>am</b><span class="trn">смотрю</span></td><td class="f">rad<b>im</b><span class="trn">работаю</span></td><td class="f">jed<b>em</b><span class="trn">ем</span></td></tr>
+            <tr><td>ti <span class="tr">(ты)</span></td><td class="f">gled<b>aš</b><span class="trn">смотришь</span></td><td class="f">rad<b>iš</b><span class="trn">работаешь</span></td><td class="f">jed<b>eš</b><span class="trn">ешь</span></td></tr>
+            <tr><td>on / ona / ono <span class="tr">(он / она / оно)</span></td><td class="f">gled<b>a</b><span class="trn">смотрит</span></td><td class="f">rad<b>i</b><span class="trn">работает</span></td><td class="f">jed<b>e</b><span class="trn">ест</span></td></tr>
+            <tr><td>mi <span class="tr">(мы)</span></td><td class="f">gled<b>amo</b><span class="trn">смотрим</span></td><td class="f">rad<b>imo</b><span class="trn">работаем</span></td><td class="f">jed<b>emo</b><span class="trn">едим</span></td></tr>
+            <tr><td>vi <span class="tr">(вы)</span></td><td class="f">gled<b>ate</b><span class="trn">смотрите</span></td><td class="f">rad<b>ite</b><span class="trn">работаете</span></td><td class="f">jed<b>ete</b><span class="trn">едите</span></td></tr>
+            <tr><td>oni / one / ona <span class="tr">(они: муж. / жен. / ср. род)</span></td><td class="f">gled<b>aju</b><span class="trn">смотрят</span></td><td class="f">rad<b>e</b><span class="trn">работают</span></td><td class="f">jed<b>u</b><span class="trn">едят</span></td></tr>
           </tbody>
         </table>
       </div>
       <ul class="rules">
-        <li><b>oni</b> = они про мужчин или смешанную группу (oni su studenti, ključevi su…). <b>one</b> = они только про женщин или слова женского рода (one su sestre, sobe su…). <b>ona</b> = они про слова среднего рода во мн. числе, в том числе deca (sela su…, deca su… → ona su). Глагол у всех трёх один и тот же.</li>
-        <li><b>-am</b>: gledati, imati, znati, čekati, plaćati.</li>
-        <li><b>-im</b>: raditi, učiti, govoriti, tražiti, a также živeti, voleti (хотя на -eti).</li>
-        <li><b>-em</b>: jesti (jedem), piti (pijem), pisati (pišem), razumeti (razumem, но oni razumeju).</li>
-        <li>Форма «ja» всегда кончается на <b>-m</b>, «mi» на <b>-mo</b>, «vi» на <b>-te</b>. По окончанию видно лицо, поэтому местоимение часто опускают.</li>
-        <li>Отрицание <b>ne</b> пишется отдельно: ne radim, ne znam. Слитно только <b>nemam, neću, nisam</b>.</li>
+        <li><b>oni</b> = они про мужчин или смешанную группу: oni su studenti<span class="trn in"> (они студенты)</span>, ključevi su…<span class="trn in"> (ключи…)</span>. <b>one</b> = они только про женщин или слова женского рода: one su sestre<span class="trn in"> (они сёстры)</span>, sobe su…<span class="trn in"> (комнаты…)</span>. <b>ona</b> = они про слова среднего рода во мн. числе, в том числе deca: sela su…<span class="trn in"> (сёла…)</span>, deca su…<span class="trn in"> (дети…)</span> → ona su. Глагол у всех трёх один и тот же.</li>
+        <li><b>-am</b>: gledati<span class="trn in"> (смотреть)</span>, imati<span class="trn in"> (иметь)</span>, znati<span class="trn in"> (знать)</span>, čekati<span class="trn in"> (ждать)</span>, plaćati<span class="trn in"> (платить)</span>.</li>
+        <li><b>-im</b>: raditi<span class="trn in"> (работать)</span>, učiti<span class="trn in"> (учить)</span>, govoriti<span class="trn in"> (говорить)</span>, tražiti<span class="trn in"> (искать)</span>, а также živeti<span class="trn in"> (жить)</span>, voleti<span class="trn in"> (любить)</span> (хотя на -eti).</li>
+        <li><b>-em</b>: jesti → jedem<span class="trn in"> (ем)</span>, piti → pijem<span class="trn in"> (пью)</span>, pisati → pišem<span class="trn in"> (пишу)</span>, razumeti → razumem<span class="trn in"> (понимаю)</span>, но oni razumeju<span class="trn in"> (они понимают)</span>.</li>
+        <li>Форма «ja» всегда кончается на <b>-m</b>, «mi» на <b>-mo</b>, «vi» на <b>-te</b>. По окончанию видно лицо, поэтому местоимение часто опускают: Radim u banci.<span class="trn in"> (Работаю в банке.)</span></li>
+        <li>Отрицание <b>ne</b> пишется отдельно: ne radim<span class="trn in"> (не работаю)</span>, ne znam<span class="trn in"> (не знаю)</span>. Слитно только <b>nemam</b><span class="trn in"> (у меня нет)</span>, <b>neću</b><span class="trn in"> (не хочу, не буду)</span>, <b>nisam</b><span class="trn in"> (я не)</span>.</li>
       </ul>
       <h4>Неправильные</h4>
       <div class="tbl">
         <table>
-          <thead><tr><th></th><th>moći (мочь)</th><th>hteti (хотеть)</th><th>ići (идти)</th><th>zvati se</th></tr></thead>
+          <thead><tr><th>Инфинитив<span class="inf-note">начальная форма глагола</span></th><th><span class="inf">moći</span><span class="trn">мочь</span></th><th><span class="inf">hteti</span><span class="trn">хотеть</span></th><th><span class="inf">ići</span><span class="trn">идти</span></th><th><span class="inf">zvati se</span><span class="trn">называться</span></th></tr></thead>
           <tbody>
-            <tr><td>ja <span class="tr">(я)</span></td><td class="f">mogu</td><td class="f">hoću</td><td class="f">idem</td><td class="f">zovem se</td></tr>
-            <tr><td>ti <span class="tr">(ты)</span></td><td class="f">možeš</td><td class="f">hoćeš</td><td class="f">ideš</td><td class="f">zoveš se</td></tr>
-            <tr><td>on / ona <span class="tr">(он / она)</span></td><td class="f">može</td><td class="f">hoće</td><td class="f">ide</td><td class="f">zove se</td></tr>
-            <tr><td>mi <span class="tr">(мы)</span></td><td class="f">možemo</td><td class="f">hoćemo</td><td class="f">idemo</td><td class="f">zovemo se</td></tr>
-            <tr><td>vi <span class="tr">(вы)</span></td><td class="f">možete</td><td class="f">hoćete</td><td class="f">idete</td><td class="f">zovete se</td></tr>
-            <tr><td>oni <span class="tr">(они)</span></td><td class="f">mogu</td><td class="f">hoće</td><td class="f">idu</td><td class="f">zovu se</td></tr>
+            <tr><td>ja <span class="tr">(я)</span></td><td class="f">mogu<span class="trn">могу</span></td><td class="f">hoću<span class="trn">хочу</span></td><td class="f">idem<span class="trn">иду</span></td><td class="f">zovem se<span class="trn">меня зовут</span></td></tr>
+            <tr><td>ti <span class="tr">(ты)</span></td><td class="f">možeš<span class="trn">можешь</span></td><td class="f">hoćeš<span class="trn">хочешь</span></td><td class="f">ideš<span class="trn">идёшь</span></td><td class="f">zoveš se<span class="trn">тебя зовут</span></td></tr>
+            <tr><td>on / ona <span class="tr">(он / она)</span></td><td class="f">može<span class="trn">может</span></td><td class="f">hoće<span class="trn">хочет</span></td><td class="f">ide<span class="trn">идёт</span></td><td class="f">zove se<span class="trn">его / её зовут</span></td></tr>
+            <tr><td>mi <span class="tr">(мы)</span></td><td class="f">možemo<span class="trn">можем</span></td><td class="f">hoćemo<span class="trn">хотим</span></td><td class="f">idemo<span class="trn">идём</span></td><td class="f">zovemo se<span class="trn">нас зовут</span></td></tr>
+            <tr><td>vi <span class="tr">(вы)</span></td><td class="f">možete<span class="trn">можете</span></td><td class="f">hoćete<span class="trn">хотите</span></td><td class="f">idete<span class="trn">идёте</span></td><td class="f">zovete se<span class="trn">вас зовут</span></td></tr>
+            <tr><td>oni <span class="tr">(они)</span></td><td class="f">mogu<span class="trn">могут</span></td><td class="f">hoće<span class="trn">хотят</span></td><td class="f">idu<span class="trn">идут</span></td><td class="f">zovu se<span class="trn">их зовут</span></td></tr>
           </tbody>
         </table>
       </div>

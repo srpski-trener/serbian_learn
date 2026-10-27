@@ -124,6 +124,14 @@ td.f { font-family: var(--mono); font-size: 0.95rem; color: var(--accent); }
 .script button[aria-pressed="true"] { background: var(--accent); color: var(--surface); }
 .script button:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
 .tr { color: var(--muted); font-size: 0.9em; }
+.trn { display: block; font-family: var(--body); font-size: 0.8rem; color: var(--muted); font-weight: 400; text-transform: none; letter-spacing: 0; }
+.trn.in { display: inline; font-size: 0.92em; }
+.inf { display: block; font-family: var(--mono); font-size: 0.85rem; color: var(--ink); text-transform: none; letter-spacing: 0; font-weight: 500; }
+.trn-tg { align-self: flex-start; display: inline-flex; gap: 6px; align-items: center; font-size: 0.9rem; color: var(--muted); cursor: pointer; }
+:has(> .trn-tg input:not(:checked)) .trn { display: none; }
+@media (max-width: 420px) { .cheat-body:has(> .trn-tg) :is(td, th), section.rule:has(> .trn-tg) :is(td, th) { padding-left: 3px; padding-right: 3px; } .cheat-body:has(> .trn-tg) td.f, section.rule:has(> .trn-tg) td.f { font-size: 0.82rem; } }
+.cheat-body:has(> .trn-tg) :is(td, th) { white-space: normal; }
+.inf-note { display: block; text-transform: none; letter-spacing: 0; font-size: 0.72rem; font-weight: 400; }
 .parse { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; }
 .parse-h { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -209,22 +217,23 @@ header details.cheat { margin-top: 10px; }
   <details class="cheat" id="cheat">
     <summary>Шпаргалка: образцы</summary>
     <div class="cheat-body">
+      <label class="trn-tg"><input type="checkbox" checked> Показывать перевод</label>
       <div class="tbl">
         <table>
           <thead><tr><th>Образец</th><th>Было</th><th>Стало</th></tr></thead>
           <tbody>
-            <tr><td>Чей? (-ov, -ev, -in)</td><td class="f">sestra (Milan)</td><td class="f">Milanova sestra, Draganin brat, tatin auto, stričev portret</td></tr>
-            <tr><td>Один раз / регулярно</td><td class="f">u subotu</td><td class="f">subotom, ponedeljkom, nedeljom</td></tr>
-            <tr><td>Вопрос</td><td class="f">Ti si umoran.</td><td class="f">Jesi li umoran? Da li si umoran? (но: Je li on…?)</td></tr>
-            <tr><td>Куда → где</td><td class="f">u našu kuću, u novi stan</td><td class="f">u našoj kući, u novom stanu</td></tr>
-            <tr><td>Кого → с кем</td><td class="f">našeg suseda, svoju sestru</td><td class="f">s našim susedom, sa svojom sestrom</td></tr>
-            <tr><td>Нет чего, к кому</td><td class="f">lep notes, svoju prijateljicu</td><td class="f">nema lepog notesa, kod svoje prijateljice</td></tr>
-            <tr><td>Кому</td><td class="f">vesela sestra, dobar drug</td><td class="f">veseloj sestri, dobrom drugu</td></tr>
-            <tr><td>Числа</td><td class="f">nov film, lepa haljina</td><td class="f">dva nova filma, dve lepe haljine, pet dobrih filmova</td></tr>
-            <tr><td>Инфинитив → da</td><td class="f">Želim gledati.</td><td class="f">Želim da gledam. Može da bude.</td></tr>
-            <tr><td>Прошедшее</td><td class="f">jesti, moći, ići, reći, naći</td><td class="f">jeo, mogao, išao / išla, rekao, našao; vratio se</td></tr>
-            <tr><td>не …, а …</td><td class="f">Živi u centru.</td><td class="f">Ne živi u centru, već na periferiji.</td></tr>
-            <tr><td>Подтвердить / возразить</td><td class="f">Marko je iz Beograda.</td><td class="f">Da, tako je. / Ne, nije tako. Marko je iz Niša.</td></tr>
+            <tr><td>Чей? (-ov, -ev, -in)</td><td class="f">sestra (Milan)<span class="trn">сестра (Милан)</span></td><td class="f">Milanova sestra, Draganin brat, tatin auto, stričev portret<span class="trn">сестра Милана, брат Драганы, папина машина, портрет дяди</span></td></tr>
+            <tr><td>Один раз / регулярно</td><td class="f">u subotu<span class="trn">в субботу</span></td><td class="f">subotom, ponedeljkom, nedeljom<span class="trn">по субботам, по понедельникам, по воскресеньям</span></td></tr>
+            <tr><td>Вопрос</td><td class="f">Ti si umoran.<span class="trn">Ты устал.</span></td><td class="f">Jesi li umoran? Da li si umoran? (но: Je li on…?)<span class="trn">Ты устал? (но: Он …?)</span></td></tr>
+            <tr><td>Куда → где</td><td class="f">u našu kuću, u novi stan<span class="trn">в наш дом, в новую квартиру</span></td><td class="f">u našoj kući, u novom stanu<span class="trn">в нашем доме, в новой квартире</span></td></tr>
+            <tr><td>Кого → с кем</td><td class="f">našeg suseda, svoju sestru<span class="trn">нашего соседа, свою сестру</span></td><td class="f">s našim susedom, sa svojom sestrom<span class="trn">с нашим соседом, со своей сестрой</span></td></tr>
+            <tr><td>Нет чего, к кому</td><td class="f">lep notes, svoju prijateljicu<span class="trn">красивый блокнот, свою подругу</span></td><td class="f">nema lepog notesa, kod svoje prijateljice<span class="trn">нет красивого блокнота, у своей подруги</span></td></tr>
+            <tr><td>Кому</td><td class="f">vesela sestra, dobar drug<span class="trn">весёлая сестра, хороший друг</span></td><td class="f">veseloj sestri, dobrom drugu<span class="trn">весёлой сестре, хорошему другу</span></td></tr>
+            <tr><td>Числа</td><td class="f">nov film, lepa haljina<span class="trn">новый фильм, красивое платье</span></td><td class="f">dva nova filma, dve lepe haljine, pet dobrih filmova<span class="trn">два новых фильма, два красивых платья, пять хороших фильмов</span></td></tr>
+            <tr><td>Инфинитив → da</td><td class="f">Želim gledati.<span class="trn">Хочу смотреть.</span></td><td class="f">Želim da gledam. Može da bude.<span class="trn">Хочу смотреть. Может быть.</span></td></tr>
+            <tr><td>Прошедшее</td><td class="f">jesti, moći, ići, reći, naći<span class="trn">есть, мочь, идти, сказать, найти</span></td><td class="f">jeo, mogao, išao / išla, rekao, našao; vratio se<span class="trn">ел, мог, шёл / шла, сказал, нашёл; вернулся</span></td></tr>
+            <tr><td>не …, а …</td><td class="f">Živi u centru.<span class="trn">Живёт в центре.</span></td><td class="f">Ne živi u centru, već na periferiji.<span class="trn">Живёт не в центре, а на окраине.</span></td></tr>
+            <tr><td>Подтвердить / возразить</td><td class="f">Marko je iz Beograda.<span class="trn">Марко из Белграда.</span></td><td class="f">Da, tako je. / Ne, nije tako. Marko je iz Niša.<span class="trn">Да, так и есть. / Нет, это не так. Марко из Ниша.</span></td></tr>
           </tbody>
         </table>
       </div>

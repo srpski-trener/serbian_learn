@@ -124,6 +124,14 @@ td.f { font-family: var(--mono); font-size: 0.95rem; color: var(--accent); }
 .script button[aria-pressed="true"] { background: var(--accent); color: var(--surface); }
 .script button:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
 .tr { color: var(--muted); font-size: 0.9em; }
+.trn { display: block; font-family: var(--body); font-size: 0.8rem; color: var(--muted); font-weight: 400; text-transform: none; letter-spacing: 0; }
+.trn.in { display: inline; font-size: 0.92em; }
+.inf { display: block; font-family: var(--mono); font-size: 0.85rem; color: var(--ink); text-transform: none; letter-spacing: 0; font-weight: 500; }
+.trn-tg { align-self: flex-start; display: inline-flex; gap: 6px; align-items: center; font-size: 0.9rem; color: var(--muted); cursor: pointer; }
+:has(> .trn-tg input:not(:checked)) .trn { display: none; }
+@media (max-width: 420px) { .cheat-body:has(> .trn-tg) :is(td, th), section.rule:has(> .trn-tg) :is(td, th) { padding-left: 3px; padding-right: 3px; } .cheat-body:has(> .trn-tg) td.f, section.rule:has(> .trn-tg) td.f { font-size: 0.82rem; } }
+.cheat-body:has(> .trn-tg) :is(td, th) { white-space: normal; }
+.inf-note { display: block; text-transform: none; letter-spacing: 0; font-size: 0.72rem; font-weight: 400; }
 .parse { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; }
 .parse-h { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -209,37 +217,38 @@ header details.cheat { margin-top: 10px; }
   <details class="cheat" id="cheat">
     <summary>Шпаргалка: числа, даты, деньги</summary>
     <div class="cheat-body">
+      <label class="trn-tg"><input type="checkbox" checked> Показывать перевод</label>
       <div class="tbl">
         <table>
           <thead><tr><th>Число</th><th>Сколько</th><th>Который (какого?)</th></tr></thead>
           <tbody>
-            <tr><td>1</td><td class="f">jedan / jedna / jedno</td><td class="f">prvi (prvog)</td></tr>
-            <tr><td>2</td><td class="f">dva / dve</td><td class="f">drugi (drugog)</td></tr>
-            <tr><td>3</td><td class="f">tri</td><td class="f">treći (trećeg)</td></tr>
-            <tr><td>4</td><td class="f">četiri</td><td class="f">četvrti (četvrtog)</td></tr>
-            <tr><td>5</td><td class="f">pet</td><td class="f">peti (petog)</td></tr>
-            <tr><td>6</td><td class="f">šest</td><td class="f">šesti (šestog)</td></tr>
-            <tr><td>7</td><td class="f">sedam</td><td class="f">sedmi (sedmog)</td></tr>
-            <tr><td>8</td><td class="f">osam</td><td class="f">osmi (osmog)</td></tr>
-            <tr><td>9</td><td class="f">devet</td><td class="f">deveti (devetog)</td></tr>
-            <tr><td>10</td><td class="f">deset</td><td class="f">deseti (desetog)</td></tr>
-            <tr><td>11–19</td><td class="f">jedanaest, dvanaest, trinaest, četrnaest, petnaest, šesnaest, sedamnaest, osamnaest, devetnaest</td><td class="f">jedanaesti…</td></tr>
-            <tr><td>20–90</td><td class="f">dvadeset, trideset, četrdeset, pedeset, šezdeset, sedamdeset, osamdeset, devedeset</td><td class="f">dvadeseti (dvadesetog)</td></tr>
-            <tr><td>21</td><td class="f">dvadeset jedan</td><td class="f">dvadeset prvi (dvadeset prvog)</td></tr>
-            <tr><td>100–900</td><td class="f">sto, dvesta, trista, četiristo, petsto, šeststo, sedamsto, osamsto, devetsto</td><td class="f">stoti</td></tr>
-            <tr><td>1000</td><td class="f">hiljadu, dve hiljade, pet hiljada</td><td class="f">hiljaditi</td></tr>
+            <tr><td>1</td><td class="f">jedan / jedna / jedno<span class="trn">один / одна / одно</span></td><td class="f">prvi (prvog)<span class="trn">первый (первого)</span></td></tr>
+            <tr><td>2</td><td class="f">dva / dve<span class="trn">два / две</span></td><td class="f">drugi (drugog)<span class="trn">второй (второго)</span></td></tr>
+            <tr><td>3</td><td class="f">tri<span class="trn">три</span></td><td class="f">treći (trećeg)<span class="trn">третий (третьего)</span></td></tr>
+            <tr><td>4</td><td class="f">četiri<span class="trn">четыре</span></td><td class="f">četvrti (četvrtog)<span class="trn">четвёртый (четвёртого)</span></td></tr>
+            <tr><td>5</td><td class="f">pet<span class="trn">пять</span></td><td class="f">peti (petog)<span class="trn">пятый (пятого)</span></td></tr>
+            <tr><td>6</td><td class="f">šest<span class="trn">шесть</span></td><td class="f">šesti (šestog)<span class="trn">шестой (шестого)</span></td></tr>
+            <tr><td>7</td><td class="f">sedam<span class="trn">семь</span></td><td class="f">sedmi (sedmog)<span class="trn">седьмой (седьмого)</span></td></tr>
+            <tr><td>8</td><td class="f">osam<span class="trn">восемь</span></td><td class="f">osmi (osmog)<span class="trn">восьмой (восьмого)</span></td></tr>
+            <tr><td>9</td><td class="f">devet<span class="trn">девять</span></td><td class="f">deveti (devetog)<span class="trn">девятый (девятого)</span></td></tr>
+            <tr><td>10</td><td class="f">deset<span class="trn">десять</span></td><td class="f">deseti (desetog)<span class="trn">десятый (десятого)</span></td></tr>
+            <tr><td>11–19</td><td class="f">jedanaest, dvanaest, trinaest, četrnaest, petnaest, šesnaest, sedamnaest, osamnaest, devetnaest<span class="trn">одиннадцать … девятнадцать</span></td><td class="f">jedanaesti…<span class="trn">одиннадцатый…</span></td></tr>
+            <tr><td>20–90</td><td class="f">dvadeset, trideset, četrdeset, pedeset, šezdeset, sedamdeset, osamdeset, devedeset<span class="trn">двадцать … девяносто</span></td><td class="f">dvadeseti (dvadesetog)<span class="trn">двадцатый (двадцатого)</span></td></tr>
+            <tr><td>21</td><td class="f">dvadeset jedan<span class="trn">двадцать один</span></td><td class="f">dvadeset prvi (dvadeset prvog)<span class="trn">двадцать первый (двадцать первого)</span></td></tr>
+            <tr><td>100–900</td><td class="f">sto, dvesta, trista, četiristo, petsto, šeststo, sedamsto, osamsto, devetsto<span class="trn">сто … девятьсот</span></td><td class="f">stoti<span class="trn">сотый</span></td></tr>
+            <tr><td>1000</td><td class="f">hiljadu, dve hiljade, pet hiljada<span class="trn">тысяча, две тысячи, пять тысяч</span></td><td class="f">hiljaditi<span class="trn">тысячный</span></td></tr>
           </tbody>
         </table>
       </div>
       <ul class="rules">
-        <li>Составные числа пишутся раздельно: <b>dvadeset pet</b>, <b>sto dvadeset tri</b>. Сотни одним словом: <b>petsto</b>.</li>
-        <li>После числа слово меняется почти как в русском. 1 (и 21, 31…): <b>jedan stan</b>. 2, 3, 4 (и 22, 23…): <b>dva stana, dve sobe</b>. 5 и больше, 11–19: <b>pet stanova, pet soba</b>.</li>
-        <li>У частых слов: <b>dan → dva dana, pet dana</b>; <b>godina → dve godine, pet godina</b>; <b>dinar → dva dinara, pet dinara</b>; <b>evro → dva evra, pet evra</b>; <b>sat → dva sata, pet sati</b>.</li>
-        <li>После предлогов число не меняется: <b>od osam do pet</b> (с восьми до пяти), <b>za pet minuta</b> (через пять минут).</li>
-        <li>«Когда?» → порядковое в родительном: <b>dvadeset prvog oktobra</b> (21. oktobra). Меняется только последнее слово.</li>
-        <li>«Какое сегодня число?» → именительный: <b>Danas je dvadeset prvi oktobar.</b></li>
-        <li>Год: <b>1990. godine</b> = hiljadu devetsto devedesete godine (в 1990 году, без предлога). На письме после порядкового числа ставят точку: 21. oktobra, 3. sprat.</li>
-        <li>Деньги: <b>novac</b> (деньги, ед. число: novac je), <b>pare</b> (разговорное, мн. число: pare su, nemam para), <b>plaćanje</b> (оплата), <b>uplata</b> (платёж, поступление), <b>račun</b> (счёт), <b>kartica</b> (карта; karta = билет), <b>gotovina</b> (наличные), <b>kusur</b> (сдача), <b>kurs</b> (курс), <b>provizija</b> (комиссия), <b>uplatnica</b> (квитанция), <b>bankomat</b>, <b>menjačnica</b> (обменник).</li>
+        <li>Составные числа пишутся раздельно: <b>dvadeset pet</b><span class="trn in"> (двадцать пять)</span>, <b>sto dvadeset tri</b><span class="trn in"> (сто двадцать три)</span>. Сотни одним словом: <b>petsto</b><span class="trn in"> (пятьсот)</span>.</li>
+        <li>После числа слово меняется почти как в русском. 1 (и 21, 31…): <b>jedan stan</b><span class="trn in"> (одна квартира)</span>. 2, 3, 4 (и 22, 23…): <b>dva stana, dve sobe</b><span class="trn in"> (две квартиры, две комнаты)</span>. 5 и больше, 11–19: <b>pet stanova, pet soba</b><span class="trn in"> (пять квартир, пять комнат)</span>.</li>
+        <li>У частых слов: <b>dan → dva dana, pet dana</b><span class="trn in"> (день → два дня, пять дней)</span>; <b>godina → dve godine, pet godina</b><span class="trn in"> (год → два года, пять лет)</span>; <b>dinar → dva dinara, pet dinara</b><span class="trn in"> (динар → два динара, пять динаров)</span>; <b>evro → dva evra, pet evra</b><span class="trn in"> (евро → два евро, пять евро)</span>; <b>sat → dva sata, pet sati</b><span class="trn in"> (час → два часа, пять часов)</span>.</li>
+        <li>После предлогов число не меняется: <b>od osam do pet</b><span class="trn in"> (с восьми до пяти)</span>, <b>za pet minuta</b><span class="trn in"> (через пять минут)</span>.</li>
+        <li>«Когда?» → порядковое в родительном: <b>dvadeset prvog oktobra</b><span class="trn in"> (двадцать первого октября)</span> (21. oktobra). Меняется только последнее слово.</li>
+        <li>«Какое сегодня число?» → именительный: <b>Danas je dvadeset prvi oktobar.</b><span class="trn in"> (Сегодня двадцать первое октября.)</span></li>
+        <li>Год: <b>1990. godine</b><span class="trn in"> (в 1990 году)</span> = hiljadu devetsto devedesete godine (без предлога). На письме после порядкового числа ставят точку: 21. oktobra<span class="trn in"> (21 октября)</span>, 3. sprat<span class="trn in"> (3-й этаж)</span>.</li>
+        <li>Деньги: <b>novac</b><span class="trn in"> (деньги, ед. число: novac je)</span>, <b>pare</b><span class="trn in"> (деньги, разговорное, мн. число: pare su)</span>, nemam para<span class="trn in"> (у меня нет денег)</span>, <b>plaćanje</b><span class="trn in"> (оплата)</span>, <b>uplata</b><span class="trn in"> (платёж, поступление)</span>, <b>račun</b><span class="trn in"> (счёт)</span>, <b>kartica</b><span class="trn in"> (карта; karta = билет)</span>, <b>gotovina</b><span class="trn in"> (наличные)</span>, <b>kusur</b><span class="trn in"> (сдача)</span>, <b>kurs</b><span class="trn in"> (курс)</span>, <b>provizija</b><span class="trn in"> (комиссия)</span>, <b>uplatnica</b><span class="trn in"> (квитанция)</span>, <b>bankomat</b><span class="trn in"> (банкомат)</span>, <b>menjačnica</b><span class="trn in"> (обменник)</span>.</li>
       </ul>
     </div>
   </details>

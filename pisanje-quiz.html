@@ -124,6 +124,14 @@ td.f { font-family: var(--mono); font-size: 0.95rem; color: var(--accent); }
 .script button[aria-pressed="true"] { background: var(--accent); color: var(--surface); }
 .script button:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
 .tr { color: var(--muted); font-size: 0.9em; }
+.trn { display: block; font-family: var(--body); font-size: 0.8rem; color: var(--muted); font-weight: 400; text-transform: none; letter-spacing: 0; }
+.trn.in { display: inline; font-size: 0.92em; }
+.inf { display: block; font-family: var(--mono); font-size: 0.85rem; color: var(--ink); text-transform: none; letter-spacing: 0; font-weight: 500; }
+.trn-tg { align-self: flex-start; display: inline-flex; gap: 6px; align-items: center; font-size: 0.9rem; color: var(--muted); cursor: pointer; }
+:has(> .trn-tg input:not(:checked)) .trn { display: none; }
+@media (max-width: 420px) { .cheat-body:has(> .trn-tg) :is(td, th), section.rule:has(> .trn-tg) :is(td, th) { padding-left: 3px; padding-right: 3px; } .cheat-body:has(> .trn-tg) td.f, section.rule:has(> .trn-tg) td.f { font-size: 0.82rem; } }
+.cheat-body:has(> .trn-tg) :is(td, th) { white-space: normal; }
+.inf-note { display: block; text-transform: none; letter-spacing: 0; font-size: 0.72rem; font-weight: 400; }
 .parse { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; }
 .parse-h { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -209,14 +217,15 @@ header details.cheat { margin-top: 10px; }
   <details class="cheat" id="cheat">
     <summary>Шпаргалка: правописание</summary>
     <div class="cheat-body">
+      <label class="trn-tg"><input type="checkbox" checked> Показывать перевод</label>
       <ul class="rules">
-        <li><b>č</b> твёрдое «ч», <b>ć</b> мягкое «ч». Подсказка: где в русском «ч» или «щ» на месте старого «т» (хотеть → хочу, помощь, ночь), там обычно <b>ć</b>: hoću, pomoć, noć. Но plaćam (плачу деньги) и plačem (плачу слезами) разные слова.</li>
-        <li><b>dž</b> твёрдое «дж» (džep, džem), <b>đ</b> мягкое (rođendan, Đorđe). Писать dj вместо đ неправильно.</li>
-        <li>Пиши, как слышишь: <b>srpski</b> (от Srbija), <b>potpis</b> (pod + pis), <b>besplatan</b> (bez + platan), <b>ispit</b>, <b>teško</b> (от težak), <b>slatka</b> (от sladak), <b>oca</b> (от otac). Исключение: d перед s и š остаётся: <b>predsednik, gradski</b>.</li>
-        <li>Двойных согласных почти нет: <b>kasa, adresa, odeljenje</b>.</li>
-        <li>С маленькой: дни, месяцы, языки (<b>ponedeljak, oktobar, srpski</b>). С большой: национальность (<b>Rus, Srbin, Srpkinja</b>), праздники (<b>Božić, Nova godina</b>), каждое слово в названии города (<b>Novi Sad</b>), вежливое <b>Vi, Vam</b> в письме.</li>
-        <li><b>ne</b> с глаголом раздельно (<b>ne znam</b>), но слитно <b>nisam, neću, nemam, nema</b>. С прилагательными слитно: <b>nevažno</b>. Раздельно: <b>da li, zato što, ni sa kim</b>. Слитно: <b>niko, ništa, uvek, petsto</b>.</li>
-        <li>Запятые: перед <b>da</b> не ставят (<b>Mislim da je…</b>). Если часть с kad, ako, gde идёт после главной, тоже без запятой (<b>Javi mi kad dođeš</b>), если первой, то с запятой (<b>Kad dođeš, javi mi</b>). Перед <b>ali, a, nego</b> запятая нужна, перед <b>i</b> нет. Обращение выделяется: <b>Zdravo, Marko!</b></li>
+        <li><b>č</b> твёрдое «ч», <b>ć</b> мягкое «ч». Подсказка: где в русском «ч» или «щ» на месте старого «т» (хотеть → хочу, помощь, ночь), там обычно <b>ć</b>: hoću<span class="trn in"> (хочу)</span>, pomoć<span class="trn in"> (помощь)</span>, noć<span class="trn in"> (ночь)</span>. Но plaćam<span class="trn in"> (плачу деньги)</span> и plačem<span class="trn in"> (плачу слезами)</span> разные слова.</li>
+        <li><b>dž</b> твёрдое «дж»: džep<span class="trn in"> (карман)</span>, džem<span class="trn in"> (джем)</span>. <b>đ</b> мягкое: rođendan<span class="trn in"> (день рождения)</span>, Đorđe<span class="trn in"> (Джордже, имя)</span>. Писать dj вместо đ неправильно.</li>
+        <li>Пиши, как слышишь: <b>srpski</b><span class="trn in"> (сербский)</span> от Srbija<span class="trn in"> (Сербия)</span>, <b>potpis</b><span class="trn in"> (подпись)</span> = pod + pis, <b>besplatan</b><span class="trn in"> (бесплатный)</span> = bez + platan, <b>ispit</b><span class="trn in"> (экзамен)</span>, <b>teško</b><span class="trn in"> (трудно)</span> от težak<span class="trn in"> (тяжёлый)</span>, <b>slatka</b><span class="trn in"> (сладкая)</span> от sladak<span class="trn in"> (сладкий)</span>, <b>oca</b><span class="trn in"> (отца)</span> от otac<span class="trn in"> (отец)</span>. Исключение: d перед s и š остаётся: <b>predsednik</b><span class="trn in"> (президент)</span>, <b>gradski</b><span class="trn in"> (городской)</span>.</li>
+        <li>Двойных согласных почти нет: <b>kasa</b><span class="trn in"> (касса)</span>, <b>adresa</b><span class="trn in"> (адрес)</span>, <b>odeljenje</b><span class="trn in"> (отделение)</span>.</li>
+        <li>С маленькой: дни, месяцы, языки: <b>ponedeljak</b><span class="trn in"> (понедельник)</span>, <b>oktobar</b><span class="trn in"> (октябрь)</span>, <b>srpski</b><span class="trn in"> (сербский язык)</span>. С большой: национальность: <b>Rus</b><span class="trn in"> (русский)</span>, <b>Srbin</b><span class="trn in"> (серб)</span>, <b>Srpkinja</b><span class="trn in"> (сербка)</span>; праздники: <b>Božić</b><span class="trn in"> (Рождество)</span>, <b>Nova godina</b><span class="trn in"> (Новый год)</span>; каждое слово в названии города: <b>Novi Sad</b><span class="trn in"> (Нови-Сад)</span>; вежливое <b>Vi, Vam</b><span class="trn in"> (Вы, Вам)</span> в письме.</li>
+        <li><b>ne</b> с глаголом раздельно: <b>ne znam</b><span class="trn in"> (не знаю)</span>, но слитно <b>nisam</b><span class="trn in"> (я не)</span>, <b>neću</b><span class="trn in"> (не хочу, не буду)</span>, <b>nemam</b><span class="trn in"> (у меня нет)</span>, <b>nema</b><span class="trn in"> (нет)</span>. С прилагательными слитно: <b>nevažno</b><span class="trn in"> (неважно)</span>. Раздельно: <b>da li</b><span class="trn in"> (ли)</span>, <b>zato što</b><span class="trn in"> (потому что)</span>, <b>ni sa kim</b><span class="trn in"> (ни с кем)</span>. Слитно: <b>niko</b><span class="trn in"> (никто)</span>, <b>ništa</b><span class="trn in"> (ничего)</span>, <b>uvek</b><span class="trn in"> (всегда)</span>, <b>petsto</b><span class="trn in"> (пятьсот)</span>.</li>
+        <li>Запятые: перед <b>da</b><span class="trn in"> (что, чтобы)</span> не ставят: <b>Mislim da je…</b><span class="trn in"> (Думаю, что…)</span> Если часть с kad, ako, gde<span class="trn in"> (когда, если, где)</span> идёт после главной, тоже без запятой: <b>Javi mi kad dođeš</b><span class="trn in"> (Напиши мне, когда придёшь)</span>. Если первой, то с запятой: <b>Kad dođeš, javi mi</b><span class="trn in"> (Когда придёшь, напиши мне)</span>. Перед <b>ali</b><span class="trn in"> (но)</span>, <b>a</b><span class="trn in"> (а)</span>, <b>nego</b><span class="trn in"> (а, чем)</span> запятая нужна, перед <b>i</b><span class="trn in"> (и)</span> нет. Обращение выделяется: <b>Zdravo, Marko!</b><span class="trn in"> (Привет, Марко!)</span></li>
       </ul>
     </div>
   </details>

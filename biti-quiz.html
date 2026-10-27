@@ -124,6 +124,14 @@ td.f { font-family: var(--mono); font-size: 0.95rem; color: var(--accent); }
 .script button[aria-pressed="true"] { background: var(--accent); color: var(--surface); }
 .script button:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
 .tr { color: var(--muted); font-size: 0.9em; }
+.trn { display: block; font-family: var(--body); font-size: 0.8rem; color: var(--muted); font-weight: 400; text-transform: none; letter-spacing: 0; }
+.trn.in { display: inline; font-size: 0.92em; }
+.inf { display: block; font-family: var(--mono); font-size: 0.85rem; color: var(--ink); text-transform: none; letter-spacing: 0; font-weight: 500; }
+.trn-tg { align-self: flex-start; display: inline-flex; gap: 6px; align-items: center; font-size: 0.9rem; color: var(--muted); cursor: pointer; }
+:has(> .trn-tg input:not(:checked)) .trn { display: none; }
+@media (max-width: 420px) { .cheat-body:has(> .trn-tg) :is(td, th), section.rule:has(> .trn-tg) :is(td, th) { padding-left: 3px; padding-right: 3px; } .cheat-body:has(> .trn-tg) td.f, section.rule:has(> .trn-tg) td.f { font-size: 0.82rem; } }
+.cheat-body:has(> .trn-tg) :is(td, th) { white-space: normal; }
+.inf-note { display: block; text-transform: none; letter-spacing: 0; font-size: 0.72rem; font-weight: 400; }
 .parse { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; }
 .parse-h { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -195,27 +203,28 @@ header details.cheat { margin-top: 10px; }
   <details class="cheat" id="cheat">
     <summary>Шпаргалка: все формы и правила</summary>
     <div class="cheat-body">
+      <label class="trn-tg"><input type="checkbox" checked> Показывать перевод</label>
       <div class="tbl">
         <table>
-          <thead><tr><th>Кто</th><th>Короткая</th><th>Не</th><th>Долгая (вопрос, ответ)</th></tr></thead>
+          <thead><tr><th>Инфинитив<span class="inf-note">начальная форма глагола</span><span class="inf">biti</span><span class="trn">быть</span></th><th>Короткая</th><th>Не</th><th>Долгая (вопрос, ответ)</th></tr></thead>
           <tbody>
-            <tr><td>ja <span class="tr">(я)</span></td><td class="f">sam</td><td class="f">nisam</td><td class="f">jesam</td></tr>
-            <tr><td>ti <span class="tr">(ты)</span></td><td class="f">si</td><td class="f">nisi</td><td class="f">jesi</td></tr>
-            <tr><td>on / ona / ono <span class="tr">(он / она / оно)</span></td><td class="f">je</td><td class="f">nije</td><td class="f">jeste</td></tr>
-            <tr><td>mi <span class="tr">(мы)</span></td><td class="f">smo</td><td class="f">nismo</td><td class="f">jesmo</td></tr>
-            <tr><td>vi <span class="tr">(вы)</span></td><td class="f">ste</td><td class="f">niste</td><td class="f">jeste</td></tr>
-            <tr><td>oni / one / ona <span class="tr">(они: муж. / жен. / ср. род)</span></td><td class="f">su</td><td class="f">nisu</td><td class="f">jesu</td></tr>
+            <tr><td>ja <span class="tr">(я)</span></td><td class="f">sam<span class="trn">есмь</span></td><td class="f">nisam<span class="trn">я не</span></td><td class="f">jesam<span class="trn">я есть / да</span></td></tr>
+            <tr><td>ti <span class="tr">(ты)</span></td><td class="f">si<span class="trn">еси</span></td><td class="f">nisi<span class="trn">ты не</span></td><td class="f">jesi<span class="trn">ты есть / да</span></td></tr>
+            <tr><td>on / ona / ono <span class="tr">(он / она / оно)</span></td><td class="f">je<span class="trn">есть</span></td><td class="f">nije<span class="trn">он / она не</span></td><td class="f">jeste<span class="trn">есть / да</span></td></tr>
+            <tr><td>mi <span class="tr">(мы)</span></td><td class="f">smo<span class="trn">есмы</span></td><td class="f">nismo<span class="trn">мы не</span></td><td class="f">jesmo<span class="trn">мы есть / да</span></td></tr>
+            <tr><td>vi <span class="tr">(вы)</span></td><td class="f">ste<span class="trn">есте</span></td><td class="f">niste<span class="trn">вы не</span></td><td class="f">jeste<span class="trn">вы есть / да</span></td></tr>
+            <tr><td>oni / one / ona <span class="tr">(они: муж. / жен. / ср. род)</span></td><td class="f">su<span class="trn">суть</span></td><td class="f">nisu<span class="trn">они не</span></td><td class="f">jesu<span class="trn">они есть / да</span></td></tr>
           </tbody>
         </table>
       </div>
       <ul class="rules">
-        <li><b>oni</b> = они про мужчин или смешанную группу (oni su studenti, ključevi su…). <b>one</b> = они только про женщин или слова женского рода (one su sestre, sobe su…). <b>ona</b> = они про слова среднего рода во мн. числе, в том числе deca (sela su…, deca su… → ona su). Глагол у всех трёх один и тот же.</li>
-        <li>В отличие от русского, «быть» в настоящем <b>нельзя пропускать</b>: не «Ja student», а «Ja sam student».</li>
-        <li>Короткая форма <b>никогда не стоит первой</b>. Она встаёт на второе место: <b>Ja sam</b> student, Student <b>sam</b>, Već <b>smo</b> ovde.</li>
-        <li>Местоимение часто опускают: <b>Iz Rusije sam.</b> Форма сама показывает, кто.</li>
-        <li>Отрицание пишется слитно: <b>nisam, nisi, nije</b>… «Ne sam» не бывает. Отрицание может стоять первым.</li>
-        <li>Вопрос: <b>Da li si…?</b> или <b>Jesi li…?</b> (долгая форма + li). Короткий ответ: <b>Jesam.</b> / <b>Nisam.</b></li>
-        <li>Vi как вежливое «Вы» к одному человеку тоже требует <b>ste</b>.</li>
+        <li><b>oni</b> = они про мужчин или смешанную группу: oni su studenti<span class="trn in"> (они студенты)</span>, ključevi su…<span class="trn in"> (ключи…)</span>. <b>one</b> = они только про женщин или слова женского рода: one su sestre<span class="trn in"> (они сёстры)</span>, sobe su…<span class="trn in"> (комнаты…)</span>. <b>ona</b> = они про слова среднего рода во мн. числе, в том числе deca: sela su…<span class="trn in"> (сёла…)</span>, deca su…<span class="trn in"> (дети…)</span> → ona su. Глагол у всех трёх один и тот же.</li>
+        <li>В отличие от русского, «быть» в настоящем <b>нельзя пропускать</b>: не «Ja student», а «Ja sam student»<span class="trn in"> (я студент)</span>.</li>
+        <li>Короткая форма <b>никогда не стоит первой</b>. Она встаёт на второе место: <b>Ja sam</b> student<span class="trn in"> (я студент)</span>, Student <b>sam</b><span class="trn in"> (я студент)</span>, Već <b>smo</b> ovde<span class="trn in"> (мы уже здесь)</span>.</li>
+        <li>Местоимение часто опускают: <b>Iz Rusije sam.</b><span class="trn in"> (Я из России.)</span> Форма сама показывает, кто.</li>
+        <li>Отрицание пишется слитно: <b>nisam, nisi, nije</b>…<span class="trn in"> (я не, ты не, он не…)</span> «Ne sam» не бывает. Отрицание может стоять первым: <b>Nisam gladan.</b><span class="trn in"> (Я не голоден.)</span></li>
+        <li>Вопрос: <b>Da li si…?</b> или <b>Jesi li…?</b><span class="trn in"> (ты …?)</span> (долгая форма + li). Короткий ответ: <b>Jesam.</b><span class="trn in"> (Да.)</span> / <b>Nisam.</b><span class="trn in"> (Нет.)</span></li>
+        <li>Vi как вежливое «Вы» к одному человеку тоже требует <b>ste</b>: <b>Vi ste ljubazni.</b><span class="trn in"> (Вы любезны.)</span></li>
       </ul>
     </div>
   </details>

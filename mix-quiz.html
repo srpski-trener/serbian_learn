@@ -124,6 +124,14 @@ td.f { font-family: var(--mono); font-size: 0.95rem; color: var(--accent); }
 .script button[aria-pressed="true"] { background: var(--accent); color: var(--surface); }
 .script button:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
 .tr { color: var(--muted); font-size: 0.9em; }
+.trn { display: block; font-family: var(--body); font-size: 0.8rem; color: var(--muted); font-weight: 400; text-transform: none; letter-spacing: 0; }
+.trn.in { display: inline; font-size: 0.92em; }
+.inf { display: block; font-family: var(--mono); font-size: 0.85rem; color: var(--ink); text-transform: none; letter-spacing: 0; font-weight: 500; }
+.trn-tg { align-self: flex-start; display: inline-flex; gap: 6px; align-items: center; font-size: 0.9rem; color: var(--muted); cursor: pointer; }
+:has(> .trn-tg input:not(:checked)) .trn { display: none; }
+@media (max-width: 420px) { .cheat-body:has(> .trn-tg) :is(td, th), section.rule:has(> .trn-tg) :is(td, th) { padding-left: 3px; padding-right: 3px; } .cheat-body:has(> .trn-tg) td.f, section.rule:has(> .trn-tg) td.f { font-size: 0.82rem; } }
+.cheat-body:has(> .trn-tg) :is(td, th) { white-space: normal; }
+.inf-note { display: block; text-transform: none; letter-spacing: 0; font-size: 0.72rem; font-weight: 400; }
 .parse { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; }
 .parse-h { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -209,65 +217,67 @@ header details.cheat { margin-top: 10px; }
   <details class="cheat" id="cheat">
     <summary>Шпаргалка: biti</summary>
     <div class="cheat-body">
+      <label class="trn-tg"><input type="checkbox" checked> Показывать перевод</label>
       <div class="tbl">
         <table>
-          <thead><tr><th>Кто</th><th>Короткая</th><th>Не</th><th>Долгая (вопрос, ответ)</th></tr></thead>
+          <thead><tr><th>Инфинитив<span class="inf-note">начальная форма глагола</span><span class="inf">biti</span><span class="trn">быть</span></th><th>Короткая</th><th>Не</th><th>Долгая (вопрос, ответ)</th></tr></thead>
           <tbody>
-            <tr><td>ja <span class="tr">(я)</span></td><td class="f">sam</td><td class="f">nisam</td><td class="f">jesam</td></tr>
-            <tr><td>ti <span class="tr">(ты)</span></td><td class="f">si</td><td class="f">nisi</td><td class="f">jesi</td></tr>
-            <tr><td>on / ona / ono <span class="tr">(он / она / оно)</span></td><td class="f">je</td><td class="f">nije</td><td class="f">jeste</td></tr>
-            <tr><td>mi <span class="tr">(мы)</span></td><td class="f">smo</td><td class="f">nismo</td><td class="f">jesmo</td></tr>
-            <tr><td>vi <span class="tr">(вы)</span></td><td class="f">ste</td><td class="f">niste</td><td class="f">jeste</td></tr>
-            <tr><td>oni / one / ona <span class="tr">(они: муж. / жен. / ср. род)</span></td><td class="f">su</td><td class="f">nisu</td><td class="f">jesu</td></tr>
+            <tr><td>ja <span class="tr">(я)</span></td><td class="f">sam<span class="trn">есмь</span></td><td class="f">nisam<span class="trn">я не</span></td><td class="f">jesam<span class="trn">я есть / да</span></td></tr>
+            <tr><td>ti <span class="tr">(ты)</span></td><td class="f">si<span class="trn">еси</span></td><td class="f">nisi<span class="trn">ты не</span></td><td class="f">jesi<span class="trn">ты есть / да</span></td></tr>
+            <tr><td>on / ona / ono <span class="tr">(он / она / оно)</span></td><td class="f">je<span class="trn">есть</span></td><td class="f">nije<span class="trn">он / она не</span></td><td class="f">jeste<span class="trn">есть / да</span></td></tr>
+            <tr><td>mi <span class="tr">(мы)</span></td><td class="f">smo<span class="trn">есмы</span></td><td class="f">nismo<span class="trn">мы не</span></td><td class="f">jesmo<span class="trn">мы есть / да</span></td></tr>
+            <tr><td>vi <span class="tr">(вы)</span></td><td class="f">ste<span class="trn">есте</span></td><td class="f">niste<span class="trn">вы не</span></td><td class="f">jeste<span class="trn">вы есть / да</span></td></tr>
+            <tr><td>oni / one / ona <span class="tr">(они: муж. / жен. / ср. род)</span></td><td class="f">su<span class="trn">суть</span></td><td class="f">nisu<span class="trn">они не</span></td><td class="f">jesu<span class="trn">они есть / да</span></td></tr>
           </tbody>
         </table>
       </div>
       <ul class="rules">
-        <li><b>oni</b> = они про мужчин или смешанную группу (oni su studenti, ključevi su…). <b>one</b> = они только про женщин или слова женского рода (one su sestre, sobe su…). <b>ona</b> = они про слова среднего рода во мн. числе, в том числе deca (sela su…, deca su… → ona su). Глагол у всех трёх один и тот же.</li>
-        <li>В отличие от русского, «быть» в настоящем <b>нельзя пропускать</b>: не «Ja student», а «Ja sam student».</li>
-        <li>Короткая форма <b>никогда не стоит первой</b>. Она встаёт на второе место: <b>Ja sam</b> student, Student <b>sam</b>, Već <b>smo</b> ovde.</li>
-        <li>Местоимение часто опускают: <b>Iz Rusije sam.</b> Форма сама показывает, кто.</li>
-        <li>Отрицание пишется слитно: <b>nisam, nisi, nije</b>… «Ne sam» не бывает. Отрицание может стоять первым.</li>
-        <li>Вопрос: <b>Da li si…?</b> или <b>Jesi li…?</b> (долгая форма + li). Короткий ответ: <b>Jesam.</b> / <b>Nisam.</b></li>
-        <li>Vi как вежливое «Вы» к одному человеку тоже требует <b>ste</b>.</li>
+        <li><b>oni</b> = они про мужчин или смешанную группу: oni su studenti<span class="trn in"> (они студенты)</span>, ključevi su…<span class="trn in"> (ключи…)</span>. <b>one</b> = они только про женщин или слова женского рода: one su sestre<span class="trn in"> (они сёстры)</span>, sobe su…<span class="trn in"> (комнаты…)</span>. <b>ona</b> = они про слова среднего рода во мн. числе, в том числе deca: sela su…<span class="trn in"> (сёла…)</span>, deca su…<span class="trn in"> (дети…)</span> → ona su. Глагол у всех трёх один и тот же.</li>
+        <li>В отличие от русского, «быть» в настоящем <b>нельзя пропускать</b>: не «Ja student», а «Ja sam student»<span class="trn in"> (я студент)</span>.</li>
+        <li>Короткая форма <b>никогда не стоит первой</b>. Она встаёт на второе место: <b>Ja sam</b> student<span class="trn in"> (я студент)</span>, Student <b>sam</b><span class="trn in"> (я студент)</span>, Već <b>smo</b> ovde<span class="trn in"> (мы уже здесь)</span>.</li>
+        <li>Местоимение часто опускают: <b>Iz Rusije sam.</b><span class="trn in"> (Я из России.)</span> Форма сама показывает, кто.</li>
+        <li>Отрицание пишется слитно: <b>nisam, nisi, nije</b>…<span class="trn in"> (я не, ты не, он не…)</span> «Ne sam» не бывает. Отрицание может стоять первым: <b>Nisam gladan.</b><span class="trn in"> (Я не голоден.)</span></li>
+        <li>Вопрос: <b>Da li si…?</b> или <b>Jesi li…?</b><span class="trn in"> (ты …?)</span> (долгая форма + li). Короткий ответ: <b>Jesam.</b><span class="trn in"> (Да.)</span> / <b>Nisam.</b><span class="trn in"> (Нет.)</span></li>
+        <li>Vi как вежливое «Вы» к одному человеку тоже требует <b>ste</b>: <b>Vi ste ljubazni.</b><span class="trn in"> (Вы любезны.)</span></li>
       </ul>
     </div>
   </details>
   <details class="cheat" id="cheat2">
     <summary>Шпаргалка: глаголы по лицам</summary>
     <div class="cheat-body">
+      <label class="trn-tg"><input type="checkbox" checked> Показывать перевод</label>
       <div class="tbl">
         <table>
-          <thead><tr><th></th><th>на -am</th><th>на -im</th><th>на -em</th></tr></thead>
+          <thead><tr><th>Инфинитив<span class="inf-note">начальная форма глагола</span></th><th><span class="inf">gledati</span><span class="trn">смотреть</span></th><th><span class="inf">raditi</span><span class="trn">работать</span></th><th><span class="inf">jesti</span><span class="trn">есть, кушать</span></th></tr></thead>
           <tbody>
-            <tr><td>ja <span class="tr">(я)</span></td><td class="f">gled<b>am</b></td><td class="f">rad<b>im</b></td><td class="f">jed<b>em</b></td></tr>
-            <tr><td>ti <span class="tr">(ты)</span></td><td class="f">gled<b>aš</b></td><td class="f">rad<b>iš</b></td><td class="f">jed<b>eš</b></td></tr>
-            <tr><td>on / ona / ono <span class="tr">(он / она / оно)</span></td><td class="f">gled<b>a</b></td><td class="f">rad<b>i</b></td><td class="f">jed<b>e</b></td></tr>
-            <tr><td>mi <span class="tr">(мы)</span></td><td class="f">gled<b>amo</b></td><td class="f">rad<b>imo</b></td><td class="f">jed<b>emo</b></td></tr>
-            <tr><td>vi <span class="tr">(вы)</span></td><td class="f">gled<b>ate</b></td><td class="f">rad<b>ite</b></td><td class="f">jed<b>ete</b></td></tr>
-            <tr><td>oni / one / ona <span class="tr">(они: муж. / жен. / ср. род)</span></td><td class="f">gled<b>aju</b></td><td class="f">rad<b>e</b></td><td class="f">jed<b>u</b></td></tr>
+            <tr><td>ja <span class="tr">(я)</span></td><td class="f">gled<b>am</b><span class="trn">смотрю</span></td><td class="f">rad<b>im</b><span class="trn">работаю</span></td><td class="f">jed<b>em</b><span class="trn">ем</span></td></tr>
+            <tr><td>ti <span class="tr">(ты)</span></td><td class="f">gled<b>aš</b><span class="trn">смотришь</span></td><td class="f">rad<b>iš</b><span class="trn">работаешь</span></td><td class="f">jed<b>eš</b><span class="trn">ешь</span></td></tr>
+            <tr><td>on / ona / ono <span class="tr">(он / она / оно)</span></td><td class="f">gled<b>a</b><span class="trn">смотрит</span></td><td class="f">rad<b>i</b><span class="trn">работает</span></td><td class="f">jed<b>e</b><span class="trn">ест</span></td></tr>
+            <tr><td>mi <span class="tr">(мы)</span></td><td class="f">gled<b>amo</b><span class="trn">смотрим</span></td><td class="f">rad<b>imo</b><span class="trn">работаем</span></td><td class="f">jed<b>emo</b><span class="trn">едим</span></td></tr>
+            <tr><td>vi <span class="tr">(вы)</span></td><td class="f">gled<b>ate</b><span class="trn">смотрите</span></td><td class="f">rad<b>ite</b><span class="trn">работаете</span></td><td class="f">jed<b>ete</b><span class="trn">едите</span></td></tr>
+            <tr><td>oni / one / ona <span class="tr">(они: муж. / жен. / ср. род)</span></td><td class="f">gled<b>aju</b><span class="trn">смотрят</span></td><td class="f">rad<b>e</b><span class="trn">работают</span></td><td class="f">jed<b>u</b><span class="trn">едят</span></td></tr>
           </tbody>
         </table>
       </div>
       <ul class="rules">
-        <li><b>oni</b> = они про мужчин или смешанную группу (oni su studenti, ključevi su…). <b>one</b> = они только про женщин или слова женского рода (one su sestre, sobe su…). <b>ona</b> = они про слова среднего рода во мн. числе, в том числе deca (sela su…, deca su… → ona su). Глагол у всех трёх один и тот же.</li>
-        <li><b>-am</b>: gledati, imati, znati, čekati, plaćati.</li>
-        <li><b>-im</b>: raditi, učiti, govoriti, tražiti, a также živeti, voleti (хотя на -eti).</li>
-        <li><b>-em</b>: jesti (jedem), piti (pijem), pisati (pišem), razumeti (razumem, но oni razumeju).</li>
-        <li>Форма «ja» всегда кончается на <b>-m</b>, «mi» на <b>-mo</b>, «vi» на <b>-te</b>. По окончанию видно лицо, поэтому местоимение часто опускают.</li>
-        <li>Отрицание <b>ne</b> пишется отдельно: ne radim, ne znam. Слитно только <b>nemam, neću, nisam</b>.</li>
+        <li><b>oni</b> = они про мужчин или смешанную группу: oni su studenti<span class="trn in"> (они студенты)</span>, ključevi su…<span class="trn in"> (ключи…)</span>. <b>one</b> = они только про женщин или слова женского рода: one su sestre<span class="trn in"> (они сёстры)</span>, sobe su…<span class="trn in"> (комнаты…)</span>. <b>ona</b> = они про слова среднего рода во мн. числе, в том числе deca: sela su…<span class="trn in"> (сёла…)</span>, deca su…<span class="trn in"> (дети…)</span> → ona su. Глагол у всех трёх один и тот же.</li>
+        <li><b>-am</b>: gledati<span class="trn in"> (смотреть)</span>, imati<span class="trn in"> (иметь)</span>, znati<span class="trn in"> (знать)</span>, čekati<span class="trn in"> (ждать)</span>, plaćati<span class="trn in"> (платить)</span>.</li>
+        <li><b>-im</b>: raditi<span class="trn in"> (работать)</span>, učiti<span class="trn in"> (учить)</span>, govoriti<span class="trn in"> (говорить)</span>, tražiti<span class="trn in"> (искать)</span>, а также živeti<span class="trn in"> (жить)</span>, voleti<span class="trn in"> (любить)</span> (хотя на -eti).</li>
+        <li><b>-em</b>: jesti → jedem<span class="trn in"> (ем)</span>, piti → pijem<span class="trn in"> (пью)</span>, pisati → pišem<span class="trn in"> (пишу)</span>, razumeti → razumem<span class="trn in"> (понимаю)</span>, но oni razumeju<span class="trn in"> (они понимают)</span>.</li>
+        <li>Форма «ja» всегда кончается на <b>-m</b>, «mi» на <b>-mo</b>, «vi» на <b>-te</b>. По окончанию видно лицо, поэтому местоимение часто опускают: Radim u banci.<span class="trn in"> (Работаю в банке.)</span></li>
+        <li>Отрицание <b>ne</b> пишется отдельно: ne radim<span class="trn in"> (не работаю)</span>, ne znam<span class="trn in"> (не знаю)</span>. Слитно только <b>nemam</b><span class="trn in"> (у меня нет)</span>, <b>neću</b><span class="trn in"> (не хочу, не буду)</span>, <b>nisam</b><span class="trn in"> (я не)</span>.</li>
       </ul>
       <h4>Неправильные</h4>
       <div class="tbl">
         <table>
-          <thead><tr><th></th><th>moći (мочь)</th><th>hteti (хотеть)</th><th>ići (идти)</th><th>zvati se</th></tr></thead>
+          <thead><tr><th>Инфинитив<span class="inf-note">начальная форма глагола</span></th><th><span class="inf">moći</span><span class="trn">мочь</span></th><th><span class="inf">hteti</span><span class="trn">хотеть</span></th><th><span class="inf">ići</span><span class="trn">идти</span></th><th><span class="inf">zvati se</span><span class="trn">называться</span></th></tr></thead>
           <tbody>
-            <tr><td>ja <span class="tr">(я)</span></td><td class="f">mogu</td><td class="f">hoću</td><td class="f">idem</td><td class="f">zovem se</td></tr>
-            <tr><td>ti <span class="tr">(ты)</span></td><td class="f">možeš</td><td class="f">hoćeš</td><td class="f">ideš</td><td class="f">zoveš se</td></tr>
-            <tr><td>on / ona <span class="tr">(он / она)</span></td><td class="f">može</td><td class="f">hoće</td><td class="f">ide</td><td class="f">zove se</td></tr>
-            <tr><td>mi <span class="tr">(мы)</span></td><td class="f">možemo</td><td class="f">hoćemo</td><td class="f">idemo</td><td class="f">zovemo se</td></tr>
-            <tr><td>vi <span class="tr">(вы)</span></td><td class="f">možete</td><td class="f">hoćete</td><td class="f">idete</td><td class="f">zovete se</td></tr>
-            <tr><td>oni <span class="tr">(они)</span></td><td class="f">mogu</td><td class="f">hoće</td><td class="f">idu</td><td class="f">zovu se</td></tr>
+            <tr><td>ja <span class="tr">(я)</span></td><td class="f">mogu<span class="trn">могу</span></td><td class="f">hoću<span class="trn">хочу</span></td><td class="f">idem<span class="trn">иду</span></td><td class="f">zovem se<span class="trn">меня зовут</span></td></tr>
+            <tr><td>ti <span class="tr">(ты)</span></td><td class="f">možeš<span class="trn">можешь</span></td><td class="f">hoćeš<span class="trn">хочешь</span></td><td class="f">ideš<span class="trn">идёшь</span></td><td class="f">zoveš se<span class="trn">тебя зовут</span></td></tr>
+            <tr><td>on / ona <span class="tr">(он / она)</span></td><td class="f">može<span class="trn">может</span></td><td class="f">hoće<span class="trn">хочет</span></td><td class="f">ide<span class="trn">идёт</span></td><td class="f">zove se<span class="trn">его / её зовут</span></td></tr>
+            <tr><td>mi <span class="tr">(мы)</span></td><td class="f">možemo<span class="trn">можем</span></td><td class="f">hoćemo<span class="trn">хотим</span></td><td class="f">idemo<span class="trn">идём</span></td><td class="f">zovemo se<span class="trn">нас зовут</span></td></tr>
+            <tr><td>vi <span class="tr">(вы)</span></td><td class="f">možete<span class="trn">можете</span></td><td class="f">hoćete<span class="trn">хотите</span></td><td class="f">idete<span class="trn">идёте</span></td><td class="f">zovete se<span class="trn">вас зовут</span></td></tr>
+            <tr><td>oni <span class="tr">(они)</span></td><td class="f">mogu<span class="trn">могут</span></td><td class="f">hoće<span class="trn">хотят</span></td><td class="f">idu<span class="trn">идут</span></td><td class="f">zovu se<span class="trn">их зовут</span></td></tr>
           </tbody>
         </table>
       </div>
@@ -276,105 +286,110 @@ header details.cheat { margin-top: 10px; }
   <details class="cheat" id="cheat3">
     <summary>Шпаргалка: se</summary>
     <div class="cheat-body">
+      <label class="trn-tg"><input type="checkbox" checked> Показывать перевод</label>
       <div class="tbl">
         <table>
-          <thead><tr><th>Кто</th><th>zvati se</th><th>buditi se</th></tr></thead>
+          <thead><tr><th>Инфинитив<span class="inf-note">начальная форма глагола</span></th><th><span class="inf">zvati se</span><span class="trn">называться</span></th><th><span class="inf">buditi se</span><span class="trn">просыпаться</span></th></tr></thead>
           <tbody>
-            <tr><td>ja <span class="tr">(я)</span></td><td class="f">zovem se</td><td class="f">budim se</td></tr>
-            <tr><td>ti <span class="tr">(ты)</span></td><td class="f">zoveš se</td><td class="f">budiš se</td></tr>
-            <tr><td>on / ona / ono <span class="tr">(он / она / оно)</span></td><td class="f">zove se</td><td class="f">budi se</td></tr>
-            <tr><td>mi <span class="tr">(мы)</span></td><td class="f">zovemo se</td><td class="f">budimo se</td></tr>
-            <tr><td>vi <span class="tr">(вы)</span></td><td class="f">zovete se</td><td class="f">budite se</td></tr>
-            <tr><td>oni / one / ona <span class="tr">(они)</span></td><td class="f">zovu se</td><td class="f">bude se</td></tr>
+            <tr><td>ja <span class="tr">(я)</span></td><td class="f">zovem se<span class="trn">меня зовут</span></td><td class="f">budim se<span class="trn">просыпаюсь</span></td></tr>
+            <tr><td>ti <span class="tr">(ты)</span></td><td class="f">zoveš se<span class="trn">тебя зовут</span></td><td class="f">budiš se<span class="trn">просыпаешься</span></td></tr>
+            <tr><td>on / ona / ono <span class="tr">(он / она / оно)</span></td><td class="f">zove se<span class="trn">его / её зовут</span></td><td class="f">budi se<span class="trn">просыпается</span></td></tr>
+            <tr><td>mi <span class="tr">(мы)</span></td><td class="f">zovemo se<span class="trn">нас зовут</span></td><td class="f">budimo se<span class="trn">просыпаемся</span></td></tr>
+            <tr><td>vi <span class="tr">(вы)</span></td><td class="f">zovete se<span class="trn">вас зовут</span></td><td class="f">budite se<span class="trn">просыпаетесь</span></td></tr>
+            <tr><td>oni / one / ona <span class="tr">(они)</span></td><td class="f">zovu se<span class="trn">их зовут</span></td><td class="f">bude se<span class="trn">просыпаются</span></td></tr>
           </tbody>
         </table>
       </div>
       <ul class="rules">
-        <li><b>se</b> = русское «-ся» или «себя», но в сербском это отдельное слово, и оно одно для всех лиц: ja se, ti se, mi se…</li>
-        <li>se <b>никогда не стоит первым</b>. Оно встаёт на второе место: <b>Zovem se</b> Marko, <b>Ja se</b> zovem Marko, <b>Kako se</b> zoveš?</li>
-        <li>Если рядом короткое mi / ti / mu (мне / тебе / ему), оно идёт раньше: <b>Sviđa mi se</b> stan.</li>
-        <li>С отрицанием: ne прямо перед глаголом, se после: <b>Ne sećam se</b>. «Ne se…» не бывает.</li>
-        <li>Не как в русском. С se: <b>odmarati se</b> (отдыхать), <b>sećati se</b> (помнить), <b>igrati se</b> (играть), <b>dešavati se</b> (происходить). Без se: <b>počinjati</b> (начинаться), <b>ostajati</b> (оставаться).</li>
-        <li>Безличное se: <b>Izdaje se stan</b> (сдаётся квартира), <b>Kako se kaže…?</b> (как сказать…?), <b>Ovde se ne puši</b> (здесь не курят).</li>
-        <li>Частые глаголы с se: zvati se (называться), buditi se (просыпаться), seliti se (переезжать), useljavati se (въезжать), vraćati se (возвращаться), osećati se (чувствовать себя), baviti se (заниматься), nadati se (надеяться), plašiti se (бояться), sviđati se (нравиться).</li>
+        <li><b>se</b> = русское «-ся» или «себя», но в сербском это отдельное слово, и оно одно для всех лиц: ja se, ti se, mi se…<span class="trn in"> (я -ся, ты -ся, мы -ся…)</span></li>
+        <li>se <b>никогда не стоит первым</b>. Оно встаёт на второе место: <b>Zovem se</b> Marko<span class="trn in"> (меня зовут Марко)</span>, <b>Ja se</b> zovem Marko<span class="trn in"> (меня зовут Марко)</span>, <b>Kako se</b> zoveš?<span class="trn in"> (как тебя зовут?)</span></li>
+        <li>Если рядом короткое mi / ti / mu (мне / тебе / ему), оно идёт раньше: <b>Sviđa mi se</b> stan<span class="trn in"> (мне нравится квартира)</span>.</li>
+        <li>С отрицанием: ne прямо перед глаголом, se после: <b>Ne sećam se</b><span class="trn in"> (не помню)</span>. «Ne se…» не бывает.</li>
+        <li>Не как в русском. С se: <b>odmarati se</b><span class="trn in"> (отдыхать)</span>, <b>sećati se</b><span class="trn in"> (помнить)</span>, <b>igrati se</b><span class="trn in"> (играть)</span>, <b>dešavati se</b><span class="trn in"> (происходить)</span>. Без se: <b>počinjati</b><span class="trn in"> (начинаться)</span>, <b>ostajati</b><span class="trn in"> (оставаться)</span>.</li>
+        <li>Безличное se: <b>Izdaje se stan</b><span class="trn in"> (сдаётся квартира)</span>, <b>Kako se kaže…?</b><span class="trn in"> (как сказать…?)</span>, <b>Ovde se ne puši</b><span class="trn in"> (здесь не курят)</span>.</li>
+        <li>Частые глаголы с se: zvati se<span class="trn in"> (называться)</span>, buditi se<span class="trn in"> (просыпаться)</span>, seliti se<span class="trn in"> (переезжать)</span>, useljavati se<span class="trn in"> (въезжать)</span>, vraćati se<span class="trn in"> (возвращаться)</span>, osećati se<span class="trn in"> (чувствовать себя)</span>, baviti se<span class="trn in"> (заниматься)</span>, nadati se<span class="trn in"> (надеяться)</span>, plašiti se<span class="trn in"> (бояться)</span>, sviđati se<span class="trn in"> (нравиться)</span>.</li>
       </ul>
     </div>
   </details>
   <details class="cheat" id="cheat4">
     <summary>Шпаргалка: числа и деньги</summary>
     <div class="cheat-body">
+      <label class="trn-tg"><input type="checkbox" checked> Показывать перевод</label>
       <div class="tbl">
         <table>
           <thead><tr><th>Число</th><th>Сколько</th><th>Который (какого?)</th></tr></thead>
           <tbody>
-            <tr><td>1</td><td class="f">jedan / jedna / jedno</td><td class="f">prvi (prvog)</td></tr>
-            <tr><td>2</td><td class="f">dva / dve</td><td class="f">drugi (drugog)</td></tr>
-            <tr><td>3</td><td class="f">tri</td><td class="f">treći (trećeg)</td></tr>
-            <tr><td>4</td><td class="f">četiri</td><td class="f">četvrti (četvrtog)</td></tr>
-            <tr><td>5</td><td class="f">pet</td><td class="f">peti (petog)</td></tr>
-            <tr><td>6</td><td class="f">šest</td><td class="f">šesti (šestog)</td></tr>
-            <tr><td>7</td><td class="f">sedam</td><td class="f">sedmi (sedmog)</td></tr>
-            <tr><td>8</td><td class="f">osam</td><td class="f">osmi (osmog)</td></tr>
-            <tr><td>9</td><td class="f">devet</td><td class="f">deveti (devetog)</td></tr>
-            <tr><td>10</td><td class="f">deset</td><td class="f">deseti (desetog)</td></tr>
-            <tr><td>11–19</td><td class="f">jedanaest, dvanaest, trinaest, četrnaest, petnaest, šesnaest, sedamnaest, osamnaest, devetnaest</td><td class="f">jedanaesti…</td></tr>
-            <tr><td>20–90</td><td class="f">dvadeset, trideset, četrdeset, pedeset, šezdeset, sedamdeset, osamdeset, devedeset</td><td class="f">dvadeseti (dvadesetog)</td></tr>
-            <tr><td>21</td><td class="f">dvadeset jedan</td><td class="f">dvadeset prvi (dvadeset prvog)</td></tr>
-            <tr><td>100–900</td><td class="f">sto, dvesta, trista, četiristo, petsto, šeststo, sedamsto, osamsto, devetsto</td><td class="f">stoti</td></tr>
-            <tr><td>1000</td><td class="f">hiljadu, dve hiljade, pet hiljada</td><td class="f">hiljaditi</td></tr>
+            <tr><td>1</td><td class="f">jedan / jedna / jedno<span class="trn">один / одна / одно</span></td><td class="f">prvi (prvog)<span class="trn">первый (первого)</span></td></tr>
+            <tr><td>2</td><td class="f">dva / dve<span class="trn">два / две</span></td><td class="f">drugi (drugog)<span class="trn">второй (второго)</span></td></tr>
+            <tr><td>3</td><td class="f">tri<span class="trn">три</span></td><td class="f">treći (trećeg)<span class="trn">третий (третьего)</span></td></tr>
+            <tr><td>4</td><td class="f">četiri<span class="trn">четыре</span></td><td class="f">četvrti (četvrtog)<span class="trn">четвёртый (четвёртого)</span></td></tr>
+            <tr><td>5</td><td class="f">pet<span class="trn">пять</span></td><td class="f">peti (petog)<span class="trn">пятый (пятого)</span></td></tr>
+            <tr><td>6</td><td class="f">šest<span class="trn">шесть</span></td><td class="f">šesti (šestog)<span class="trn">шестой (шестого)</span></td></tr>
+            <tr><td>7</td><td class="f">sedam<span class="trn">семь</span></td><td class="f">sedmi (sedmog)<span class="trn">седьмой (седьмого)</span></td></tr>
+            <tr><td>8</td><td class="f">osam<span class="trn">восемь</span></td><td class="f">osmi (osmog)<span class="trn">восьмой (восьмого)</span></td></tr>
+            <tr><td>9</td><td class="f">devet<span class="trn">девять</span></td><td class="f">deveti (devetog)<span class="trn">девятый (девятого)</span></td></tr>
+            <tr><td>10</td><td class="f">deset<span class="trn">десять</span></td><td class="f">deseti (desetog)<span class="trn">десятый (десятого)</span></td></tr>
+            <tr><td>11–19</td><td class="f">jedanaest, dvanaest, trinaest, četrnaest, petnaest, šesnaest, sedamnaest, osamnaest, devetnaest<span class="trn">одиннадцать … девятнадцать</span></td><td class="f">jedanaesti…<span class="trn">одиннадцатый…</span></td></tr>
+            <tr><td>20–90</td><td class="f">dvadeset, trideset, četrdeset, pedeset, šezdeset, sedamdeset, osamdeset, devedeset<span class="trn">двадцать … девяносто</span></td><td class="f">dvadeseti (dvadesetog)<span class="trn">двадцатый (двадцатого)</span></td></tr>
+            <tr><td>21</td><td class="f">dvadeset jedan<span class="trn">двадцать один</span></td><td class="f">dvadeset prvi (dvadeset prvog)<span class="trn">двадцать первый (двадцать первого)</span></td></tr>
+            <tr><td>100–900</td><td class="f">sto, dvesta, trista, četiristo, petsto, šeststo, sedamsto, osamsto, devetsto<span class="trn">сто … девятьсот</span></td><td class="f">stoti<span class="trn">сотый</span></td></tr>
+            <tr><td>1000</td><td class="f">hiljadu, dve hiljade, pet hiljada<span class="trn">тысяча, две тысячи, пять тысяч</span></td><td class="f">hiljaditi<span class="trn">тысячный</span></td></tr>
           </tbody>
         </table>
       </div>
       <ul class="rules">
-        <li>Составные числа пишутся раздельно: <b>dvadeset pet</b>, <b>sto dvadeset tri</b>. Сотни одним словом: <b>petsto</b>.</li>
-        <li>После числа слово меняется почти как в русском. 1 (и 21, 31…): <b>jedan stan</b>. 2, 3, 4 (и 22, 23…): <b>dva stana, dve sobe</b>. 5 и больше, 11–19: <b>pet stanova, pet soba</b>.</li>
-        <li>У частых слов: <b>dan → dva dana, pet dana</b>; <b>godina → dve godine, pet godina</b>; <b>dinar → dva dinara, pet dinara</b>; <b>evro → dva evra, pet evra</b>; <b>sat → dva sata, pet sati</b>.</li>
-        <li>После предлогов число не меняется: <b>od osam do pet</b> (с восьми до пяти), <b>za pet minuta</b> (через пять минут).</li>
-        <li>«Когда?» → порядковое в родительном: <b>dvadeset prvog oktobra</b> (21. oktobra). Меняется только последнее слово.</li>
-        <li>«Какое сегодня число?» → именительный: <b>Danas je dvadeset prvi oktobar.</b></li>
-        <li>Год: <b>1990. godine</b> = hiljadu devetsto devedesete godine (в 1990 году, без предлога). На письме после порядкового числа ставят точку: 21. oktobra, 3. sprat.</li>
-        <li>Деньги: <b>novac</b> (деньги, ед. число: novac je), <b>pare</b> (разговорное, мн. число: pare su, nemam para), <b>plaćanje</b> (оплата), <b>uplata</b> (платёж, поступление), <b>račun</b> (счёт), <b>kartica</b> (карта; karta = билет), <b>gotovina</b> (наличные), <b>kusur</b> (сдача), <b>kurs</b> (курс), <b>provizija</b> (комиссия), <b>uplatnica</b> (квитанция), <b>bankomat</b>, <b>menjačnica</b> (обменник).</li>
+        <li>Составные числа пишутся раздельно: <b>dvadeset pet</b><span class="trn in"> (двадцать пять)</span>, <b>sto dvadeset tri</b><span class="trn in"> (сто двадцать три)</span>. Сотни одним словом: <b>petsto</b><span class="trn in"> (пятьсот)</span>.</li>
+        <li>После числа слово меняется почти как в русском. 1 (и 21, 31…): <b>jedan stan</b><span class="trn in"> (одна квартира)</span>. 2, 3, 4 (и 22, 23…): <b>dva stana, dve sobe</b><span class="trn in"> (две квартиры, две комнаты)</span>. 5 и больше, 11–19: <b>pet stanova, pet soba</b><span class="trn in"> (пять квартир, пять комнат)</span>.</li>
+        <li>У частых слов: <b>dan → dva dana, pet dana</b><span class="trn in"> (день → два дня, пять дней)</span>; <b>godina → dve godine, pet godina</b><span class="trn in"> (год → два года, пять лет)</span>; <b>dinar → dva dinara, pet dinara</b><span class="trn in"> (динар → два динара, пять динаров)</span>; <b>evro → dva evra, pet evra</b><span class="trn in"> (евро → два евро, пять евро)</span>; <b>sat → dva sata, pet sati</b><span class="trn in"> (час → два часа, пять часов)</span>.</li>
+        <li>После предлогов число не меняется: <b>od osam do pet</b><span class="trn in"> (с восьми до пяти)</span>, <b>za pet minuta</b><span class="trn in"> (через пять минут)</span>.</li>
+        <li>«Когда?» → порядковое в родительном: <b>dvadeset prvog oktobra</b><span class="trn in"> (двадцать первого октября)</span> (21. oktobra). Меняется только последнее слово.</li>
+        <li>«Какое сегодня число?» → именительный: <b>Danas je dvadeset prvi oktobar.</b><span class="trn in"> (Сегодня двадцать первое октября.)</span></li>
+        <li>Год: <b>1990. godine</b><span class="trn in"> (в 1990 году)</span> = hiljadu devetsto devedesete godine (без предлога). На письме после порядкового числа ставят точку: 21. oktobra<span class="trn in"> (21 октября)</span>, 3. sprat<span class="trn in"> (3-й этаж)</span>.</li>
+        <li>Деньги: <b>novac</b><span class="trn in"> (деньги, ед. число: novac je)</span>, <b>pare</b><span class="trn in"> (деньги, разговорное, мн. число: pare su)</span>, nemam para<span class="trn in"> (у меня нет денег)</span>, <b>plaćanje</b><span class="trn in"> (оплата)</span>, <b>uplata</b><span class="trn in"> (платёж, поступление)</span>, <b>račun</b><span class="trn in"> (счёт)</span>, <b>kartica</b><span class="trn in"> (карта; karta = билет)</span>, <b>gotovina</b><span class="trn in"> (наличные)</span>, <b>kusur</b><span class="trn in"> (сдача)</span>, <b>kurs</b><span class="trn in"> (курс)</span>, <b>provizija</b><span class="trn in"> (комиссия)</span>, <b>uplatnica</b><span class="trn in"> (квитанция)</span>, <b>bankomat</b><span class="trn in"> (банкомат)</span>, <b>menjačnica</b><span class="trn in"> (обменник)</span>.</li>
       </ul>
     </div>
   </details>
   <details class="cheat" id="cheat5">
     <summary>Шпаргалка: правописание</summary>
     <div class="cheat-body">
+      <label class="trn-tg"><input type="checkbox" checked> Показывать перевод</label>
       <ul class="rules">
-        <li><b>č</b> твёрдое «ч», <b>ć</b> мягкое «ч». Подсказка: где в русском «ч» или «щ» на месте старого «т» (хотеть → хочу, помощь, ночь), там обычно <b>ć</b>: hoću, pomoć, noć. Но plaćam (плачу деньги) и plačem (плачу слезами) разные слова.</li>
-        <li><b>dž</b> твёрдое «дж» (džep, džem), <b>đ</b> мягкое (rođendan, Đorđe). Писать dj вместо đ неправильно.</li>
-        <li>Пиши, как слышишь: <b>srpski</b> (от Srbija), <b>potpis</b> (pod + pis), <b>besplatan</b> (bez + platan), <b>ispit</b>, <b>teško</b> (от težak), <b>slatka</b> (от sladak), <b>oca</b> (от otac). Исключение: d перед s и š остаётся: <b>predsednik, gradski</b>.</li>
-        <li>Двойных согласных почти нет: <b>kasa, adresa, odeljenje</b>.</li>
-        <li>С маленькой: дни, месяцы, языки (<b>ponedeljak, oktobar, srpski</b>). С большой: национальность (<b>Rus, Srbin, Srpkinja</b>), праздники (<b>Božić, Nova godina</b>), каждое слово в названии города (<b>Novi Sad</b>), вежливое <b>Vi, Vam</b> в письме.</li>
-        <li><b>ne</b> с глаголом раздельно (<b>ne znam</b>), но слитно <b>nisam, neću, nemam, nema</b>. С прилагательными слитно: <b>nevažno</b>. Раздельно: <b>da li, zato što, ni sa kim</b>. Слитно: <b>niko, ništa, uvek, petsto</b>.</li>
-        <li>Запятые: перед <b>da</b> не ставят (<b>Mislim da je…</b>). Если часть с kad, ako, gde идёт после главной, тоже без запятой (<b>Javi mi kad dođeš</b>), если первой, то с запятой (<b>Kad dođeš, javi mi</b>). Перед <b>ali, a, nego</b> запятая нужна, перед <b>i</b> нет. Обращение выделяется: <b>Zdravo, Marko!</b></li>
+        <li><b>č</b> твёрдое «ч», <b>ć</b> мягкое «ч». Подсказка: где в русском «ч» или «щ» на месте старого «т» (хотеть → хочу, помощь, ночь), там обычно <b>ć</b>: hoću<span class="trn in"> (хочу)</span>, pomoć<span class="trn in"> (помощь)</span>, noć<span class="trn in"> (ночь)</span>. Но plaćam<span class="trn in"> (плачу деньги)</span> и plačem<span class="trn in"> (плачу слезами)</span> разные слова.</li>
+        <li><b>dž</b> твёрдое «дж»: džep<span class="trn in"> (карман)</span>, džem<span class="trn in"> (джем)</span>. <b>đ</b> мягкое: rođendan<span class="trn in"> (день рождения)</span>, Đorđe<span class="trn in"> (Джордже, имя)</span>. Писать dj вместо đ неправильно.</li>
+        <li>Пиши, как слышишь: <b>srpski</b><span class="trn in"> (сербский)</span> от Srbija<span class="trn in"> (Сербия)</span>, <b>potpis</b><span class="trn in"> (подпись)</span> = pod + pis, <b>besplatan</b><span class="trn in"> (бесплатный)</span> = bez + platan, <b>ispit</b><span class="trn in"> (экзамен)</span>, <b>teško</b><span class="trn in"> (трудно)</span> от težak<span class="trn in"> (тяжёлый)</span>, <b>slatka</b><span class="trn in"> (сладкая)</span> от sladak<span class="trn in"> (сладкий)</span>, <b>oca</b><span class="trn in"> (отца)</span> от otac<span class="trn in"> (отец)</span>. Исключение: d перед s и š остаётся: <b>predsednik</b><span class="trn in"> (президент)</span>, <b>gradski</b><span class="trn in"> (городской)</span>.</li>
+        <li>Двойных согласных почти нет: <b>kasa</b><span class="trn in"> (касса)</span>, <b>adresa</b><span class="trn in"> (адрес)</span>, <b>odeljenje</b><span class="trn in"> (отделение)</span>.</li>
+        <li>С маленькой: дни, месяцы, языки: <b>ponedeljak</b><span class="trn in"> (понедельник)</span>, <b>oktobar</b><span class="trn in"> (октябрь)</span>, <b>srpski</b><span class="trn in"> (сербский язык)</span>. С большой: национальность: <b>Rus</b><span class="trn in"> (русский)</span>, <b>Srbin</b><span class="trn in"> (серб)</span>, <b>Srpkinja</b><span class="trn in"> (сербка)</span>; праздники: <b>Božić</b><span class="trn in"> (Рождество)</span>, <b>Nova godina</b><span class="trn in"> (Новый год)</span>; каждое слово в названии города: <b>Novi Sad</b><span class="trn in"> (Нови-Сад)</span>; вежливое <b>Vi, Vam</b><span class="trn in"> (Вы, Вам)</span> в письме.</li>
+        <li><b>ne</b> с глаголом раздельно: <b>ne znam</b><span class="trn in"> (не знаю)</span>, но слитно <b>nisam</b><span class="trn in"> (я не)</span>, <b>neću</b><span class="trn in"> (не хочу, не буду)</span>, <b>nemam</b><span class="trn in"> (у меня нет)</span>, <b>nema</b><span class="trn in"> (нет)</span>. С прилагательными слитно: <b>nevažno</b><span class="trn in"> (неважно)</span>. Раздельно: <b>da li</b><span class="trn in"> (ли)</span>, <b>zato što</b><span class="trn in"> (потому что)</span>, <b>ni sa kim</b><span class="trn in"> (ни с кем)</span>. Слитно: <b>niko</b><span class="trn in"> (никто)</span>, <b>ništa</b><span class="trn in"> (ничего)</span>, <b>uvek</b><span class="trn in"> (всегда)</span>, <b>petsto</b><span class="trn in"> (пятьсот)</span>.</li>
+        <li>Запятые: перед <b>da</b><span class="trn in"> (что, чтобы)</span> не ставят: <b>Mislim da je…</b><span class="trn in"> (Думаю, что…)</span> Если часть с kad, ako, gde<span class="trn in"> (когда, если, где)</span> идёт после главной, тоже без запятой: <b>Javi mi kad dođeš</b><span class="trn in"> (Напиши мне, когда придёшь)</span>. Если первой, то с запятой: <b>Kad dođeš, javi mi</b><span class="trn in"> (Когда придёшь, напиши мне)</span>. Перед <b>ali</b><span class="trn in"> (но)</span>, <b>a</b><span class="trn in"> (а)</span>, <b>nego</b><span class="trn in"> (а, чем)</span> запятая нужна, перед <b>i</b><span class="trn in"> (и)</span> нет. Обращение выделяется: <b>Zdravo, Marko!</b><span class="trn in"> (Привет, Марко!)</span></li>
       </ul>
     </div>
   </details>
   <details class="cheat" id="cheat6">
     <summary>Шпаргалка: порядок слов</summary>
     <div class="cheat-body">
+      <label class="trn-tg"><input type="checkbox" checked> Показывать перевод</label>
       <ul class="rules">
         <li>В целом порядок свободный, как в русском. Главное правило одно: <b>короткие слова стоят вторыми</b> и никогда не первыми.</li>
-        <li>Короткие слова: <b>sam, si, je, smo, ste, su</b> (biti), <b>se</b>, <b>mi, ti, mu, joj, nam, vam, im</b> (кому), <b>me, te, ga, je, nas, vas, ih</b> (кого), <b>li</b>.</li>
-        <li>Второе место = после первого слова или первой группы: <b>Ja sam</b> iz Rusije, <b>Iz Rusije sam</b>, <b>Sutra ga</b> zovem.</li>
-        <li>Если коротких слов несколько, они идут цепочкой в таком порядке: <b>li → sam/si/smo/ste/su → mi/ti/mu (кому) → ga/je/ih (кого) → se → je</b>. Например: Da li <b>ti se</b> sviđa? Hladno <b>mi je</b>. Daje <b>mi ga</b>.</li>
-        <li>Вопрос: <b>Da li si…?</b> или глагол + li: <b>Govorite li…?</b></li>
-        <li>Отрицание: <b>ne</b> прямо перед глаголом, короткие слова после глагола: <b>Ne sećam se</b>, <b>Ne sviđa mi se</b>. nisam, nije могут стоять первыми.</li>
-        <li>После <b>da</b> начинается новая часть, и короткое слово встаёт сразу за da: Mislim <b>da je</b> stan slobodan.</li>
+        <li>Короткие слова: <b>sam, si, je, smo, ste, su</b><span class="trn in"> (формы biti: есмь, еси, есть…)</span>, <b>se</b><span class="trn in"> (-ся, себя)</span>, <b>mi, ti, mu, joj, nam, vam, im</b><span class="trn in"> (мне, тебе, ему, ей, нам, вам, им)</span>, <b>me, te, ga, je, nas, vas, ih</b><span class="trn in"> (меня, тебя, его, её, нас, вас, их)</span>, <b>li</b><span class="trn in"> (ли)</span>.</li>
+        <li>Второе место = после первого слова или первой группы: <b>Ja sam</b> iz Rusije<span class="trn in"> (я из России)</span>, <b>Iz Rusije sam</b><span class="trn in"> (я из России)</span>, <b>Sutra ga</b> zovem<span class="trn in"> (завтра ему позвоню)</span>.</li>
+        <li>Если коротких слов несколько, они идут цепочкой в таком порядке: <b>li → sam/si/smo/ste/su → mi/ti/mu (кому) → ga/je/ih (кого) → se → je</b>. Например: Da li <b>ti se</b> sviđa?<span class="trn in"> (Тебе нравится?)</span> Hladno <b>mi je</b>.<span class="trn in"> (Мне холодно.)</span> Daje <b>mi ga</b>.<span class="trn in"> (Он даёт его мне.)</span></li>
+        <li>Вопрос: <b>Da li si…?</b><span class="trn in"> (ты …?)</span> или глагол + li: <b>Govorite li…?</b><span class="trn in"> (вы говорите …?)</span></li>
+        <li>Отрицание: <b>ne</b> прямо перед глаголом, короткие слова после глагола: <b>Ne sećam se</b><span class="trn in"> (не помню)</span>, <b>Ne sviđa mi se</b><span class="trn in"> (мне не нравится)</span>. nisam, nije<span class="trn in"> (я не, он не)</span> могут стоять первыми.</li>
+        <li>После <b>da</b><span class="trn in"> (что)</span> начинается новая часть, и короткое слово встаёт сразу за da: Mislim <b>da je</b> stan slobodan<span class="trn in"> (думаю, что квартира свободна)</span>.</li>
       </ul>
     </div>
   </details>
   <details class="cheat" id="cheat7">
     <summary>Шпаргалка: род и окончания</summary>
     <div class="cheat-body">
+      <label class="trn-tg"><input type="checkbox" checked> Показывать перевод</label>
       <div class="tbl">
         <table>
           <thead><tr><th></th><th>on (муж.)</th><th>ona (жен.)</th><th>ono (ср.)</th></tr></thead>
           <tbody>
-            <tr><td>Окончание</td><td class="f">согласный: sat, ključ</td><td class="f">-a: knjiga, sveska</td><td class="f">-o, -e: slovo, mesto, ime</td></tr>
-            <tr><td>Исключения</td><td class="f">sto, posao (-o); komšija, kolega (-a); taksi</td><td class="f">reč, stvar (согласный); so (-o)</td><td></td></tr>
-            <tr><td>Мн. число</td><td class="f">-i: studenti; короткие -ovi / -evi: gradovi, brojevi</td><td class="f">-a → -e: ulice; согласный → -i: stvari</td><td class="f">-a: slova; ime → imena</td></tr>
+            <tr><td>Окончание</td><td class="f">согласный: sat<span class="trn in"> (час)</span>, ključ<span class="trn in"> (ключ)</span></td><td class="f">-a: knjiga<span class="trn in"> (книга)</span>, sveska<span class="trn in"> (тетрадь)</span></td><td class="f">-o, -e: slovo<span class="trn in"> (буква)</span>, mesto<span class="trn in"> (место)</span>, ime<span class="trn in"> (имя)</span></td></tr>
+            <tr><td>Исключения</td><td class="f">sto<span class="trn in"> (стол)</span>, posao<span class="trn in"> (работа)</span> (-o); komšija<span class="trn in"> (сосед)</span>, kolega<span class="trn in"> (коллега)</span> (-a); taksi<span class="trn in"> (такси)</span></td><td class="f">reč<span class="trn in"> (слово)</span>, stvar<span class="trn in"> (вещь)</span> (согласный); so<span class="trn in"> (соль)</span> (-o)</td><td></td></tr>
+            <tr><td>Мн. число</td><td class="f">-i: studenti<span class="trn in"> (студенты)</span>; короткие -ovi / -evi: gradovi<span class="trn in"> (города)</span>, brojevi<span class="trn in"> (номера)</span></td><td class="f">-a → -e: ulice<span class="trn in"> (улицы)</span>; согласный → -i: stvari<span class="trn in"> (вещи)</span></td><td class="f">-a: slova<span class="trn in"> (буквы)</span>; ime → imena<span class="trn in"> (имя → имена)</span></td></tr>
           </tbody>
         </table>
       </div>
@@ -382,53 +397,54 @@ header details.cheat { margin-top: 10px; }
         <table>
           <thead><tr><th>Чей?</th><th>муж.</th><th>жен.</th><th>ср.</th><th>мн. муж.</th><th>мн. жен.</th><th>мн. ср.</th></tr></thead>
           <tbody>
-            <tr><td>ja <span class="tr">(мой)</span></td><td class="f">moj</td><td class="f">moja</td><td class="f">moje</td><td class="f">moji</td><td class="f">moje</td><td class="f">moja</td></tr>
-            <tr><td>ti <span class="tr">(твой)</span></td><td class="f">tvoj</td><td class="f">tvoja</td><td class="f">tvoje</td><td class="f">tvoji</td><td class="f">tvoje</td><td class="f">tvoja</td></tr>
+            <tr><td>ja <span class="tr">(мой, моя, моё, мои)</span></td><td class="f">moj</td><td class="f">moja</td><td class="f">moje</td><td class="f">moji</td><td class="f">moje</td><td class="f">moja</td></tr>
+            <tr><td>ti <span class="tr">(твой, твоя, твоё, твои)</span></td><td class="f">tvoj</td><td class="f">tvoja</td><td class="f">tvoje</td><td class="f">tvoji</td><td class="f">tvoje</td><td class="f">tvoja</td></tr>
             <tr><td>on, ono <span class="tr">(его)</span></td><td class="f">njegov</td><td class="f">njegova</td><td class="f">njegovo</td><td class="f">njegovi</td><td class="f">njegove</td><td class="f">njegova</td></tr>
             <tr><td>ona <span class="tr">(её)</span></td><td class="f">njen</td><td class="f">njena</td><td class="f">njeno</td><td class="f">njeni</td><td class="f">njene</td><td class="f">njena</td></tr>
-            <tr><td>mi <span class="tr">(наш)</span></td><td class="f">naš</td><td class="f">naša</td><td class="f">naše</td><td class="f">naši</td><td class="f">naše</td><td class="f">naša</td></tr>
-            <tr><td>vi <span class="tr">(ваш)</span><br><span class="tr">вежливо: Vaš, Vaša…</span></td><td class="f">vaš</td><td class="f">vaša</td><td class="f">vaše</td><td class="f">vaši</td><td class="f">vaše</td><td class="f">vaša</td></tr>
+            <tr><td>mi <span class="tr">(наш, наша, наше, наши)</span></td><td class="f">naš</td><td class="f">naša</td><td class="f">naše</td><td class="f">naši</td><td class="f">naše</td><td class="f">naša</td></tr>
+            <tr><td>vi <span class="tr">(ваш, ваша, ваше, ваши)</span><br><span class="tr">вежливо: Vaš, Vaša…</span></td><td class="f">vaš</td><td class="f">vaša</td><td class="f">vaše</td><td class="f">vaši</td><td class="f">vaše</td><td class="f">vaša</td></tr>
             <tr><td>oni, one, ona <span class="tr">(их)</span></td><td class="f">njihov</td><td class="f">njihova</td><td class="f">njihovo</td><td class="f">njihovi</td><td class="f">njihove</td><td class="f">njihova</td></tr>
-            <tr><td>? <span class="tr">(чей?)</span></td><td class="f">čiji</td><td class="f">čija</td><td class="f">čije</td><td class="f">čiji</td><td class="f">čije</td><td class="f">čija</td></tr>
+            <tr><td>? <span class="tr">(чей, чья, чьё, чьи)</span></td><td class="f">čiji</td><td class="f">čija</td><td class="f">čije</td><td class="f">čiji</td><td class="f">čije</td><td class="f">čija</td></tr>
           </tbody>
         </table>
       </div>
       <ul class="rules">
-        <li>Род смотрим по окончанию, а не по русскому переводу: <b>olovka</b> (карандаш) и <b>stolica</b> (стул) женского рода, <b>prezime</b> (фамилия) среднего, <b>posao</b> (работа) мужского.</li>
-        <li><b>Чей?</b> Форма зависит от того, <b>что</b> принадлежит, а не от того, кто владелец: Marko i <b>njegova</b> sestra, Ana i <b>njen</b> brat. Окончания те же, что у прилагательных: муж. -∅/-i, жен. -a/-e, ср. -o(-e)/-a. Вопрос тоже меняется: <b>Čiji</b> je ovo telefon? <b>Čija</b> je ovo knjiga? <b>Čije</b> je ovo pismo? <b>Čije</b> su ovo knjige?</li>
-        <li><b>kola</b> (машина) по форме средний род мн. числа: <b>Moja kola su nova.</b> Так же vrata (дверь).</li>
+        <li>Род смотрим по окончанию, а не по русскому переводу: <b>olovka</b><span class="trn in"> (карандаш)</span> и <b>stolica</b><span class="trn in"> (стул)</span> женского рода, <b>prezime</b><span class="trn in"> (фамилия)</span> среднего, <b>posao</b><span class="trn in"> (работа)</span> мужского.</li>
+        <li><b>Чей?</b> Форма зависит от того, <b>что</b> принадлежит, а не от того, кто владелец: Marko i <b>njegova</b> sestra<span class="trn in"> (Марко и его сестра)</span>, Ana i <b>njen</b> brat<span class="trn in"> (Ана и её брат)</span>. Окончания те же, что у прилагательных: муж. -∅/-i, жен. -a/-e, ср. -o(-e)/-a. Вопрос тоже меняется: <b>Čiji</b> je ovo telefon?<span class="trn in"> (Чей это телефон?)</span> <b>Čija</b> je ovo knjiga?<span class="trn in"> (Чья это книга?)</span> <b>Čije</b> je ovo pismo?<span class="trn in"> (Чьё это письмо?)</span> <b>Čije</b> su ovo knjige?<span class="trn in"> (Чьи это книги?)</span></li>
+        <li><b>kola</b><span class="trn in"> (машина)</span> по форме средний род мн. числа: <b>Moja kola su nova.</b><span class="trn in"> (Моя машина новая.)</span> Так же vrata<span class="trn in"> (дверь)</span>.</li>
         <li><b>Мн. число, мужской род</b> (с урока 20.10):
-          <br>1) обычно <b>-i</b>: student → studenti, telefon → telefoni, kompjuter → kompjuteri;
-          <br>2) один слог: <b>-ovi</b>: trg → trgovi, most → mostovi, grad → gradovi; так же sto → stolovi, posao → poslovi;
-          <br>3) один слог и в конце j, lj, nj, č, ć, dž, đ, ž, š: <b>-evi</b>: broj → brojevi, miš → miševi, nož → noževi, ključ → ključevi;
-          <br>4) кончается на -a: как женский род, <b>-e</b>: komšija → komšije, kolega → kolege, tata → tate, deda → dede (но turista → turisti);
-          <br>5) перед последней буквой a: <b>a выпадает</b>: ministar → ministri, sastanak → sastanci, stranac → stranci;
-          <br>6) перед -i: <b>k → c, g → z, h → s</b>: učenik → učenici, dijalog → dijalozi, orah → orasi;
-          <br>исключения: <b>đak → đaci, dan → dani, sat → sati</b> (часы как предмет: satovi).</li>
-        <li><b>Женский и средний</b>: ulica → ulice, stvar → stvari, reč → reči; slovo → slova, more → mora, ime → imena.</li>
-        <li>Профессии, она: <b>-ka</b> (lekar → lekarka, profesor → profesorka, programer → programerka, policajac → policajka), <b>-ica</b> (učitelj → učiteljica, pevač → pevačica, učenik → učenica, konobar → konobarica, kuvar → kuvarica), особые: <b>student → studentkinja</b>, <b>ekonomista → ekonomistkinja</b>, <b>komšija → komšinica</b>, <b>kolega → koleginica</b>.</li>
+          <br>1) обычно <b>-i</b>: student → studenti<span class="trn in"> (студент → студенты)</span>, telefon → telefoni<span class="trn in"> (телефоны)</span>, kompjuter → kompjuteri<span class="trn in"> (компьютеры)</span>;
+          <br>2) один слог: <b>-ovi</b>: trg → trgovi<span class="trn in"> (площадь → площади)</span>, most → mostovi<span class="trn in"> (мост → мосты)</span>, grad → gradovi<span class="trn in"> (город → города)</span>; так же sto → stolovi<span class="trn in"> (стол → столы)</span>, posao → poslovi<span class="trn in"> (работа → работы, дела)</span>;
+          <br>3) один слог и в конце j, lj, nj, č, ć, dž, đ, ž, š: <b>-evi</b>: broj → brojevi<span class="trn in"> (номер → номера)</span>, miš → miševi<span class="trn in"> (мышь → мыши)</span>, nož → noževi<span class="trn in"> (нож → ножи)</span>, ključ → ključevi<span class="trn in"> (ключ → ключи)</span>;
+          <br>4) кончается на -a: как женский род, <b>-e</b>: komšija → komšije<span class="trn in"> (сосед → соседи)</span>, kolega → kolege<span class="trn in"> (коллега → коллеги)</span>, tata → tate<span class="trn in"> (папа → папы)</span>, deda → dede<span class="trn in"> (дед → деды)</span> (но turista → turisti<span class="trn in"> (турист → туристы)</span>);
+          <br>5) перед последней буквой a: <b>a выпадает</b>: ministar → ministri<span class="trn in"> (министр → министры)</span>, sastanak → sastanci<span class="trn in"> (встреча → встречи)</span>, stranac → stranci<span class="trn in"> (иностранец → иностранцы)</span>;
+          <br>6) перед -i: <b>k → c, g → z, h → s</b>: učenik → učenici<span class="trn in"> (ученик → ученики)</span>, dijalog → dijalozi<span class="trn in"> (диалог → диалоги)</span>, orah → orasi<span class="trn in"> (орех → орехи)</span>;
+          <br>исключения: <b>đak → đaci</b><span class="trn in"> (школьник → школьники)</span>, <b>dan → dani</b><span class="trn in"> (день → дни)</span>, <b>sat → sati</b><span class="trn in"> (час → часы)</span> (часы как предмет: satovi).</li>
+        <li><b>Женский и средний</b>: ulica → ulice<span class="trn in"> (улица → улицы)</span>, stvar → stvari<span class="trn in"> (вещь → вещи)</span>, reč → reči<span class="trn in"> (слово → слова)</span>; slovo → slova<span class="trn in"> (буква → буквы)</span>, more → mora<span class="trn in"> (море → моря)</span>, ime → imena<span class="trn in"> (имя → имена)</span>.</li>
+        <li>Профессии, она: <b>-ka</b>: lekar → lekarka<span class="trn in"> (врач → женщина-врач)</span>, profesor → profesorka<span class="trn in"> (учитель → учительница)</span>, programer → programerka<span class="trn in"> (программист → программистка)</span>, policajac → policajka<span class="trn in"> (полицейский → женщина-полицейский)</span>. <b>-ica</b>: učitelj → učiteljica<span class="trn in"> (учитель → учительница)</span>, pevač → pevačica<span class="trn in"> (певец → певица)</span>, učenik → učenica<span class="trn in"> (ученик → ученица)</span>, konobar → konobarica<span class="trn in"> (официант → официантка)</span>, kuvar → kuvarica<span class="trn in"> (повар → повариха)</span>. Особые: <b>student → studentkinja</b><span class="trn in"> (студент → студентка)</span>, <b>ekonomista → ekonomistkinja</b><span class="trn in"> (экономист → женщина-экономист)</span>, <b>komšija → komšinica</b><span class="trn in"> (сосед → соседка)</span>, <b>kolega → koleginica</b><span class="trn in"> (коллега → коллега-женщина)</span>.</li>
       </ul>
     </div>
   </details>
   <details class="cheat" id="cheat8">
     <summary>Шпаргалка: образцы</summary>
     <div class="cheat-body">
+      <label class="trn-tg"><input type="checkbox" checked> Показывать перевод</label>
       <div class="tbl">
         <table>
           <thead><tr><th>Образец</th><th>Было</th><th>Стало</th></tr></thead>
           <tbody>
-            <tr><td>Чей? (-ov, -ev, -in)</td><td class="f">sestra (Milan)</td><td class="f">Milanova sestra, Draganin brat, tatin auto, stričev portret</td></tr>
-            <tr><td>Один раз / регулярно</td><td class="f">u subotu</td><td class="f">subotom, ponedeljkom, nedeljom</td></tr>
-            <tr><td>Вопрос</td><td class="f">Ti si umoran.</td><td class="f">Jesi li umoran? Da li si umoran? (но: Je li on…?)</td></tr>
-            <tr><td>Куда → где</td><td class="f">u našu kuću, u novi stan</td><td class="f">u našoj kući, u novom stanu</td></tr>
-            <tr><td>Кого → с кем</td><td class="f">našeg suseda, svoju sestru</td><td class="f">s našim susedom, sa svojom sestrom</td></tr>
-            <tr><td>Нет чего, к кому</td><td class="f">lep notes, svoju prijateljicu</td><td class="f">nema lepog notesa, kod svoje prijateljice</td></tr>
-            <tr><td>Кому</td><td class="f">vesela sestra, dobar drug</td><td class="f">veseloj sestri, dobrom drugu</td></tr>
-            <tr><td>Числа</td><td class="f">nov film, lepa haljina</td><td class="f">dva nova filma, dve lepe haljine, pet dobrih filmova</td></tr>
-            <tr><td>Инфинитив → da</td><td class="f">Želim gledati.</td><td class="f">Želim da gledam. Može da bude.</td></tr>
-            <tr><td>Прошедшее</td><td class="f">jesti, moći, ići, reći, naći</td><td class="f">jeo, mogao, išao / išla, rekao, našao; vratio se</td></tr>
-            <tr><td>не …, а …</td><td class="f">Živi u centru.</td><td class="f">Ne živi u centru, već na periferiji.</td></tr>
-            <tr><td>Подтвердить / возразить</td><td class="f">Marko je iz Beograda.</td><td class="f">Da, tako je. / Ne, nije tako. Marko je iz Niša.</td></tr>
+            <tr><td>Чей? (-ov, -ev, -in)</td><td class="f">sestra (Milan)<span class="trn">сестра (Милан)</span></td><td class="f">Milanova sestra, Draganin brat, tatin auto, stričev portret<span class="trn">сестра Милана, брат Драганы, папина машина, портрет дяди</span></td></tr>
+            <tr><td>Один раз / регулярно</td><td class="f">u subotu<span class="trn">в субботу</span></td><td class="f">subotom, ponedeljkom, nedeljom<span class="trn">по субботам, по понедельникам, по воскресеньям</span></td></tr>
+            <tr><td>Вопрос</td><td class="f">Ti si umoran.<span class="trn">Ты устал.</span></td><td class="f">Jesi li umoran? Da li si umoran? (но: Je li on…?)<span class="trn">Ты устал? (но: Он …?)</span></td></tr>
+            <tr><td>Куда → где</td><td class="f">u našu kuću, u novi stan<span class="trn">в наш дом, в новую квартиру</span></td><td class="f">u našoj kući, u novom stanu<span class="trn">в нашем доме, в новой квартире</span></td></tr>
+            <tr><td>Кого → с кем</td><td class="f">našeg suseda, svoju sestru<span class="trn">нашего соседа, свою сестру</span></td><td class="f">s našim susedom, sa svojom sestrom<span class="trn">с нашим соседом, со своей сестрой</span></td></tr>
+            <tr><td>Нет чего, к кому</td><td class="f">lep notes, svoju prijateljicu<span class="trn">красивый блокнот, свою подругу</span></td><td class="f">nema lepog notesa, kod svoje prijateljice<span class="trn">нет красивого блокнота, у своей подруги</span></td></tr>
+            <tr><td>Кому</td><td class="f">vesela sestra, dobar drug<span class="trn">весёлая сестра, хороший друг</span></td><td class="f">veseloj sestri, dobrom drugu<span class="trn">весёлой сестре, хорошему другу</span></td></tr>
+            <tr><td>Числа</td><td class="f">nov film, lepa haljina<span class="trn">новый фильм, красивое платье</span></td><td class="f">dva nova filma, dve lepe haljine, pet dobrih filmova<span class="trn">два новых фильма, два красивых платья, пять хороших фильмов</span></td></tr>
+            <tr><td>Инфинитив → da</td><td class="f">Želim gledati.<span class="trn">Хочу смотреть.</span></td><td class="f">Želim da gledam. Može da bude.<span class="trn">Хочу смотреть. Может быть.</span></td></tr>
+            <tr><td>Прошедшее</td><td class="f">jesti, moći, ići, reći, naći<span class="trn">есть, мочь, идти, сказать, найти</span></td><td class="f">jeo, mogao, išao / išla, rekao, našao; vratio se<span class="trn">ел, мог, шёл / шла, сказал, нашёл; вернулся</span></td></tr>
+            <tr><td>не …, а …</td><td class="f">Živi u centru.<span class="trn">Живёт в центре.</span></td><td class="f">Ne živi u centru, već na periferiji.<span class="trn">Живёт не в центре, а на окраине.</span></td></tr>
+            <tr><td>Подтвердить / возразить</td><td class="f">Marko je iz Beograda.<span class="trn">Марко из Белграда.</span></td><td class="f">Da, tako je. / Ne, nije tako. Marko je iz Niša.<span class="trn">Да, так и есть. / Нет, это не так. Марко из Ниша.</span></td></tr>
           </tbody>
         </table>
       </div>
