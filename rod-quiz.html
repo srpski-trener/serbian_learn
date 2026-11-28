@@ -365,7 +365,7 @@ function checkOrder(q) {
     html = `<div class="fb ok"><h3>Верно!</h3>${alt}</div>`;
   } else {
     misses.push(q);
-    html = `<div class="fb no"><h3>Не совсем</h3><p>Правильно: <code>${stressHTML(q.a[0], null, false)}</code></p>${alt}${q.n ? `<p>${q.n}</p>` : ""}</div>`;
+    html = `<div class="fb no"><h3>Не совсем</h3><p>Правильно: <code>${stressHTML(q.a[0], null, false)}</code></p>${alt}${q.n ? `<p>${q.n}</p>` : ""}${clipNote(q.a[0])}</div>`;
   }
   const last = idx === queue.length - 1;
   document.getElementById("fb").innerHTML = html;
@@ -379,6 +379,24 @@ function checkOrder(q) {
 }
 
 const HRU = { ja: "я", ti: "ты", on: "он", ona: "она", mi: "мы", vi: "вы", oni: "они", ono: "оно", one: "они (ж.)", Vi: "Вы, вежливо" };
+// Short (clipped) words: an error explanation also shows the full form, how it reads and where the stress is
+const CLIP = {
+  sad: ["sada", "са́да", "сейчас"], kad: ["kada", "ка́да", "когда"], tad: ["tada", "та́да", "тогда"],
+  al: ["ali", "а́ли", "но"], il: ["ili", "и́ли", "или"],
+  me: ["mene", "ме́не", "меня"], te: ["tebe", "те́бе", "тебя"], ga: ["njega", "нье́га", "его"], mu: ["njemu", "нье́му", "ему"],
+  ju: ["nju", "нью", "её"], joj: ["njoj", "ньой", "ей"], ih: ["njih", "ньих", "их"], im: ["njima", "ньи́ма", "им"],
+  nam: ["nama", "на́ма", "нам"], vam: ["vama", "ва́ма", "вам"]
+};
+function clipNote(text) {
+  const seen = new Set(), out = [];
+  for (const w of String(text).replace(/<br>/g, " ").toLowerCase().split(/[^a-zčćšžđ]+/)) {
+    if (!CLIP[w] || seen.has(w)) continue;
+    seen.add(w);
+    const [f, rd, tr] = CLIP[w];
+    out.push(`<p class="clip"><code>${esc(w)}</code> — краткая форма. Полная форма: <code>${stressHTML(f, null, false)}</code> (читается «${rd}»), значение то же: «${tr}».</p>`);
+  }
+  return out.join("");
+}
 // Word-by-word breakdown shown after each answer. P pronoun, V verb, N noun, A adjective, D adverb, R preposition, C conjunction, T particle, M numeral, Q question word
 const POS = { P: "мест.", V: "глагол", N: "сущ.", A: "прил.", D: "нареч.", R: "предлог", C: "союз", T: "частица", M: "числ.", Q: "вопр. слово" };
 const LEX = {
@@ -957,7 +975,7 @@ function choose(i) {
     html = `<div class="fb ok"><h3>Верно!</h3>${pick ? `<p>${stressHTML(q.o[q.ai], null, false)}</p>` : ""}</div>`;
   } else {
     misses.push(q);
-    html = `<div class="fb no"><h3>Не совсем</h3>${whyHTML(q, i)}</div>`;
+    html = `<div class="fb no"><h3>Не совсем</h3>${whyHTML(q, i)}${clipNote(full)}</div>`;
   }
   const last = idx === queue.length - 1;
   document.getElementById("fb").innerHTML = html;

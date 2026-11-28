@@ -13,15 +13,14 @@ const glg = read("glagoli-quiz.html");
 
 // --- biti questions ---
 const bitiCtx = {};
-vm.runInNewContext(between(tpl, "const SHORT", "\nconst HRU") + "\nthis.r = { SHORT, WHO, ITEMS, STAGES };", bitiCtx);
+vm.runInNewContext(between(tpl, "const SHORT", "\nconst HRU") + "\nthis.r = { SHORT, WHO, ITEMS, STAGES, bitiWhy };", bitiCtx);
 const B = bitiCtx.r;
 const bitiNorm = B.ITEMS.map(q => {
   if (q.k === "pick") return { s: B.STAGES[q.s], k: "pick", ru: q.ru, o: q.o, ai: q.ai, h: q.h, g: q.g,
     why: q.o.map(() => `<p>Правильно: <code>${sr(q.o[q.ai])}</code></p>${q.n ? `<p>${q.n}</p>` : ""}`) };
   const o = q.o || B.SHORT;
   return { s: B.STAGES[q.s], t: q.t, ru: q.ru, o, ai: o.indexOf(q.a), h: q.h, g: q.g,
-    why: o.map(c => `<p>Правильно: <code>${sr(q.a)}</code>, потому что тут <b>${q.p}</b>.</p>` +
-      (B.WHO[c.toLowerCase()] ? `<p><code>${sr(c)}</code> это форма для «${B.WHO[c.toLowerCase()]}».</p>` : "") + (q.n ? `<p>${q.n}</p>` : "")) };
+    why: o.map(c => B.bitiWhy(q, c, x => `<code>${sr(x)}</code>`)) };
 });
 
 // --- glagoli questions ---
@@ -158,7 +157,7 @@ function checkOrder(q) {
     html = \`<div class="fb ok"><h3>Верно!</h3>\${alt}</div>\`;
   } else {
     misses.push(q);
-    html = \`<div class="fb no"><h3>Не совсем</h3><p>Правильно: <code>\${stressHTML(q.a[0], null, false)}</code></p>\${alt}\${q.n ? \`<p>\${q.n}</p>\` : ""}</div>\`;
+    html = \`<div class="fb no"><h3>Не совсем</h3><p>Правильно: <code>\${stressHTML(q.a[0], null, false)}</code></p>\${alt}\${q.n ? \`<p>\${q.n}</p>\` : ""}\${clipNote(q.a[0])}</div>\`;
   }
   const last = idx === queue.length - 1;
   document.getElementById("fb").innerHTML = html;
@@ -202,7 +201,7 @@ function page({ title, h1, sub, cheat, items, stageOrder, pickN, progKey, script
     html = \`<div class="fb ok"><h3>Верно!</h3>\${pick ? \`<p>\${stressHTML(q.o[q.ai], null, false)}</p>\` : ""}</div>\`;
   } else {
     misses.push(q);
-    html = \`<div class="fb no"><h3>Не совсем</h3>\${whyHTML(q, i)}</div>\`;
+    html = \`<div class="fb no"><h3>Не совсем</h3>\${whyHTML(q, i)}\${clipNote(full)}</div>\`;
   }
 `);
   rep(between(s, "function plain(q) {", "\nfunction finish", false), `function plain(q) {
