@@ -1,0 +1,88 @@
+// Builds pravila.html: every quiz cheat sheet on one page, plus explanations of questions learners asked (Q&A blocks).
+const fs = require("fs");
+const D = __dirname + "/";
+const body = f => {
+  const s = fs.readFileSync(D + f, "utf8");
+  const i = s.indexOf('<details class="cheat" id="cheat">');
+  const a = s.indexOf('<div class="cheat-body">', i) + '<div class="cheat-body">'.length;
+  const b = s.indexOf("</details>", a);
+  return s.slice(a, s.lastIndexOf("</div>", b)).trim();
+};
+const css = fs.readFileSync(D + "biti-quiz.html", "utf8").match(/<style>([\s\S]*?)<\/style>/)[1];
+const QA_DRAGO = `<div class="qa"><h4>Почему «Drago mi je», и почему je в конце?</h4>
+<p><b>Drago mi je</b><span class="trn in"> (мне приятно)</span>. <b>je</b> здесь «есть» от biti (форма для он/она/оно). Дословно: «приятно мне есть». В русском «есть» опускают («мне приятно»), а в сербском biti в настоящем пропускать нельзя. Лица нет, поэтому форма как для «оно»: je.</p>
+<p>Почему в конце: <b>mi</b> (мне) и <b>je</b> (есть) оба короткие слова. Они встают вторыми, сразу после первого слова <b>Drago</b>, и между собой идут в строгом порядке: сначала «кому» (mi), а je всегда последним. Поэтому Drago + mi + je.</p>
+<p>Так же: <b>Drago mu je</b><span class="trn in"> (ему приятно)</span>, <b>Drago nam je</b><span class="trn in"> (нам приятно)</span>, <b>Hladno mi je</b><span class="trn in"> (мне холодно)</span>, <b>Žao mi je</b><span class="trn in"> (мне жаль)</span>.</p></div>`;
+const QA_RADE = `<div class="qa"><h4>Почему «oni rade», а не «radju»?</h4>
+<p>Смотри на форму «ja» (или «on»): по ней видно, к какому из трёх типов относится глагол, и это решает, как будет «oni».</p>
+<div class="tbl"><table><thead><tr><th>Тип</th><th>ja</th><th>on / ona</th><th>oni</th></tr></thead><tbody>
+<tr><td>на -am</td><td class="f">gledam<span class="trn">смотрю</span></td><td class="f">gleda<span class="trn">смотрит</span></td><td class="f">gled<b>aju</b><span class="trn">смотрят</span></td></tr>
+<tr><td>на -im</td><td class="f">radim<span class="trn">работаю</span></td><td class="f">radi<span class="trn">работает</span></td><td class="f">rad<b>e</b><span class="trn">работают</span></td></tr>
+<tr><td>на -em</td><td class="f">jedem<span class="trn">ем</span></td><td class="f">jede<span class="trn">ест</span></td><td class="f">jed<b>u</b><span class="trn">едят</span></td></tr>
+</tbody></table></div>
+<p>raditi<span class="trn in"> (работать)</span>: ja radim<span class="trn in"> (я работаю)</span>, on radi<span class="trn in"> (он работает)</span>, значит тип на -im, и «oni» кончается на <b>-e</b>: oni rade<span class="trn in"> (они работают)</span>, govore<span class="trn in"> (говорят)</span>, uče<span class="trn in"> (учат)</span>. «-ju» в -aju бывает только у глаголов на -am: gledaju<span class="trn in"> (смотрят)</span>, znaju<span class="trn in"> (знают)</span>, imaju<span class="trn in"> (имеют)</span>. Русское «работают» тут сбивает: окончание «-ют» в сербский не переносится.</p></div>`;
+const SECTIONS = [
+  ["biti", "Глагол biti (быть)", body("biti-quiz.html") + `<p>Полная схема со всеми временами и примерами: <a href="gramatika.html#biti">«Грамматика» → глагол biti</a>.</p>` + QA_DRAGO, "biti-quiz.html"],
+  ["glagoli", "Глаголы по лицам", body("glagoli-quiz.html") + QA_RADE, "glagoli-quiz.html"],
+  ["rod", "Род и окончания", body("rod-quiz.html"), "rod-quiz.html"],
+  ["padezi", "Падежи местоимений", body("padezi-quiz.html"), "padezi-quiz.html"],
+  ["obrasci", "По образцу", body("obrasci-quiz.html"), "obrasci-quiz.html"],
+  ["se", "Возвратные глаголы с se", body("se-quiz.html"), "se-quiz.html"],
+  ["red", "Порядок слов", body("red-quiz.html"), "red-quiz.html"],
+  ["brojevi", "Числа, даты и деньги", body("brojevi-quiz.html"), "brojevi-quiz.html"],
+  ["pisanje", "Правописание", body("pisanje-quiz.html"), "pisanje-quiz.html"]
+];
+const page = `<title>Правила сербского</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Alegreya:wght@600;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>${css}
+section.rule th, section.rule td { white-space: normal; padding: 6px 8px; }
+.toc { display: flex; flex-wrap: wrap; gap: 8px; position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 10px 0; margin: -10px 0; border-bottom: 1px solid var(--line); }
+.toc a { background: var(--bg); }
+.toc a.on { background: var(--accent); color: var(--surface); }
+.toc a { font-weight: 700; font-size: 0.92rem; padding: 6px 14px; border: 1.5px solid var(--accent); border-radius: 999px; color: var(--accent); text-decoration: none; }
+section.rule { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 16px; display: flex; flex-direction: column; gap: 12px; scroll-margin-top: var(--toc-h, 120px); }
+section.rule h2 { font-family: var(--display); font-size: 1.5rem; margin: 0; }
+section.rule .go { font-weight: 700; color: var(--accent); }
+.qa { border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; display: flex; flex-direction: column; gap: 8px; }
+.qa h4, .qa p { margin: 0; }
+.qa b { font-family: var(--mono); font-weight: 500; }
+</style>
+<div class="wrap">
+  <header>
+    <a class="back" href="index.html">← Все тесты</a>
+    <h1>Правила <em>сербского</em></h1>
+    <p class="sub">Все шпаргалки из тестов на одной странице, и разборы вопросов, которые возникали по ходу. Подробные объяснения с примерами — на странице <a href="gramatika.html">«Грамматика»</a>.</p>
+  </header>
+  <nav class="toc">${SECTIONS.map(([id, t]) => `<a href="#${id}">${t}</a>`).join("")}</nav>
+${SECTIONS.map(([id, t, h, quiz]) => `  <section class="rule" id="${id}">
+    <h2>${t}</h2>
+    ${h}
+    <a class="go" href="${quiz}">Потренироваться →</a>
+  </section>`).join("\n")}
+</div>
+<script>
+// pravila.html?only=<id> shows one cheat sheet alone (used by the overlay on the main page)
+const only = new URLSearchParams(location.search).get("only");
+if (only && document.getElementById(only)) {
+  document.querySelectorAll("section.rule").forEach(x => { if (x.id !== only) x.remove(); });
+  document.querySelector(".wrap > header").remove();
+  document.querySelector(".toc").remove();
+  document.querySelectorAll("section.rule .go").forEach(x => x.remove());
+  document.body.style.paddingTop = "8px";
+}
+const toc = document.querySelector(".toc"), links = toc ? [...toc.querySelectorAll("a")] : [];
+if (toc) {
+const setH = () => document.documentElement.style.setProperty("--toc-h", toc.offsetHeight + 12 + "px");
+setH(); addEventListener("resize", setH);
+function mark() {
+  const y = toc.offsetHeight + 20;
+  let cur = null;
+  for (const a of links) { const s = document.querySelector(a.getAttribute("href")); if (s.getBoundingClientRect().top <= y) cur = a; }
+  links.forEach(a => a.classList.toggle("on", a === cur));
+}
+addEventListener("scroll", mark, { passive: true }); mark();
+}
+</script>`;
+fs.writeFileSync(D + "pravila.html", page);
+console.log(page.length);
