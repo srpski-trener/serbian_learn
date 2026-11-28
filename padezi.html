@@ -38,7 +38,7 @@ p { margin: 0; }
 .bar { display: flex; gap: 8px; flex-wrap: wrap; }
 .tg { font: inherit; font-weight: 700; font-size: 0.92rem; padding: 6px 16px; border: 1.5px solid var(--accent); border-radius: 999px; background: transparent; color: var(--accent); cursor: pointer; }
 /* Stress toggle: a calm switch; only the small dot is red (same red as the stress marks) */
-#stg { border-color: var(--line); background: var(--surface); color: var(--muted); display: inline-flex; align-items: center; gap: 7px; }
+#stg { border-color: var(--accent); background: var(--surface); color: var(--muted); display: inline-flex; align-items: center; gap: 7px; }
 #stg::before { content: ""; width: 0.55em; height: 0.55em; border-radius: 50%; background: var(--line); box-shadow: inset 0 0 0 1.5px var(--muted); }
 #stg[aria-pressed="true"] { color: var(--ink); }
 #stg[aria-pressed="true"]::before { background: var(--stress); box-shadow: none; }

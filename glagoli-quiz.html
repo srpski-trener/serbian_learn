@@ -166,7 +166,7 @@ header details.cheat { margin-top: 10px; }
 .nostress .st::after { display: none; }
 .nostress .st-note { display: none; }
 /* Stress toggle: a calm switch; only the small dot is red (same red as the stress marks), so it does not look like an error */
-.stress-tg { font: inherit; font-weight: 700; padding: 6px 14px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--muted); cursor: pointer; align-self: flex-start; margin-top: 8px; display: inline-flex; align-items: center; gap: 7px; }
+.stress-tg { font: inherit; font-weight: 700; padding: 6px 14px; border: 1.5px solid var(--accent); border-radius: 999px; background: var(--surface); color: var(--muted); cursor: pointer; align-self: flex-start; margin-top: 8px; display: inline-flex; align-items: center; gap: 7px; }
 .stress-tg[aria-pressed]::before { content: ""; flex: none; width: 0.55em; height: 0.55em; border-radius: 50%; background: var(--line); box-shadow: inset 0 0 0 1.5px var(--muted); }
 .stress-tg[aria-pressed="true"] { color: var(--ink); }
 .stress-tg[aria-pressed="true"]::before { background: var(--stress); box-shadow: none; }
