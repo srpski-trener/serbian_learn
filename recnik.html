@@ -47,6 +47,12 @@ body {
 }
 .wrap { max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
 header { display: flex; flex-direction: column; gap: 4px; }
+/* the top block (title, script and stress switches) sits on a warm beige panel, so it is clearly apart from the word list and practice below */
+:root { --head-bg: #f6efe2; --head-line: #e4d6bb; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --head-bg: #241f18; --head-line: #3a3226; } }
+:root[data-theme="dark"] { --head-bg: #241f18; --head-line: #3a3226; }
+.wrap > header { background: var(--head-bg); border: 1px solid var(--head-line); border-radius: 14px; padding: 14px 18px 16px; }
+@media (max-width: 480px) { .wrap > header { margin: 0 -6px; padding: 12px 14px 14px; } }
 h1 { font-family: var(--display); font-size: 2rem; line-height: 1.15; margin: 0; }
 h1 em { font-style: normal; color: var(--accent); }
 h2 { font-family: var(--display); font-size: 1.3rem; margin: 0; }
