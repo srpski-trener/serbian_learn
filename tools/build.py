@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Rebuild every generated page of the site from the sources in tools/src.
 
-    python3 tools/build.py            # rebuild pages in the repo root + dist/srpski-trener.html
-    python3 tools/build.py --no-bundle
+    python3 tools/build.py            # rebuild the generated pages in the repo root
+    python3 tools/build.py --bundle   # also write dist/srpski-trener.html (only when sharing with friends)
 
 Needs only Python 3 and Node.js (no npm packages).
 
@@ -10,7 +10,8 @@ How it works: the builders (tools/src/*.js) were written to work on "unwrapped" 
 (no <!doctype>/<head>/<body> lines) lying in the same folder as the builders. So we
 1) copy tools/src/* into a temporary folder, 2) unwrap the repo pages into it,
 3) run the builders there, 4) wrap the generated pages back into the repo root,
-5) pack all pages into one offline file dist/srpski-trener.html (for sharing with friends).
+5) with --bundle, pack all pages into one offline file dist/srpski-trener.html (for sharing with friends).
+   The bundle is ~2.5 MB, so it is built only on request, not after every change.
 """
 import json, shutil, subprocess, sys, tempfile
 from pathlib import Path
@@ -78,6 +79,6 @@ def bundle(root=ROOT, out=ROOT / "dist" / "srpski-trener.html"):
 if __name__ == "__main__":
     counts = build()
     print("questions:", ", ".join(f"{k} {v}" for k, v in counts.items()))
-    if "--no-bundle" not in sys.argv:
+    if "--bundle" in sys.argv:
         out = bundle()
         print(f"bundle: {out.relative_to(ROOT)} ({out.stat().st_size // 1024} KB)")
