@@ -29,7 +29,10 @@ html.embed table { font-size: 0.88rem; min-width: 900px; }
 html.embed th, html.embed td { padding: 8px 9px; }
 table { border-collapse: collapse; width: 100%; min-width: 980px; }
 th { background: var(--head); color: #fff; text-align: left; padding: 12px 12px; font-size: 0.95rem; vertical-align: top; }
-tr.prep-h td { text-align: center !important; }
+tr.prep-h td { text-align: left !important; }
+.tbl.fits tr.prep-h td { text-align: center !important; }
+/* when the table scrolls sideways (phone) the label sticks to the visible left edge instead of the far-away centre */
+tr.prep-h .lbl { display: inline-block; position: sticky; left: 12px; }
 tr.prep-h td { background: #f6e7b8; color: #3b3000; font-weight: 700; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; padding: 6px 12px; border-top: none; position: static; }
 tr.prep td { background: #fff3c4; color: #3b3000; font-size: 0.9rem; border-top: 1px solid #ecd98f; }
 tr.prep td:first-child { background: #fff3c4; }
@@ -91,7 +94,7 @@ ul { margin: 0; padding-left: 20px; color: var(--ink); display: flex; flex-direc
       <th>О ком? О чём?<small>местный</small></th>
       <th>Обращение<small>звательный</small></th>
     </tr>
-    <tr class="prep-h"><td colspan="7">Предлоги</td></tr>
+    <tr class="prep-h"><td colspan="7"><span class="lbl">Предлоги</span></td></tr>
     <tr class="prep">
       <td><span class="r">—</span></td>
       <td><span class="pp"><b class="sr">kod</b> <span class="r">(у)</span></span><span class="pp"><b class="sr">od</b> <span class="r">(от)</span></span><span class="pp"><b class="sr">bez</b> <span class="r">(без)</span></span><span class="pp"><b class="sr">iz</b> <span class="r">(из)</span></span><span class="pp"><b class="sr">iza</b> <span class="r">(за)</span></span></td>
@@ -126,6 +129,8 @@ ul { margin: 0; padding-left: 20px; color: var(--ink); display: flex; flex-direc
   </ul>
 </div>
 <script>
+// Centre the «Предлоги» label only when the whole table fits; otherwise keep it at the visible left edge
+(() => { const t = document.querySelector(".tbl"); const fit = () => t.classList.toggle("fits", t.scrollWidth <= t.clientWidth + 1); fit(); addEventListener("resize", fit); })();
 // [full, short, russian]; short null = no short form
 const R = [
   ["ja", [["ja", null, "я"], ["mene", "me", "меня"], ["meni", "mi", "мне"], ["mene", "me", "меня"], ["mnom", null, "мной"], ["meni", null, "обо мне"], null]],

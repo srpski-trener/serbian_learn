@@ -105,12 +105,13 @@ function renderOrder(q) {
       <span class="stage-tag">\${q.s}</span>
       <p class="sentence noconv">Собери: «\${q.ru}»</p>
       <div class="built" id="built"></div>
+      <div id="fb"></div>
       <div id="parse"></div>
     </section>
     <div class="tiles" id="tiles">\${order.map(i => \`<button class="tile" data-i="\${i}">\${stressHTML(q.w[i], null, false)}</button>\`).join("")}</div>
     <div class="actions" id="oact"><button class="btn" id="check" disabled>Проверить</button><button class="btn ghost" id="undo" disabled>Убрать последнее</button></div>
-    <div id="fb"></div>
-    <p class="keys noconv">Нажимай на слова по порядку. Слово в собранной строке можно нажать, чтобы убрать его.</p>\`;
+    <div class="next-bar" id="nextbar"></div>
+    <p class="keys tap noconv">Нажимай на слова по порядку. Слово в собранной строке можно нажать, чтобы убрать его.</p>\`;
   app.querySelectorAll("#tiles .tile").forEach(b => b.addEventListener("click", () => {
     if (answered || b.disabled) return;
     built.push(+b.dataset.i); b.disabled = true; drawBuilt(q);
@@ -160,13 +161,14 @@ function checkOrder(q) {
     html = \`<div class="fb no"><h3>Не совсем</h3><p>Правильно: <code>\${stressHTML(q.a[0], null, false)}</code></p>\${alt}\${q.n ? \`<p>\${q.n}</p>\` : ""}</div>\`;
   }
   const last = idx === queue.length - 1;
-  document.getElementById("fb").innerHTML = html +
-    \`<div class="actions" style="margin-top:12px"><button class="btn" id="next">\${last ? "Результат" : "Дальше"}</button></div>\`;
+  document.getElementById("fb").innerHTML = html;
+  document.getElementById("nextbar").innerHTML = \`<button class="btn" id="next">\${last ? "Результат" : "Дальше"}</button>\`;
   const nb = document.getElementById("next");
   nb.addEventListener("click", next);
   applyScript(app);
   if (last) clearProg(); else saveProg(idx + 1);
-  nb.focus();
+  showVerdict();
+  nb.focus({ preventScroll: true });
 }
 `;
 function page({ title, h1, sub, cheat, items, stageOrder, pickN, progKey, scriptKey }) {

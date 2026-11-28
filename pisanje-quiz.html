@@ -177,6 +177,27 @@ header details.cheat { margin-top: 10px; }
 .stress-tg:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 @media (max-width: 420px) { .sentence { font-size: 1.4rem; } h1 { font-size: 1.7rem; } }
 @media (prefers-reduced-motion: reduce) { .fill { transition: none; } }
+/* Quiz flow: the verdict sits right under the question, «Дальше» stays pinned to the bottom of the screen */
+#app { display: flex; flex-direction: column; gap: 12px; }
+.next-bar { position: sticky; bottom: 0; z-index: 5; padding: 14px 0 max(12px, env(safe-area-inset-bottom, 0px)); background: linear-gradient(to bottom, transparent, var(--bg) 40%); }
+.next-bar:empty { display: none; }
+.tbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.tbar .script, .tbar .stress-tg { margin-top: 0; align-self: auto; }
+@media (hover: none) { .keys:not(.tap) { display: none; } }
+/* Phone: compact header, topics in one swipeable row, so the question fits on the first screen */
+@media (max-width: 600px) {
+  .wrap { gap: 12px; }
+  header details.cheat { margin-top: 6px; }
+  details.cheat summary { padding: 10px 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tbar { gap: 6px; }
+  .tbar .script button, .tbar .stress-tg { padding: 6px 10px; font-size: 0.88rem; }
+  .topics { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 2px 16px;
+    -webkit-mask-image: linear-gradient(to right, #000 85%, transparent); mask-image: linear-gradient(to right, #000 85%, transparent); }
+  .topics::-webkit-scrollbar { display: none; }
+  .topics button { flex: none; white-space: nowrap; }
+  .topics.at-end { -webkit-mask-image: none; mask-image: none; }
+  .next-bar .btn { width: 100%; }
+}
 .built { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; min-height: 52px; padding: 8px 10px; border: 1.5px dashed var(--line); border-radius: 10px; }
 .built.ok { border: 1.5px solid var(--good); background: var(--good-soft); }
 .built.no { border: 1.5px solid var(--bad); background: var(--bad-soft); }
@@ -199,12 +220,14 @@ header details.cheat { margin-top: 10px; }
     <a class="back noconv" href="index.html">← Все тесты</a>
     <h1>Как правильно <em>писать</em></h1>
     <p class="sub">Буквы č, ć, đ, dž, «пишется как слышится», большая буква, слитно или раздельно, запятые. Если ошибёшься, будет объяснение.</p>
-    <div class="script noconv" role="group" aria-label="Алфавит">
-      <button id="sc-mix" aria-pressed="true">Вперемешку</button>
-      <button id="sc-lat" aria-pressed="false">Latinica</button>
-      <button id="sc-cyr" aria-pressed="false">Ћирилица</button>
+    <div class="tbar noconv">
+      <div class="script noconv" role="group" aria-label="Алфавит">
+        <button id="sc-mix" aria-pressed="true">Вперемешку</button>
+        <button id="sc-lat" aria-pressed="false">Latinica</button>
+        <button id="sc-cyr" aria-pressed="false">Ћирилица</button>
+      </div>
+      <button class="stress-tg noconv" id="stress-tg" aria-pressed="true" title="Показать или скрыть ударения">Ударения: вкл</button>
     </div>
-    <button class="stress-tg noconv" id="stress-tg" aria-pressed="true" title="Показать или скрыть ударения">Ударения: вкл</button>
     <details class="cheat noconv" id="abc">
       <summary>Алфавит: латиница, кириллица и как звучит</summary>
       <div class="cheat-body">
@@ -254,12 +277,13 @@ function renderOrder(q) {
       <span class="stage-tag">${q.s}</span>
       <p class="sentence noconv">Собери: «${q.ru}»</p>
       <div class="built" id="built"></div>
+      <div id="fb"></div>
       <div id="parse"></div>
     </section>
     <div class="tiles" id="tiles">${order.map(i => `<button class="tile" data-i="${i}">${stressHTML(q.w[i], null, false)}</button>`).join("")}</div>
     <div class="actions" id="oact"><button class="btn" id="check" disabled>Проверить</button><button class="btn ghost" id="undo" disabled>Убрать последнее</button></div>
-    <div id="fb"></div>
-    <p class="keys noconv">Нажимай на слова по порядку. Слово в собранной строке можно нажать, чтобы убрать его.</p>`;
+    <div class="next-bar" id="nextbar"></div>
+    <p class="keys tap noconv">Нажимай на слова по порядку. Слово в собранной строке можно нажать, чтобы убрать его.</p>`;
   app.querySelectorAll("#tiles .tile").forEach(b => b.addEventListener("click", () => {
     if (answered || b.disabled) return;
     built.push(+b.dataset.i); b.disabled = true; drawBuilt(q);
@@ -309,13 +333,14 @@ function checkOrder(q) {
     html = `<div class="fb no"><h3>Не совсем</h3><p>Правильно: <code>${stressHTML(q.a[0], null, false)}</code></p>${alt}${q.n ? `<p>${q.n}</p>` : ""}</div>`;
   }
   const last = idx === queue.length - 1;
-  document.getElementById("fb").innerHTML = html +
-    `<div class="actions" style="margin-top:12px"><button class="btn" id="next">${last ? "Результат" : "Дальше"}</button></div>`;
+  document.getElementById("fb").innerHTML = html;
+  document.getElementById("nextbar").innerHTML = `<button class="btn" id="next">${last ? "Результат" : "Дальше"}</button>`;
   const nb = document.getElementById("next");
   nb.addEventListener("click", next);
   applyScript(app);
   if (last) clearProg(); else saveProg(idx + 1);
-  nb.focus();
+  showVerdict();
+  nb.focus({ preventScroll: true });
 }
 
 const HRU = { ja: "я", ti: "ты", on: "он", ona: "она", mi: "мы", vi: "вы", oni: "они", ono: "оно", one: "они (ж.)", Vi: "Вы, вежливо" };
@@ -860,12 +885,13 @@ function render() {
       <span class="stage-tag">${q.s}</span>
       <p class="sentence">${sentence}</p>
       ${pick ? (q.q ? `<p class="ru">${q.ru}</p>` : "") : `<p class="ru" id="ru" hidden>${q.ru}</p>`}
+      <div id="fb"></div>
       <div id="parse"></div>
     </section>
     <div class="opts ${pick ? "wide" : ""}" id="opts">
       ${opts.map(o => `<button class="opt" id="opt${o.i}" data-i="${o.i}"><span class="k">${o.i + 1}</span><span>${stressHTML(o.t, null, false)}</span></button>`).join("")}
     </div>
-    <div id="fb"></div>
+    <div class="next-bar" id="nextbar"></div>
     <p class="keys noconv">Можно отвечать цифрами на клавиатуре, Enter переходит дальше.</p>`;
   app.querySelectorAll(".opt").forEach(b => b.addEventListener("click", () => choose(+b.dataset.i)));
   applyScript(app);
@@ -897,15 +923,23 @@ function choose(i) {
     html = `<div class="fb no"><h3>Не совсем</h3>${whyHTML(q, i)}</div>`;
   }
   const last = idx === queue.length - 1;
-  document.getElementById("fb").innerHTML = html +
-    `<div class="actions" style="margin-top:12px"><button class="btn" id="next">${last ? "Результат" : "Дальше"}</button></div>`;
+  document.getElementById("fb").innerHTML = html;
+  document.getElementById("nextbar").innerHTML = `<button class="btn" id="next">${last ? "Результат" : "Дальше"}</button>`;
   const nb = document.getElementById("next");
   nb.addEventListener("click", next);
   applyScript(app);
   if (last) clearProg(); else saveProg(idx + 1);
-  nb.focus();
+  showVerdict();
+  nb.focus({ preventScroll: true });
 }
 
+// After an answer keep the question and the verdict in view (on a phone they can sit below the fold)
+function showVerdict() {
+  const fb = document.getElementById("fb"), card = fb && fb.closest(".card");
+  if (!card) return;
+  const r = fb.getBoundingClientRect(), c = card.getBoundingClientRect();
+  if (c.top < 0 || r.bottom > innerHeight - 90) card.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+}
 function next() {
   if (idx < queue.length - 1) { idx++; render(); } else finish();
 }
@@ -1014,6 +1048,16 @@ function renderTopics() {
     const p = loadProg();
     if (p) resumeFrom(p); else start(pool());
   }));
+  // On a phone the topics are one swipeable row: keep its scroll position, show the chosen topic, fade the edge only while more is hidden
+  const sel = el.querySelector('[aria-pressed="true"]');
+  if (!el._seen) {
+    el._seen = true;
+    const x = sel ? sel.getBoundingClientRect().left - el.getBoundingClientRect().left : 0;
+    if (sel && x + sel.offsetWidth > el.clientWidth) el.scrollLeft = x - 16;
+  } else el.scrollLeft = el._x || 0;
+  const edge = () => { el._x = el.scrollLeft; el.classList.toggle("at-end", el.scrollLeft + el.clientWidth >= el.scrollWidth - 4); };
+  edge();
+  if (!el._edge) { el._edge = true; el.addEventListener("scroll", edge, { passive: true }); }
 }
 renderTopics();
 if (!resumeOffer()) start(pool());
