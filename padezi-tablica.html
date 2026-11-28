@@ -22,7 +22,11 @@ p { margin: 0; color: var(--muted); }
 .lnk { order: 2; margin-left: auto; font-weight: 700; color: var(--accent); }
 .bar button { font: inherit; font-weight: 700; padding: 6px 14px; border-radius: 999px; border: 1.5px solid var(--accent); background: var(--surface); color: var(--accent); cursor: pointer; }
 .bar button[aria-pressed="true"] { background: var(--accent); color: #fff; }
-.tbl { overflow-x: auto; background: var(--surface); border-radius: 8px; border: 1px solid var(--line); }
+.tbl { overflow: auto; max-height: calc(100vh - 24px); background: var(--surface); border-radius: 8px; border: 1px solid var(--line); }
+thead th { position: sticky; top: 0; z-index: 2; }
+thead th:first-child { z-index: 3; }
+html.embed table { font-size: 0.88rem; min-width: 900px; }
+html.embed th, html.embed td { padding: 8px 9px; }
 table { border-collapse: collapse; width: 100%; min-width: 980px; }
 th { background: var(--head); color: #fff; text-align: left; padding: 12px 12px; font-size: 0.95rem; vertical-align: top; }
 tr.prep-h td { text-align: center !important; }
@@ -162,7 +166,7 @@ document.getElementById("tb").addEventListener("click", e => {
   document.getElementById("ex").scrollIntoView({ behavior: "smooth", block: "start" });
 });
 // padezi-tablica.html?embed: shown inside the overlay on the main page
-if (new URLSearchParams(location.search).has("embed")) { document.querySelector(".back").remove(); document.querySelector(".lnk").remove(); }
+if (new URLSearchParams(location.search).has("embed")) { document.documentElement.classList.add("embed"); document.querySelector(".back").remove(); document.querySelector(".lnk").remove(); }
 const SR = [...document.querySelectorAll(".sr")];
 SR.forEach(e => e.dataset.lat = e.textContent);
 function render(sc) {
