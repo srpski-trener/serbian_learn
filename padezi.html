@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Падежи с вопросами</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Alegreya:wght@600;700&display=swap">
+<style>
+:root {
+  --bg: #f3f5f8; --surface: #ffffff; --ink: #1b2433; --muted: #5c6878; --line: #d9dfe8;
+  --accent: #1f4e8c; --accent-soft: #e3ecf8; --case: #fff7c7; --case2: #e6e9ff; --short: #1d7a4a; --short-soft: #e2f3ea;
+  --stress: #d4231b;
+  --display: "Alegreya", Georgia, serif;
+  --body: "Alegreya Sans", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11161e; --surface: #1a212c; --ink: #e6ebf2; --muted: #9aa6b6; --line: #2c3645;
+    --accent: #7fa8e6; --accent-soft: #1f2d42; --case: #3a3518; --case2: #262a4a; --short: #5cc48c; --short-soft: #17301f; --stress: #ff6b5e;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11161e; --surface: #1a212c; --ink: #e6ebf2; --muted: #9aa6b6; --line: #2c3645;
+  --accent: #7fa8e6; --accent-soft: #1f2d42; --case: #3a3518; --case2: #262a4a; --short: #5cc48c; --short-soft: #17301f; --stress: #ff6b5e;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.5; padding: 20px 16px 48px; }
+.wrap { max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+.back { align-self: flex-start; font-weight: 700; color: var(--accent); text-decoration: none; font-size: 0.95rem; }
+.back:hover { text-decoration: underline; text-underline-offset: 3px; }
+h1 { font-family: var(--display); font-size: 2.1rem; margin: 0; line-height: 1.15; }
+h2 { font-family: var(--display); font-size: 1.5rem; margin: 0; }
+p { margin: 0; }
+.sub { color: var(--muted); }
+.bar { display: flex; gap: 8px; flex-wrap: wrap; }
+.tg { font: inherit; font-weight: 700; font-size: 0.92rem; padding: 6px 16px; border: 1.5px solid var(--stress); border-radius: 999px; background: transparent; color: var(--stress); cursor: pointer; }
+.tg[aria-pressed="true"] { background: var(--stress); color: #fff; }
+.tg.go { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+.tg:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 16px; display: flex; flex-direction: column; gap: 12px; }
+.q { display: inline-block; background: var(--case); border-radius: 6px; padding: 0 6px; font-weight: 700; }
+
+table { width: 100%; border-collapse: collapse; font-size: 0.98rem; }
+th { background: var(--accent); color: #fff; text-align: left; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.03em; padding: 8px 10px; }
+td { border-bottom: 1px solid var(--line); padding: 10px; vertical-align: top; }
+td.case { background: var(--case); text-align: center; vertical-align: middle; font-weight: 700; width: 120px; }
+td.case .nm { font-family: var(--display); font-size: 1.25rem; display: block; }
+td.case .ru { font-weight: 400; color: var(--muted); display: block; }
+td.case .qq { display: block; margin-top: 8px; font-size: 1.05rem; }
+td.qcol { color: var(--accent); font-weight: 700; white-space: nowrap; }
+td.rus { font-weight: 700; font-size: 1.1rem; white-space: nowrap; }
+td.rus small { display: block; font-weight: 400; color: var(--muted); font-size: 0.8rem; }
+.full { font-family: var(--display); font-size: 1.3rem; vertical-align: middle; font-weight: 700; color: var(--accent); white-space: nowrap; }
+.short { display: inline-block; font-size: 1.1rem; font-weight: 700; color: var(--short); background: var(--short-soft); border-radius: 6px; padding: 0 7px; white-space: nowrap; }
+.lbl { display: block; font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.ex { display: flex; flex-direction: column; gap: 8px; }
+.ex div { border-left: 3px solid var(--accent); padding-left: 8px; }
+.ex div.s { border-left-color: var(--short); }
+.ex .r { color: var(--muted); }
+.ex .l { font-weight: 500; }
+.ex .c { font-weight: 500; }
+.ex b { color: var(--accent); }
+.ex .s b { color: var(--short); }
+
+.note { border: 1px dashed var(--accent); border-radius: 8px; padding: 10px 12px; line-height: 1.55; }
+.note.warn { border-color: var(--stress); }
+ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+i.t { color: var(--muted); font-style: italic; }
+
+.st { position: relative; display: inline-block; line-height: 1; }
+.st::after { content: ""; position: absolute; left: 50%; top: 0.02em; width: 0.17em; height: 0.26em; margin-left: -0.05em; background: var(--stress); clip-path: polygon(62% 0, 100% 14%, 22% 100%, 6% 92%); pointer-events: none; }
+.st.up::after { top: -0.17em; }
+.st.i::after { top: -0.27em; }
+.nostress .st::after { display: none; }
+.nw { white-space: nowrap; }
+
+.noshort { color: var(--muted); font-size: 1rem; }
+td.case .stk { position: sticky; top: 64px; }
+td.case { vertical-align: top !important; padding-top: 16px; }
+td.case .qs { display: block; margin-top: 6px; font-weight: 500; color: var(--muted); font-size: 0.9rem; }
+tr.caserow.c1 td.case { background: var(--case2); }
+tr.caserow { scroll-margin-top: 70px; }
+tr.noterow td { padding-top: 4px; }
+.toc { display: flex; gap: 8px; position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 10px 0; overflow-x: auto; scrollbar-width: none; }
+.toc a { flex: none; font-weight: 700; font-size: 0.9rem; padding: 6px 12px; border: 1.5px solid var(--accent); border-radius: 999px; color: var(--accent); text-decoration: none; background: var(--surface); }
+.toc a:hover { background: var(--accent-soft); }
+/* phone: every pronoun row becomes a card */
+@media (max-width: 760px) {
+  table, tbody, tr, td { display: block; width: 100%; }
+  thead { display: none; }
+  tr.noterow { border: none; }
+  tr.row { border: 1px solid var(--line); border-radius: 10px; margin-bottom: 12px; overflow: hidden; }
+  tr.caserow td.case { width: 100%; border-radius: 10px; margin-bottom: 12px; }
+  td { border-bottom: none; padding: 6px 12px; }
+  td[data-h]::before { content: attr(data-h); display: block; font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  tr.row td:first-child { padding-top: 12px; }
+  tr.row td:last-child { padding-bottom: 12px; }
+  h1 { font-size: 1.7rem; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← Все тесты</a>
+  <header>
+    <h1>Падежи с вопросами</h1>
+    <p class="sub">Личные местоимения во всех падежах: на какой вопрос отвечает падеж, как это по-русски, по-сербски латиницей и кириллицей, и примеры.</p>
+  </header>
+  <div class="bar"><a class="tg go" href="padezi-quiz.html">Потренироваться →</a><button class="tg" id="stg" type="button" aria-pressed="true">Ударения: вкл</button></div>
+  <nav class="toc" id="toc"></nav>
+
+  <section class="card">
+    <p>В сербском 7 падежей, на один больше, чем в русском: добавляется <b>звательный</b> <i class="t">(обращение: Marko! Mileno!)</i>. У многих местоимений две формы: <span class="full" style="font-size:1rem">полная</span> и <span class="short">(краткая)</span>. В разговоре чаще всего звучит краткая. Где краткой формы нет, стоит прочерк.</p>
+    <table>
+      <thead><tr><th>Падеж</th><th>Вопрос</th><th>По-русски</th><th>Латиница<br>полная (краткая)</th><th>Кириллица<br>полная (краткая)</th><th>Пример</th></tr></thead>
+      <tbody id="tb"></tbody>
+    </table>
+  </section>
+
+  <section class="card" id="kako">
+    <h2>Как выбрать: полная или краткая форма</h2>
+    <ul>
+      <li><b>Краткая форма</b> (<b>me, te, ga, je, mi, ti, mu, joj, nam, vam, ih, im</b>) — обычная, без нажима. Она не может стоять первой в предложении и встаёт на <b>второе место</b>: <b>Sviđa mi se stan.</b> <i class="t">(Мне нравится квартира.)</i> <b>Volim te.</b> <i class="t">(Я тебя люблю.)</i> <b>Hvala vam!</b> <i class="t">(Спасибо вам!)</i></li>
+      <li><b>Полная форма</b> — когда хотим выделить, кого именно, или сравнить: <b>Pišem vama, a ne njemu.</b> <i class="t">(Я пишу вам, а не ему.)</i> Ещё она нужна в начале фразы: <b>Meni je hladno.</b> <i class="t">(Мне холодно.)</i> А то же самое без нажима: <b>Hladno mi je.</b> <i class="t">(Мне холодно.)</i></li>
+      <li><b>После предлога</b> — только полная форма: <b>kod mene</b> <i class="t">(у меня)</i>, <b>ka njima</b> <i class="t">(к ним)</i>, <b>za tebe</b> <i class="t">(для тебя)</i>, <b>sa mnom</b> <i class="t">(со мной)</i>, <b>o nama</b> <i class="t">(о нас)</i>.</li>
+      <li><b>ono</b> <i class="t">(оно)</i> склоняется как <b>on</b> <i class="t">(он)</i>. А <b>oni, one, ona</b> <i class="t">(они: мужчины, женщины, «они» среднего рода)</i> во всех падежах, кроме именительного, одинаковые: <b>njih / ih</b>, <b>njima / im</b>.</li>
+      <li>У <b>mi</b> и <b>vi</b> <i class="t">(мы и вы)</i> в родительном и винительном краткая форма совпадает с полной: <b>nas</b> <i class="t">(нас)</i>, <b>vas</b> <i class="t">(вас)</i>.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Частая ошибка: meni и mene</h2>
+    <p class="note warn"><b>meni</b> <i class="t">(мне)</i> — дательный: кому? <b>Daj meni.</b> <i class="t">(Дай мне.)</i> И местный: о ком? <b>Priča o meni.</b> <i class="t">(Он говорит обо мне.)</i><br>
+    <b>mene</b> <i class="t">(меня)</i> — родительный и винительный: кого? <b>Čekaš li mene?</b> <i class="t">(Ты ждёшь меня?)</i><br>
+    Они легко путаются, потому что отличаются одной буквой. Подсказка: <b>mene</b> похоже на русское «меня», а <b>meni</b> — на «мне».</p>
+  </section>
+
+  <section class="card">
+    <h2>Похоже на русский</h2>
+    <p class="note">Полные формы очень близки к русским: <b>mene</b> <i class="t">(меня)</i>, <b>tebe</b> <i class="t">(тебя)</i>, <b>nas</b> <i class="t">(нас)</i>, <b>nama</b> <i class="t">(нам)</i>, <b>njemu</b> <i class="t">(ему)</i>, <b>tobom</b> <i class="t">(тобой)</i>. А краткие <b>mi, ti</b> были и в древнерусском: «дай ми» значило «дай мне». В русском они исчезли, а в сербском живут до сих пор.</p>
+  </section>
+</div>
+
+<script>
+// "+" stands before the stressed vowel; one-syllable words get no mark; *…* is the highlighted pronoun
+// ex kinds: s = example with the short form, f = with the full form, n = plain example
+const CASES = [
+  { id: "nom", nm: "НОМИНАТИВ", ru: "именительный", qru: "кто? что?", qsr: "ko? šta?",
+    rows: [
+      { ru: "я", rs: "я", full: "ja", ex: [["n", "Я из России.", "*Ja* sam iz R+usije."]] },
+      { ru: "ты", rs: "ты", full: "ti", ex: [["n", "У тебя красивая квартира.", "*Ti* +imaš lep stan."]] },
+      { ru: "он", rs: "он", full: "on", ex: [["n", "Он работает в банке.", "*On* r+adi u b+anci."]] },
+      { ru: "она", rs: "она", full: "+ona", ex: [["n", "Она живёт в Нови-Саде.", "*+Ona* ž+ivi u N+ovom S+adu."]] },
+      { ru: "оно", rs: "оно (ребёнок)", full: "+ono", ex: [["n", "Ребёнок спит. Он устал.", "D+ete sp+ava. *+Ono* je +umorno."]] },
+      { ru: "мы", rs: "мы", full: "mi", ex: [["n", "Мы ищем квартиру.", "*Mi* tr+ažimo stan."]] },
+      { ru: "вы", rs: "вы / Вы", full: "vi", ex: [["n", "Вы говорите по-русски?", "*Vi* g+ovorite r+uski?"]] },
+      { ru: "они", rs: "они", full: "+oni / +one / +ona", ex: [["n", "Они в Белграде.", "*+Oni* su u B+eogradu."]] }
+    ],
+    note: "В сербском «я», «ты», «мы» часто пропускают: глагол и так показывает, кто действует. <b>Radim u banci.</b> <i class=\"t\">(Я работаю в банке.)</i> Местоимение говорят, когда хотят выделить: <b>Ja radim, a ti?</b> <i class=\"t\">(Я работаю, а ты?)</i> Для «они» три формы: <b>oni</b> <i class=\"t\">(мужчины или смешанная группа)</i>, <b>one</b> <i class=\"t\">(только женщины)</i>, <b>ona</b> <i class=\"t\">(оно во множественном: deca — дети)</i>." },
+  { id: "gen", nm: "ГЕНИТИВ", ru: "родительный", qru: "кого? чего?", qsr: "koga? čega?",
+    rows: [
+      { ru: "меня", rs: "я", full: "m+ene", short: "me", ex: [["s", "Меня нет дома.", "N+ema *me* k+ući."], ["f", "У меня тепло.", "Kod *m+ene* je t+oplo."]] },
+      { ru: "тебя", rs: "ты", full: "t+ebe", short: "te", ex: [["s", "Тебя долго нет.", "N+ema *te* d+ugo."], ["f", "Это письмо от тебя?", "+Ovo p+ismo je od *t+ebe*?"]] },
+      { ru: "его", rs: "он", full: "nj+ega", short: "ga", ex: [["s", "Его нет.", "N+ema *ga*."], ["f", "Ключ у него.", "Ključ je kod *nj+ega*."]] },
+      { ru: "её", rs: "она", full: "nje", short: "je", ex: [["s", "Её нет.", "N+ema *je*."], ["f", "Ключ у неё.", "Ključ je kod *nje*."]] },
+      { ru: "его", rs: "оно (ребёнок)", full: "nj+ega", short: "ga", ex: [["s", "Где ребёнок? Его нет.", "Gde je d+ete? N+ema *ga*."], ["f", "Не уходи без него!", "Ne +idi bez *nj+ega*!"]] },
+      { ru: "нас", rs: "мы", full: "nas", short: "nas", ex: [["s", "Нас нет дома.", "N+ema *nas* k+ući."], ["f", "У нас хорошо.", "Kod *nas* je l+epo."]] },
+      { ru: "вас", rs: "вы / Вы", full: "vas", short: "vas", ex: [["s", "Вас долго нет!", "D+ugo *vas* n+ema!"], ["f", "У вас тепло?", "Kod *vas* je t+oplo?"]] },
+      { ru: "их", rs: "они", full: "njih", short: "ih", ex: [["s", "Их нет.", "N+ema *ih*."], ["f", "У них большая квартира.", "Kod *njih* je v+elik stan."]] }
+    ] },
+  { id: "dat", nm: "ДАТИВ", ru: "дательный", qru: "кому? чему?", qsr: "kome? čemu?",
+    rows: [
+      { ru: "мне", rs: "я", full: "m+eni", short: "mi", ex: [["s", "Мне нравится квартира.", "Sv+iđa *mi* se stan."], ["f", "Мне холодно.", "*M+eni* je hl+adno."]] },
+      { ru: "тебе", rs: "ты", full: "t+ebi", short: "ti", ex: [["s", "Я отправляю тебе сообщение.", "Š+aljem *ti* p+oruku."], ["f", "Тебе легко!", "*T+ebi* je l+ako!"]] },
+      { ru: "ему", rs: "он", full: "nj+emu", short: "mu", ex: [["s", "Я говорю ему правду.", "K+ažem *mu* +istinu."], ["f", "Я даю деньги ему, а не ей.", "D+ajem n+ovac *nj+emu*, a ne njoj."]] },
+      { ru: "ей", rs: "она", full: "njoj", short: "joj", ex: [["s", "Я пишу ей письмо.", "P+išem *joj* p+ismo."], ["f", "Я иду к ней.", "+Idem ka *njoj*."]] },
+      { ru: "ему", rs: "оно (ребёнок)", full: "nj+emu", short: "mu", ex: [["s", "Ребёнок голодный. Я даю ему хлеб.", "D+ete je gl+adno. D+ajem *mu* hleb."], ["f", "Этот ребёнок маленький, ему трудно.", "To d+ete je m+alo, *nj+emu* je t+eško."]] },
+      { ru: "нам", rs: "мы", full: "n+ama", short: "nam", ex: [["s", "Хозяин квартиры присылает нам счёт.", "St+anodavac *nam* š+alje r+ačun."], ["f", "Нам здесь хорошо.", "*N+ama* je +ovde l+epo."]] },
+      { ru: "вам", rs: "вы / Вы", full: "v+ama", short: "vam", ex: [["s", "Чем я могу вам помочь?", "K+ako *vam* m+ogu p+omoći?"], ["f", "Я пишу вам, а не ему.", "P+išem *v+ama*, a ne nj+emu."]] },
+      { ru: "им", rs: "они", full: "nj+ima", short: "im", ex: [["s", "Банк присылает им сообщения.", "B+anka *im* š+alje p+oruke."], ["f", "Я иду к ним.", "+Idem ka *nj+ima*."]] }
+    ] },
+  { id: "akuz", nm: "АКУЗАТИВ", ru: "винительный", qru: "кого? что?", qsr: "koga? šta?",
+    rows: [
+      { ru: "меня", rs: "я", full: "m+ene", short: "me", ex: [["s", "Вы меня слышите?", "Č+ujete li *me*?"], ["f", "Ты ждёшь меня?", "Č+ekaš li *m+ene*?"]] },
+      { ru: "тебя", rs: "ты", full: "t+ebe", short: "te", ex: [["s", "Я тебя люблю.", "V+olim *te*."], ["f", "Я зову тебя, а не его.", "Z+ovem *t+ebe*, a ne nj+ega."]] },
+      { ru: "его", rs: "он", full: "nj+ega", short: "ga", ex: [["s", "Ты его знаешь?", "Znaš li *ga*?"], ["f", "Спроси его!", "P+itaj *nj+ega*!"]] },
+      { ru: "её", rs: "она", full: "nju", short: "je", ex: [["s", "Я её вижу.", "V+idim *je*."], ["f", "Я жду её, а не тебя.", "Č+ekam *nju*, a ne t+ebe."]] },
+      { ru: "его", rs: "оно (ребёнок)", full: "nj+ega", short: "ga", ex: [["s", "Ребёнок плачет. Возьми его!", "D+ete pl+ače. +Uzmi *ga*!"], ["f", "Сегодня я смотрю за ним.", "D+anas č+uvam *nj+ega*."]] },
+      { ru: "нас", rs: "мы", full: "nas", short: "nas", ex: [["s", "Нас ждут.", "Č+ekaju *nas*."], ["f", "Зовут нас, а не вас.", "Z+ovu *nas*, a ne vas."]] },
+      { ru: "вас", rs: "вы / Вы", full: "vas", short: "vas", ex: [["s", "Прошу вас! (Пожалуйста!)", "M+olim *vas*!"], ["f", "Я спрашиваю вас, а не их.", "P+itam *vas*, a ne njih."]] },
+      { ru: "их", rs: "они", full: "njih", short: "ih", ex: [["s", "Я их знаю.", "Znam *ih*."], ["f", "Я жду их, а не вас.", "Č+ekam *njih*, a ne vas."]] }
+    ],
+    note: "Винительный почти совпадает с родительным: <b>mene, tebe, njega, nas, vas, njih</b>. Отличается только «её»: в родительном <b>nje</b>, в винительном <b>nju</b>. Краткая форма у обоих <b>je</b>. Иногда вместо неё говорят <b>ju</b>, чтобы не было двух je подряд: <b>Video ju je.</b> <i class=\"t\">(Он её видел.)</i>" },
+  { id: "vok", nm: "ВОКАТИВ", ru: "звательный", qru: "— (обращение)", qsr: "—",
+    rows: [
+      { ru: "ты!", rs: "ты", full: "ti", ex: [["n", "Эй, ты! Иди сюда!", "Hej, *ti*! D+ođi +ovamo!"]] },
+      { ru: "вы!", rs: "вы / Вы", full: "vi", ex: [["n", "Эй, вы! Подождите!", "Hej, *vi*! Sač+ekajte!"]] }
+    ],
+    note: "Звательный падеж нужен, когда мы зовём кого-то. У местоимений он есть только у <b>ti</b> и <b>vi</b>, и форма не меняется. Зато у имён и существительных меняется окончание: <b>Marko → Marko!</b>, <b>Milena → Mileno!</b> <i class=\"t\">(Милена!)</i>, <b>gospodin → gospodine!</b> <i class=\"t\">(господин!)</i>, <b>prijatelj → prijatelju!</b> <i class=\"t\">(друг!)</i>" },
+  { id: "instr", nm: "ИНСТРУМЕНТАЛ", ru: "творительный", qru: "кем? чем? (с кем? с чем?)", qsr: "(s) kim? (s) čim?",
+    rows: [
+      { ru: "со мной", rs: "я", full: "mnom", ex: [["n", "Ты идёшь со мной?", "+Ideš li sa *mnom*?"]] },
+      { ru: "с тобой", rs: "ты", full: "t+obom", ex: [["n", "Я иду с тобой.", "+Idem sa *t+obom*."]] },
+      { ru: "с ним", rs: "он", full: "njim", ex: [["n", "Я работаю с ним.", "R+adim sa *njim*."]] },
+      { ru: "с ней", rs: "она", full: "njom", ex: [["n", "Я разговариваю с ней.", "Pr+ičam sa *njom*."]] },
+      { ru: "с ним", rs: "оно (ребёнок)", full: "njim", ex: [["n", "Я гуляю с ним (с ребёнком).", "Š+etam sa *njim*."]] },
+      { ru: "с нами", rs: "мы", full: "n+ama", ex: [["n", "Идите с нами!", "+Idite sa *n+ama*!"]] },
+      { ru: "с вами", rs: "вы / Вы", full: "v+ama", ex: [["n", "Я хочу поговорить с вами.", "Ž+elim da pr+ičam sa *v+ama*."]] },
+      { ru: "с ними", rs: "они", full: "nj+ima", ex: [["n", "Я живу с ними.", "Ž+ivim sa *nj+ima*."]] }
+    ],
+    note: "Кратких форм нет. Почти всегда с предлогом <b>sa</b> <i class=\"t\">(с)</i>: <b>sa mnom</b> <i class=\"t\">(со мной)</i>, <b>sa njim</b> <i class=\"t\">(с ним)</i>. Иногда говорят и длиннее: <b>mnome</b>, <b>njime</b> — это то же самое. Заметь: <b>nama, vama, njima</b> такие же, как в дательном." },
+  { id: "lok", nm: "ЛОКАТИВ", ru: "местный (предложный)", qru: "о ком? о чём? где?", qsr: "o kome? o čemu?",
+    rows: [
+      { ru: "обо мне", rs: "я", full: "m+eni", ex: [["n", "Он говорит обо мне.", "Pr+iča o *m+eni*."]] },
+      { ru: "о тебе", rs: "ты", full: "t+ebi", ex: [["n", "Я всё знаю о тебе.", "Sve znam o *t+ebi*."]] },
+      { ru: "о нём", rs: "он", full: "nj+emu", ex: [["n", "Я слышал о нём.", "Č+uo sam o *nj+emu*."]] },
+      { ru: "о ней", rs: "она", full: "njoj", ex: [["n", "Мы говорим о ней.", "Pr+ičamo o *njoj*."]] },
+      { ru: "о нём", rs: "оно (ребёнок)", full: "nj+emu", ex: [["n", "Я забочусь о нём (о ребёнке).", "Br+inem o *nj+emu*."]] },
+      { ru: "о нас", rs: "мы", full: "n+ama", ex: [["n", "Что вы думаете о нас?", "Šta m+islite o *n+ama*?"]] },
+      { ru: "о вас", rs: "вы / Вы", full: "v+ama", ex: [["n", "Я много слышал о вас.", "Č+uo sam mn+ogo o *v+ama*."]] },
+      { ru: "о них", rs: "они", full: "nj+ima", ex: [["n", "Я пишу о них.", "P+išem o *nj+ima*."]] }
+    ],
+    note: "Кратких форм нет: местный падеж всегда стоит после предлога (<b>o</b> <i class=\"t\">(о)</i>, <b>u</b> <i class=\"t\">(в)</i>, <b>na</b> <i class=\"t\">(на)</i>). Формы местоимений такие же, как полные формы дательного: <b>meni, tebi, njemu</b>…" }
+];
+
+const L2C = { a:"а",b:"б",c:"ц","č":"ч","ć":"ћ",d:"д","dž":"џ","đ":"ђ",e:"е",f:"ф",g:"г",h:"х",i:"и",j:"ј",k:"к",l:"л",lj:"љ",m:"м",n:"н",nj:"њ",o:"о",p:"п",r:"р",s:"с","š":"ш",t:"т",u:"у",v:"в",z:"з","ž":"ж" };
+function toCyr(s) {
+  return s.replace(/lj|nj|dž|[a-zčćđšž]/gi, m => {
+    const c = L2C[m.toLowerCase()];
+    if (!c) return m;
+    return m[0] !== m[0].toLowerCase() ? c[0].toUpperCase() + c.slice(1) : c;
+  });
+}
+const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+// text with "+" stress markers and *bold* parts -> HTML in the chosen script
+function render(src, cyr) {
+  const conv = cyr ? toCyr : (x => x);
+  let out = "", bold = false;
+  for (let i = 0; i < src.length; i++) {
+    const ch = src[i];
+    if (ch === "*") { out += bold ? "</b>" : "<b>"; bold = !bold; continue; }
+    if (ch === "+") {
+      const v = src[++i], cv = conv(v);
+      const cls = "st" + (v !== v.toLowerCase() ? " up" : "") + (cv === "i" ? " i" : "");
+      out += `<span class="${cls}">${esc(cv)}</span>`;
+      continue;
+    }
+    // digraphs must be converted together
+    const two = src.slice(i, i + 2).toLowerCase();
+    if (cyr && (two === "lj" || two === "nj" || two === "dž")) { out += esc(conv(src.slice(i, i + 2))); i++; continue; }
+    out += esc(conv(ch));
+  }
+  return out.replace(/(\S*<span class="st[^"]*">.<\/span>\S*)/g, '<span class="nw">$1</span>');
+}
+const LBL = { s: "краткая форма", f: "полная форма", n: "пример" };
+const form = (r, cyr) => `<span class="full">${render(r.full, cyr)}</span> ` + (r.short ? `<span class="short">(${render(r.short, cyr)})</span>` : `<span class="noshort">(—)</span>`);
+
+const tb = document.getElementById("tb");
+let html = "";
+CASES.forEach((c, n) => {
+  const span = c.rows.length + 1 + (c.note ? 1 : 0);
+  html += `<tr class="caserow c${n % 2}" id="${c.id}"><td class="case" rowspan="${span}"><div class="stk"><span class="nm">${c.nm}</span><span class="ru">(${c.ru})</span><span class="qq">${esc(c.qru)}</span><span class="qs">${esc(c.qsr)}<br>${esc(toCyr(c.qsr))}</span></div></td></tr>`;
+  for (const r of c.rows) {
+    const ex = r.ex.map(([k, ru, sr]) => `<div class="${k}">${k === "n" ? "" : `<span class="lbl">${LBL[k]}</span>`}<span class="r">${esc(ru)}</span><br><span class="l">${render(sr, false)}</span><br><span class="c">${render(sr, true)}</span></div>`).join("");
+    html += `<tr class="row">
+      <td class="qcol" data-h="Вопрос">${esc(c.qru)}</td>
+      <td class="rus" data-h="По-русски">${r.ru}<small>от «${r.rs}»</small></td>
+      <td data-h="Латиница: полная (краткая)">${form(r, false)}</td>
+      <td data-h="Кириллица: полная (краткая)">${form(r, true)}</td>
+      <td data-h="Пример"><div class="ex">${ex}</div></td>
+    </tr>`;
+  }
+  if (c.note) html += `<tr class="row noterow"><td colspan="5"><p class="note">${c.note}</p></td></tr>`;
+});
+tb.innerHTML = html;
+document.getElementById("toc").innerHTML = CASES.map(c => `<a href="#${c.id}">${c.ru[0].toUpperCase() + c.ru.slice(1).replace(/ \(.*/, "")}</a>`).join("") + `<a href="#kako">Полная или краткая</a>`;
+
+const stg = document.getElementById("stg");
+function setStress(on) {
+  document.body.classList.toggle("nostress", !on);
+  stg.setAttribute("aria-pressed", on ? "true" : "false");
+  stg.textContent = "Ударения: " + (on ? "вкл" : "выкл");
+  try { localStorage.setItem("srpski-stress", on ? "on" : "off"); } catch (e) {}
+}
+let stressOn = true;
+try { stressOn = localStorage.getItem("srpski-stress") !== "off"; } catch (e) {}
+setStress(stressOn);
+stg.addEventListener("click", () => setStress(document.body.classList.contains("nostress")));
+</script>
+</body>
+</html>
