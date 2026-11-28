@@ -29,15 +29,19 @@
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.5; padding: 20px 16px 48px; }
 .wrap { max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
-.back { align-self: flex-start; font-weight: 700; color: var(--accent); text-decoration: none; font-size: 0.95rem; }
+.back { align-self: flex-start; font-weight: 700; color: var(--accent); text-decoration: none; font-size: 0.95rem; margin: -10px 0 -10px -8px; padding: 10px 8px; }
 .back:hover { text-decoration: underline; text-underline-offset: 3px; }
 h1 { font-family: var(--display); font-size: 2.1rem; margin: 0; line-height: 1.15; }
 h2 { font-family: var(--display); font-size: 1.5rem; margin: 0; }
 p { margin: 0; }
 .sub { color: var(--muted); }
 .bar { display: flex; gap: 8px; flex-wrap: wrap; }
-.tg { font: inherit; font-weight: 700; font-size: 0.92rem; padding: 6px 16px; border: 1.5px solid var(--stress); border-radius: 999px; background: transparent; color: var(--stress); cursor: pointer; }
-.tg[aria-pressed="true"] { background: var(--stress); color: #fff; }
+.tg { font: inherit; font-weight: 700; font-size: 0.92rem; padding: 6px 16px; border: 1.5px solid var(--accent); border-radius: 999px; background: transparent; color: var(--accent); cursor: pointer; }
+/* Stress toggle: a calm switch; only the small dot is red (same red as the stress marks) */
+#stg { border-color: var(--line); background: var(--surface); color: var(--muted); display: inline-flex; align-items: center; gap: 7px; }
+#stg::before { content: ""; width: 0.55em; height: 0.55em; border-radius: 50%; background: var(--line); box-shadow: inset 0 0 0 1.5px var(--muted); }
+#stg[aria-pressed="true"] { color: var(--ink); }
+#stg[aria-pressed="true"]::before { background: var(--stress); box-shadow: none; }
 .tg.go { border-color: var(--accent); color: var(--accent); text-decoration: none; }
 .tg:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 

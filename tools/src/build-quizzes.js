@@ -166,7 +166,7 @@ function checkOrder(q) {
   const nb = document.getElementById("next");
   nb.addEventListener("click", next);
   applyScript(app);
-  if (last) clearProg(); else saveProg(idx + 1);
+  if (last) { clearProg(); try { localStorage.setItem("srpski-last", JSON.stringify({ k: PROG_KEY.replace(/-progress$/, ""), i: queue.length, n: queue.length })); } catch (e) {} } else saveProg(idx + 1);
   showVerdict();
   nb.focus({ preventScroll: true });
 }

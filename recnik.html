@@ -10,13 +10,13 @@
 <style>
 /* Layout: one narrow column; tabs switch between the word list and practice */
 :root {
-  --bg: #f5f4f0;
+  --bg: #f3f5f8;
   --surface: #ffffff;
-  --ink: #23201b;
-  --muted: #6b665c;
-  --line: #e0ddd4;
-  --accent: #8a4b14;
-  --accent-soft: #f3e8dc;
+  --ink: #1b2433;
+  --muted: #5c6878;
+  --line: #d9dfe8;
+  --accent: #1f4e8c;
+  --accent-soft: #e3ecf8;
   --good: #1d7a4a;
   --good-soft: #e2f3ea;
   --bad: #b23a2a;
@@ -28,14 +28,14 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #15130f; --surface: #1f1c17; --ink: #ece7de; --muted: #a59e91; --line: #36312a;
-    --accent: #e3a467; --accent-soft: #3a2a1b; --good: #5cc48c; --good-soft: #17301f; --bad: #ee8a7a; --bad-soft: #3a1f1b; --stress: #ff6b5e;
+    --bg: #11161e; --surface: #1a212c; --ink: #e6ebf2; --muted: #9aa6b6; --line: #2c3645;
+    --accent: #7fa8e6; --accent-soft: #1f2d42; --good: #5cc48c; --good-soft: #17301f; --bad: #ee8a7a; --bad-soft: #3a1f1b; --stress: #ff6b5e;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #15130f; --surface: #1f1c17; --ink: #ece7de; --muted: #a59e91; --line: #36312a;
-  --accent: #e3a467; --accent-soft: #3a2a1b; --good: #5cc48c; --good-soft: #17301f; --bad: #ee8a7a; --bad-soft: #3a1f1b; --stress: #ff6b5e;
+  --bg: #11161e; --surface: #1a212c; --ink: #e6ebf2; --muted: #9aa6b6; --line: #2c3645;
+  --accent: #7fa8e6; --accent-soft: #1f2d42; --good: #5cc48c; --good-soft: #17301f; --bad: #ee8a7a; --bad-soft: #3a1f1b; --stress: #ff6b5e;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -125,7 +125,7 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--a
 .miss li { border-left: 3px solid var(--bad); padding: 2px 0 2px 12px; }
 details.tools summary { cursor: pointer; font-weight: 700; color: var(--accent); }
 details.tools[open] summary { margin-bottom: 10px; }
-.back { align-self: flex-start; font-weight: 700; color: var(--accent); text-decoration: none; font-size: 0.95rem; margin-bottom: 6px; }
+.back { align-self: flex-start; font-weight: 700; color: var(--accent); text-decoration: none; font-size: 0.95rem; margin: -10px 0 -4px -8px; padding: 10px 8px; }
 .back:hover { text-decoration: underline; text-underline-offset: 3px; }
 .back:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 .st { position: relative; display: inline-block; line-height: 1; }
@@ -136,8 +136,12 @@ details.tools[open] summary { margin-bottom: 10px; }
 .nw { white-space: nowrap; }
 .nostress .st::after { display: none; }
 .nostress .st-note { display: none; }
-.stress-tg { font: inherit; font-weight: 700; padding: 6px 16px; border: 1.5px solid var(--stress); border-radius: 999px; background: transparent; color: var(--stress); cursor: pointer; align-self: flex-start; margin-top: 8px; }
-.stress-tg[aria-pressed="true"] { background: var(--stress); color: #fff; }
+/* Stress toggle: a calm switch; only the small dot is red (same red as the stress marks), so it does not look like an error */
+.stress-tg { font: inherit; font-weight: 700; padding: 6px 14px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--muted); cursor: pointer; align-self: flex-start; margin-top: 8px; display: inline-flex; align-items: center; gap: 7px; }
+.stress-tg[aria-pressed]::before { content: ""; flex: none; width: 0.55em; height: 0.55em; border-radius: 50%; background: var(--line); box-shadow: inset 0 0 0 1.5px var(--muted); }
+.stress-tg[aria-pressed="true"] { color: var(--ink); }
+.stress-tg[aria-pressed="true"]::before { background: var(--stress); box-shadow: none; }
+.stress-tg:not([aria-pressed]) { border-color: var(--accent); color: var(--accent); }
 .stress-tg:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .fill { transition: none; } }
 </style>
