@@ -47,10 +47,13 @@ p { margin: 0; }
 table { width: 100%; border-collapse: collapse; font-size: 0.98rem; }
 th { background: var(--accent); color: #fff; text-align: left; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.03em; padding: 8px 10px; }
 td { border-bottom: 1px solid var(--line); padding: 10px; vertical-align: top; }
-td.case { background: var(--case); text-align: center; vertical-align: middle; font-weight: 700; width: 120px; }
+td.case { background: var(--case); text-align: center; vertical-align: middle; font-weight: 700; width: 150px; }
 td.case .nm { font-family: var(--display); font-size: 1.25rem; display: block; }
 td.case .ru { font-weight: 400; color: var(--muted); display: block; }
-td.case .qq { display: block; margin-top: 8px; font-size: 1.05rem; }
+td.case .qq { display: block; margin-top: 10px; font-size: 1.15rem; color: var(--accent); }
+th.grp { text-align: center; border-bottom: 1px solid rgba(255,255,255,0.35); }
+th.sc { font-size: 0.78rem; color: #fff; }
+th { border-left: 1px solid rgba(255,255,255,0.15); }
 td.qcol { color: var(--accent); font-weight: 700; white-space: nowrap; }
 td.rus { font-weight: 700; font-size: 1.1rem; white-space: nowrap; }
 td.rus small { display: block; font-weight: 400; color: var(--muted); font-size: 0.8rem; }
@@ -116,7 +119,7 @@ tr.noterow td { padding-top: 4px; }
   <section class="card">
     <p>В сербском 7 падежей, на один больше, чем в русском: добавляется <b>звательный</b> <i class="t">(обращение: Marko! Mileno!)</i>. У многих местоимений две формы: <span class="full" style="font-size:1rem">полная</span> и <span class="short">(краткая)</span>. В разговоре чаще всего звучит краткая. Где краткой формы нет, стоит прочерк.</p>
     <table>
-      <thead><tr><th>Падеж</th><th>Вопрос</th><th>По-русски</th><th>Латиница<br>полная (краткая)</th><th>Кириллица<br>полная (краткая)</th><th>Пример</th></tr></thead>
+      <thead><tr><th rowspan="2">Падеж и вопрос</th><th colspan="3" class="grp">Местоимение</th><th rowspan="2">Пример</th></tr><tr><th class="sc">Русский</th><th class="sc">Сербский (латиница)<br>полная (краткая)</th><th class="sc">Сербский (кириллица)<br>полная (краткая)</th></tr></thead>
       <tbody id="tb"></tbody>
     </table>
   </section>
@@ -267,14 +270,13 @@ CASES.forEach((c, n) => {
   for (const r of c.rows) {
     const ex = r.ex.map(([k, ru, sr]) => `<div class="${k}">${k === "n" ? "" : `<span class="lbl">${LBL[k]}</span>`}<span class="r">${esc(ru)}</span><br><span class="l">${render(sr, false)}</span><br><span class="c">${render(sr, true)}</span></div>`).join("");
     html += `<tr class="row">
-      <td class="qcol" data-h="Вопрос">${esc(c.qru)}</td>
-      <td class="rus" data-h="По-русски">${r.ru}<small>от «${r.rs}»</small></td>
-      <td data-h="Латиница: полная (краткая)">${form(r, false)}</td>
-      <td data-h="Кириллица: полная (краткая)">${form(r, true)}</td>
+      <td class="rus" data-h="Русский">${r.ru}<small>от «${r.rs}»</small></td>
+      <td data-h="Сербский (латиница): полная (краткая)">${form(r, false)}</td>
+      <td data-h="Сербский (кириллица): полная (краткая)">${form(r, true)}</td>
       <td data-h="Пример"><div class="ex">${ex}</div></td>
     </tr>`;
   }
-  if (c.note) html += `<tr class="row noterow"><td colspan="5"><p class="note">${c.note}</p></td></tr>`;
+  if (c.note) html += `<tr class="row noterow"><td colspan="4"><p class="note">${c.note}</p></td></tr>`;
 });
 tb.innerHTML = html;
 document.getElementById("toc").innerHTML = CASES.map(c => `<a href="#${c.id}">${c.ru[0].toUpperCase() + c.ru.slice(1).replace(/ \(.*/, "")}</a>`).join("") + `<a href="#kako">Полная или краткая</a>`;
