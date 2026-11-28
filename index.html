@@ -42,6 +42,11 @@ h1 { font-family: var(--display); font-size: 2rem; margin: 0; line-height: 1.15;
 .tl { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
 .tt { font-weight: 700; color: var(--accent); text-decoration: none; font-size: 1.08rem; }
 .tt:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* the whole topic card opens the quiz; «Подробнее» and the cheat-sheet button sit above that link */
+.trow { position: relative; }
+.trow:hover { border-color: var(--accent); }
+.trow .tt::after { content: ""; position: absolute; inset: 0; border-radius: 12px; }
+.trow .more, .trow .shb { position: relative; z-index: 1; }
 .tt:focus-visible, .shb:focus-visible, .more summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 .d { color: var(--muted); font-size: 0.92rem; }
 .prog { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; font-weight: 700; }
@@ -50,13 +55,26 @@ h1 { font-family: var(--display); font-size: 2rem; margin: 0; line-height: 1.15;
 .prog.go { color: var(--accent); }
 .prog.done { color: var(--good); }
 .prog.done .bar i { background: var(--good); }
-.more summary { cursor: pointer; color: var(--accent); font-size: 0.85rem; font-weight: 700; width: fit-content; }
+.more summary { cursor: pointer; color: var(--accent); font-size: 0.9rem; font-weight: 700; width: fit-content; padding: 8px 12px 8px 0; margin: -4px 0 -8px; }
 .more p { margin: 4px 0 0; font-size: 0.94rem; }
-.shb { flex: none; font: inherit; font-weight: 700; font-size: 0.9rem; padding: 6px 12px; border-radius: 999px; border: 1.5px solid var(--warm); background: transparent; color: var(--warm); cursor: pointer; white-space: nowrap; text-decoration: none; }
+.shb { flex: none; font: inherit; font-weight: 700; font-size: 0.9rem; padding: 9px 14px; border-radius: 999px; border: 1.5px solid var(--warm); background: transparent; color: var(--warm); cursor: pointer; white-space: nowrap; text-decoration: none; }
 .shb:hover { background: var(--warm-soft); }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 3px; text-decoration: none; color: inherit; }
 .card:hover { border-color: var(--accent); }
 .card .tt { pointer-events: none; }
+/* «Продолжить» card for the quiz touched last; «начни отсюда» badge for a first visit */
+.resume { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 12px; background: var(--accent); color: #fff; text-decoration: none; }
+.resume:hover { filter: brightness(1.08); }
+.resume:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.resume .rl { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.resume small { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.85; }
+.resume b { font-size: 1.1rem; }
+.resume .rp { font-size: 0.9rem; opacity: 0.9; }
+.resume .go { font-weight: 700; white-space: nowrap; }
+:root[data-theme="dark"] .resume, :root:not([data-theme="light"]) .resume { color: #fff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .resume { background: #2b5ea8; } }
+:root[data-theme="dark"] .resume { background: #2b5ea8; }
+.start { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: var(--good-soft); color: var(--good); font-size: 0.78rem; font-weight: 700; vertical-align: 2px; }
 .hint { color: var(--muted); font-size: 0.9rem; margin: 4px 2px 0; }
 
 /* cheat sheet overlay */
@@ -75,16 +93,22 @@ h1 { font-family: var(--display); font-size: 2rem; margin: 0; line-height: 1.15;
   .shb { align-self: flex-start; }
   h1 { font-size: 1.7rem; }
 }
+/* phone: four equal tabs, icon above the word, so «Учебники» is not cut off */
+@media (max-width: 480px) {
+  .tabs { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .tabs button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 2px; font-size: 0.85rem; }
+  .tabs .ic { font-size: 1.25rem; line-height: 1.2; }
+}
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>Сербский: тренажёры</h1>
   <nav class="tabs" role="tablist" aria-label="Разделы">
-    <button type="button" role="tab" aria-selected="true" aria-controls="p-teme" id="t-teme">✏️ Темы</button>
-    <button type="button" role="tab" aria-selected="false" aria-controls="p-ref" id="t-ref">📖 Справочник</button>
-    <button type="button" role="tab" aria-selected="false" aria-controls="p-dict" id="t-dict">📒 Словарь</button>
-    <button type="button" role="tab" aria-selected="false" aria-controls="p-books" id="t-books">📚 Учебники</button>
+    <button type="button" role="tab" aria-selected="true" aria-controls="p-teme" id="t-teme"><span class="ic" aria-hidden="true">✏️</span> Темы</button>
+    <button type="button" role="tab" aria-selected="false" aria-controls="p-ref" id="t-ref"><span class="ic" aria-hidden="true">📖</span> Справочник</button>
+    <button type="button" role="tab" aria-selected="false" aria-controls="p-dict" id="t-dict"><span class="ic" aria-hidden="true">📒</span> Словарь</button>
+    <button type="button" role="tab" aria-selected="false" aria-controls="p-books" id="t-books"><span class="ic" aria-hidden="true">📚</span> Учебники</button>
   </nav>
 
   <div class="list" id="p-teme" role="tabpanel" aria-labelledby="t-teme"></div>
@@ -151,10 +175,23 @@ function progHTML(x) {
   }
   return "";
 }
+// «Продолжить»: the quiz touched last (key "srpski-last" written by every quiz), else the first unfinished one
+function unfinished(x) { const p = read(x.k + "-progress"); return p && Array.isArray(p.q) && p.i > 0 && p.i < p.q.length ? p : null; }
+function resumeHTML() {
+  const last = read("srpski-last");
+  let x = last && last.i > 0 && TOPICS.find(t => t.k === last.k && unfinished(t));
+  if (!x) x = TOPICS.find(t => unfinished(t));
+  if (!x) return "";
+  const p = unfinished(x);
+  return `<a class="resume" href="${x.f}"><span class="rl"><small>Продолжить</small><b>${esc(x.t.replace(/^\S+ (?=Все)/, ""))}</b><span class="rp">Вопрос ${p.i + 1} из ${p.q.length}</span></span><span class="go">Дальше →</span></a>`;
+}
+// first visit (nothing started or finished yet): show where to begin
+const fresh = () => !TOPICS.some(t => read(t.k + "-progress") || read(t.k + "-progress:done"));
 function renderTopics() {
-  document.getElementById("p-teme").innerHTML = TOPICS.map((x, i) => `
+  const isNew = fresh();
+  document.getElementById("p-teme").innerHTML = resumeHTML() + TOPICS.map((x, i) => `
     <div class="trow${x.mix ? " mix" : ""}">
-      <div class="tl"><a class="tt" href="${x.f}">${esc(x.t)}</a><span class="d">${esc(x.d)}</span>${progHTML(x)}
+      <div class="tl"><a class="tt" href="${x.f}">${esc(x.t)}${isNew && x.k === "biti" ? `<span class="start">начни отсюда</span>` : ""}</a><span class="d">${esc(x.d)}</span>${progHTML(x)}
         ${x.m ? `<details class="more"><summary>Подробнее</summary><p>${esc(x.m)}</p></details>` : ""}</div>
       <button type="button" class="shb" data-i="${i}">📋 ${esc(x.sht || "Шпаргалка")}</button>
     </div>`).join("") + `<p class="hint">Шпаргалка открывается поверх страницы. Закрыть: крестик, клавиша Esc или нажатие на тёмный фон.</p>`;

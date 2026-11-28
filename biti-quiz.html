@@ -156,7 +156,7 @@ header details.cheat { margin-top: 10px; }
 .chip .cs { font-size: 0.72rem; color: var(--accent); font-weight: 700; }
 .chip.saved .cs { color: var(--good); }
 .parse-h a { color: var(--accent); }
-.back { align-self: flex-start; font-weight: 700; color: var(--accent); text-decoration: none; font-size: 0.95rem; margin-bottom: 6px; }
+.back { align-self: flex-start; font-weight: 700; color: var(--accent); text-decoration: none; font-size: 0.95rem; margin: -10px 0 -4px -8px; padding: 10px 8px; }
 .back:hover { text-decoration: underline; text-underline-offset: 3px; }
 .back:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 .st { position: relative; display: inline-block; line-height: 1; }
@@ -172,8 +172,12 @@ header details.cheat { margin-top: 10px; }
 .topics .n { font-weight: 400; opacity: 0.75; margin-left: 6px; }
 .nostress .st::after { display: none; }
 .nostress .st-note { display: none; }
-.stress-tg { font: inherit; font-weight: 700; padding: 6px 16px; border: 1.5px solid var(--stress); border-radius: 999px; background: transparent; color: var(--stress); cursor: pointer; align-self: flex-start; margin-top: 8px; }
-.stress-tg[aria-pressed="true"] { background: var(--stress); color: #fff; }
+/* Stress toggle: a calm switch; only the small dot is red (same red as the stress marks), so it does not look like an error */
+.stress-tg { font: inherit; font-weight: 700; padding: 6px 14px; border: 1.5px solid var(--accent); border-radius: 999px; background: var(--surface); color: var(--muted); cursor: pointer; align-self: flex-start; margin-top: 8px; display: inline-flex; align-items: center; gap: 7px; }
+.stress-tg[aria-pressed]::before { content: ""; flex: none; width: 0.55em; height: 0.55em; border-radius: 50%; background: var(--line); box-shadow: inset 0 0 0 1.5px var(--muted); }
+.stress-tg[aria-pressed="true"] { color: var(--ink); }
+.stress-tg[aria-pressed="true"]::before { background: var(--stress); box-shadow: none; }
+.stress-tg:not([aria-pressed]) { border-color: var(--accent); color: var(--accent); }
 .stress-tg:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 @media (max-width: 420px) { .sentence { font-size: 1.4rem; } h1 { font-size: 1.7rem; } }
 @media (prefers-reduced-motion: reduce) { .fill { transition: none; } }
@@ -861,6 +865,8 @@ function start(list) {
 const progKey = (t = topic) => t === "all" ? PROG_KEY : PROG_KEY + ":" + t;
 function saveProg(at) {
   try { localStorage.setItem(progKey(), JSON.stringify({ q: queue.map(x => ITEMS.indexOf(x)), s: qScript, i: at, c: correct, m: misses.map(x => ITEMS.indexOf(x)) })); } catch (e) {}
+  // the home page shows «Продолжить» for the quiz touched last
+  try { localStorage.setItem("srpski-last", JSON.stringify({ k: PROG_KEY.replace(/-progress$/, ""), i: at, n: queue.length })); } catch (e) {}
   renderTopics();
 }
 function clearProg() { try { localStorage.removeItem(progKey()); } catch (e) {} renderTopics(); }
@@ -958,7 +964,7 @@ function choose(i) {
   const nb = document.getElementById("next");
   nb.addEventListener("click", next);
   applyScript(app);
-  if (last) clearProg(); else saveProg(idx + 1);
+  if (last) { clearProg(); try { localStorage.setItem("srpski-last", JSON.stringify({ k: PROG_KEY.replace(/-progress$/, ""), i: queue.length, n: queue.length })); } catch (e) {} } else saveProg(idx + 1);
   showVerdict();
   nb.focus({ preventScroll: true });
 }
