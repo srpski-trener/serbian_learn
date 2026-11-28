@@ -2,34 +2,200 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Сербский: тренажёры</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Alegreya:wght@600;700&display=swap">
 <style>
-:root { --bg: #f3f5f8; --ink: #1b2433; --muted: #5c6878; --accent: #1f4e8c; }
-@media (prefers-color-scheme: dark) { :root { --bg: #11161e; --ink: #e6ebf2; --muted: #9aa6b6; --accent: #7fa8e6; color-scheme: dark; } }
-body { background: var(--bg); color: var(--ink); font: 17px/1.5 system-ui, sans-serif; max-width: 640px; margin: 0 auto; padding: 32px 16px; }
-a { color: var(--accent); font-weight: 700; }
-li { margin-bottom: 10px; } span { color: var(--muted); }
+:root {
+  --bg: #f3f5f8; --surface: #ffffff; --ink: #1b2433; --muted: #5c6878; --line: #d9dfe8;
+  --accent: #1f4e8c; --accent-soft: #e3ecf8; --good: #1d7a4a; --good-soft: #e2f3ea; --warm: #8a6410; --warm-soft: #fbf1d9;
+  --display: "Alegreya", Georgia, serif; --body: "Alegreya Sans", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11161e; --surface: #1a212c; --ink: #e6ebf2; --muted: #9aa6b6; --line: #2c3645;
+    --accent: #7fa8e6; --accent-soft: #1f2d42; --good: #5cc48c; --good-soft: #17301f; --warm: #d9b45a; --warm-soft: #2e2716;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11161e; --surface: #1a212c; --ink: #e6ebf2; --muted: #9aa6b6; --line: #2c3645;
+  --accent: #7fa8e6; --accent-soft: #1f2d42; --good: #5cc48c; --good-soft: #17301f; --warm: #d9b45a; --warm-soft: #2e2716;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.45;
+  padding: 24px max(16px, env(safe-area-inset-right, 0px)) 48px max(16px, env(safe-area-inset-left, 0px)); }
+body.lock { overflow: hidden; }
+.wrap { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+h1 { font-family: var(--display); font-size: 2rem; margin: 0; line-height: 1.15; }
+.tabs { display: flex; border-bottom: 2px solid var(--line); overflow-x: auto; scrollbar-width: none; position: sticky; top: 0; background: var(--bg); z-index: 5; }
+.tabs button { font: inherit; font-weight: 700; background: none; border: none; padding: 10px 14px; color: var(--muted); cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px; white-space: nowrap; }
+.tabs button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+.tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.list { display: flex; flex-direction: column; gap: 8px; }
+[hidden] { display: none !important; }
+.trow { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.trow.mix { background: var(--good-soft); border-color: var(--good); }
+.trow.mix .tt { color: var(--good); }
+.tl { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+.tt { font-weight: 700; color: var(--accent); text-decoration: none; font-size: 1.08rem; }
+.tt:hover { text-decoration: underline; text-underline-offset: 3px; }
+.tt:focus-visible, .shb:focus-visible, .more summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.d { color: var(--muted); font-size: 0.92rem; }
+.prog { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; font-weight: 700; }
+.prog .bar { flex: 0 1 140px; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.prog .bar i { display: block; height: 100%; background: var(--accent); }
+.prog.go { color: var(--accent); }
+.prog.done { color: var(--good); }
+.prog.done .bar i { background: var(--good); }
+.more summary { cursor: pointer; color: var(--accent); font-size: 0.85rem; font-weight: 700; width: fit-content; }
+.more p { margin: 4px 0 0; font-size: 0.94rem; }
+.shb { flex: none; font: inherit; font-weight: 700; font-size: 0.9rem; padding: 6px 12px; border-radius: 999px; border: 1.5px solid var(--warm); background: transparent; color: var(--warm); cursor: pointer; white-space: nowrap; text-decoration: none; }
+.shb:hover { background: var(--warm-soft); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 3px; text-decoration: none; color: inherit; }
+.card:hover { border-color: var(--accent); }
+.card .tt { pointer-events: none; }
+.hint { color: var(--muted); font-size: 0.9rem; margin: 4px 2px 0; }
+
+/* cheat sheet overlay */
+.ov { position: fixed; inset: 0; z-index: 20; background: rgba(10, 16, 26, 0.55); display: flex; justify-content: center; align-items: center; padding: 24px; }
+.sheet { background: var(--bg); width: 100%; max-width: 860px; height: 100%; max-height: 900px; border-radius: 14px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,0.3); }
+.sheet-h { display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 16px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.sheet-h b { flex: 1; font-family: var(--display); font-size: 1.2rem; }
+.sheet-h a { font-weight: 700; font-size: 0.88rem; color: var(--accent); }
+.x { font: inherit; font-size: 1.4rem; line-height: 1; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
+.x:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sheet iframe { flex: 1; border: 0; width: 100%; background: var(--bg); }
+@media (max-width: 600px) {
+  .ov { padding: 0; align-items: flex-end; }
+  .sheet { max-height: none; height: 94%; border-radius: 14px 14px 0 0; }
+  .trow { flex-direction: column; gap: 8px; }
+  .shb { align-self: flex-start; }
+  h1 { font-size: 1.7rem; }
+}
 </style>
 </head>
 <body>
-<h1>Сербский: тренажёры</h1>
-<ul>
-<li><a href="biti-quiz.html">Глагол biti в настоящем</a><br><span>87 вопросов: sam, si, je, smo, ste, su. Можно пройти всё сразу или выбрать тему: утверждение, отрицание, вопросы и ответы, порядок слов.</span></li>
-<li><a href="glagoli-quiz.html">Глаголы по лицам</a><br><span>55 вопросов на 19 частых глаголов: пропуск окончания или местоимения, неправильные глаголы.</span></li>
-<li><a href="se-quiz.html">Возвратные глаголы с se</a><br><span>53 вопроса, можно по темам: нужен ли se, форма глагола, где стоит se, безличное «izdaje se stan».</span></li>
-<li><a href="rod-quiz.html">Род и окончания</a><br><span>144 вопроса: какого рода слово, moj / moja / moje, чей? (njegov, njen, njihov, вежливое Vaš, čiji / čija / čije), множественное число (studenti, gradovi, brojevi, kolege, sastanci, učenici, ulice, slova, imena), из множественного в единственное (parkovi → park, ljudi → čovek), профессии для женщин (lekarka, učiteljica).</span></li>
-<li><a href="brojevi-quiz.html">Числа, даты и деньги</a><br><span>84 вопроса: как читать числа (jedan, dva, dvadeset jedan, petsto, hiljadu), какое слово идёт после числа, даты вроде «dvadeset prvog oktobra», слова про деньги и платежи.</span></li>
-<li><a href="pisanje-quiz.html">Как правильно писать</a><br><span>57 вопросов: č и ć, đ и dž, «пишется как слышится», большая буква, слитно или раздельно, запятые.</span></li>
-<li><a href="red-quiz.html">Порядок слов</a><br><span>37 заданий: собери предложение из слов. Куда ставить sam, je, se, mi, ga, li.</span></li>
-<li><a href="obrasci-quiz.html">По образцу</a><br><span>79 упражнений, как в классических учебниках: замени форму по образцу (куда → где, кого → с кем, инфинитив → da, прошедшее время), чей это (Milanov, Draganin), u subotu / subotom, подтверди или возрази, родственники.</span></li>
-<li><a href="padezi-quiz.html">Падежи местоимений</a><br><span>76 вопросов: кому? кого? с кем? о ком? Полные и краткие формы (meni / mi, mene / me, njoj / joj), sa mnom, o njoj, какой вопрос задать (kome? koga? s kim?).</span></li>
-<li><a href="mix-quiz.html">Все темы вперемешку</a><br><span>Каждый раз 50 случайных вопросов из всех тестов (всего 672).</span></li>
-<li><a href="recnik.html">Мой словарь</a><br><span>Слова из тестов, которые ты отметил, и тренировка по ним.</span></li>
-<li><a href="ucebnik.html">По учебникам</a><br><span>Уроки «Govori srpski 1», «Naučimo srpski 1» и учебника Ивановой и тесты, где закрепить их грамматику.</span></li>
-<li><a href="padezi.html">Падежи с вопросами</a><br><span>Шпаргалка: я, ты, он, она… во всех 7 падежах, вопрос к каждому падежу, полная и краткая форма латиницей и кириллицей, примеры.</span></li>
-<li><a href="gramatika.html">Грамматика подробно</a><br><span>Как читать, все 7 падежей с окончаниями и предлогами, прилагательные, местоимения, времена глаголов, числа. С таблицами и примерами.</span></li>
-<li><a href="pravila.html">Правила</a><br><span>Все шпаргалки на одной странице и разборы: почему «Drago mi je», почему «oni rade», а не «radju».</span></li>
-</ul>
+<div class="wrap">
+  <h1>Сербский: тренажёры</h1>
+  <nav class="tabs" role="tablist" aria-label="Разделы">
+    <button type="button" role="tab" aria-selected="true" aria-controls="p-teme" id="t-teme">✏️ Темы</button>
+    <button type="button" role="tab" aria-selected="false" aria-controls="p-ref" id="t-ref">📖 Справочник</button>
+    <button type="button" role="tab" aria-selected="false" aria-controls="p-dict" id="t-dict">📒 Словарь</button>
+    <button type="button" role="tab" aria-selected="false" aria-controls="p-books" id="t-books">📚 Учебники</button>
+  </nav>
+
+  <div class="list" id="p-teme" role="tabpanel" aria-labelledby="t-teme"></div>
+
+  <div class="list" id="p-ref" role="tabpanel" aria-labelledby="t-ref" hidden>
+    <a class="card" href="gramatika.html"><span class="tt">Грамматика подробно</span><span class="d">Как читать, все 7 падежей с окончаниями и предлогами, прилагательные, местоимения, времена глаголов, вид, числа. С таблицами и примерами.</span></a>
+    <a class="card" href="padezi.html"><span class="tt">Падежи с вопросами</span><span class="d">Я, ты, он, она… во всех 7 падежах: вопрос к каждому падежу, полная и краткая форма латиницей и кириллицей, примеры.</span></a>
+    <a class="card" href="pravila.html"><span class="tt">Все шпаргалки и разборы</span><span class="d">Шпаргалки всех тестов на одной странице и разборы вопросов: почему «Drago mi je», почему «oni rade», а не «radju».</span></a>
+  </div>
+
+  <div class="list" id="p-dict" role="tabpanel" aria-labelledby="t-dict" hidden>
+    <a class="card" href="recnik.html"><span class="tt">Мой словарь</span><span class="d">Слова, которые ты отметил в тестах кнопкой «+ в словарь», и тренировка по ним. Слова, в которых ошибаешься, повторяются чаще.</span><span class="d" id="dict-n"></span></a>
+  </div>
+
+  <div class="list" id="p-books" role="tabpanel" aria-labelledby="t-books" hidden>
+    <a class="card" href="ucebnik.html"><span class="tt">По учебникам</span><span class="d">Уроки «Govori srpski 1», «Naučimo srpski 1» и учебника Ивановой: что в каждом уроке и в каком тесте это потренировать.</span></a>
+  </div>
+</div>
+
+<div class="ov" id="ov" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ov-t">
+    <div class="sheet-h"><b id="ov-t">Шпаргалка</b><a id="ov-open" href="#" target="_blank" rel="noopener">Открыть отдельно</a><button type="button" class="x" id="ov-x" aria-label="Закрыть">×</button></div>
+    <iframe id="ov-f" title="Шпаргалка"></iframe>
+  </div>
+</div>
+
+<script>
+// k = quiz progress key prefix; n = questions in a full run; sh = cheat sheet page shown in the overlay
+const TOPICS = [
+  { f: "mix-quiz.html", k: "mix", t: "🎲 Все темы вперемешку", d: "50 случайных вопросов из всех тем (всего 672)", n: 50, mix: true,
+    sh: "pravila.html", sht: "Все шпаргалки" },
+  { f: "biti-quiz.html", k: "biti", t: "Глагол biti", d: "sam, si, je, smo, ste, su · 87 вопросов", n: 87, sh: "pravila.html?only=biti",
+    m: "Настоящее время глагола «быть»: утверждение (Ja sam student), отрицание (nisam, nisi), вопросы и краткие ответы (Da li si…? Jesi li…? Jesam.), куда ставить sam и je. Можно выбрать одну тему." },
+  { f: "glagoli-quiz.html", k: "glagoli", t: "Глаголы по лицам", d: "radim, radiš, radi… · 55 вопросов", n: 55, sh: "pravila.html?only=glagoli",
+    m: "19 частых глаголов в настоящем времени: три типа окончаний (gledam, radim, jedem), пропуск окончания или местоимения, неправильные глаголы (moći, hteti, ići, jesti)." },
+  { f: "se-quiz.html", k: "se", t: "Возвратные глаголы с se", d: "zovem se, sviđa mi se · 53 вопроса", n: 53, sh: "pravila.html?only=se",
+    m: "Когда нужен se, а когда нет; форма глагола; где стоит se в предложении; безличное «izdaje se stan» (сдаётся квартира)." },
+  { f: "padezi-quiz.html", k: "padezi", t: "Падежи местоимений", d: "кому? кого? с кем? о ком? · 76 вопросов", n: 76, sh: "padezi.html?embed", sht: "Таблица падежей",
+    m: "Местоимения в падежах: meni / mi, mene / me, sa mnom, o njoj. Полная или краткая форма. Какой вопрос задать: kome? koga? s kim? o čemu?" },
+  { f: "rod-quiz.html", k: "rod", t: "Род и окончания", d: "moj / moja / moje, множественное число · 144 вопроса", n: 144, sh: "pravila.html?only=rod",
+    m: "Какого рода слово, moj / tvoj / naš, чей? (njegov, njen, njihov, čiji), множественное число (studenti, gradovi, ulice), из множественного в единственное, профессии для женщин (lekarka, učiteljica)." },
+  { f: "obrasci-quiz.html", k: "obrasci", t: "По образцу", d: "куда → где, кого → с кем · 79 упражнений", n: 79, sh: "pravila.html?only=obrasci",
+    m: "Упражнения как в классических учебниках: замени форму по образцу (куда → где, кого → с кем, инфинитив → da, прошедшее время), чей это (Milanov, Draganin), u subotu / subotom, подтверди или возрази, родственники." },
+  { f: "red-quiz.html", k: "red", t: "Порядок слов", d: "собери предложение из слов · 37 заданий", n: 37, sh: "pravila.html?only=red",
+    m: "Собираешь предложение, нажимая на слова по порядку. Главное правило: короткие слова (sam, je, se, mi, ga, li) стоят на втором месте." },
+  { f: "pisanje-quiz.html", k: "pisanje", t: "Как правильно писать", d: "č и ć, đ и dž, запятые · 57 вопросов", n: 57, sh: "pravila.html?only=pisanje",
+    m: "č или ć, đ или dž, «пишется как слышится» (sladak → slatka), большая буква, слитно или раздельно, запятые." },
+  { f: "brojevi-quiz.html", k: "brojevi", t: "Числа, даты и деньги", d: "jedan, dva, dvadeset prvog · 84 вопроса", n: 84, sh: "pravila.html?only=brojevi",
+    m: "Как читать числа (jedan, dva, dvadeset jedan, petsto, hiljadu), какое слово идёт после числа (dva stana, pet stanova), даты (dvadeset prvog oktobra), слова про деньги и платежи." }
+];
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+const read = k => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
+// Progress the quizzes store: "<k>-progress" while a run is unfinished, "<k>-progress:done" after a full run
+function progHTML(x) {
+  const p = read(x.k + "-progress"), d = read(x.k + "-progress:done");
+  if (p && Array.isArray(p.q) && p.i > 0 && p.i < p.q.length) {
+    const pct = Math.round(p.i / p.q.length * 100);
+    return `<span class="prog go"><span class="bar"><i style="width:${pct}%"></i></span>Пройдено ${p.i} из ${p.q.length}, можно продолжить</span>`;
+  }
+  if (d && d.n) {
+    const pct = Math.round(d.c / d.n * 100);
+    return `<span class="prog done"><span class="bar"><i style="width:${pct}%"></i></span>Последний результат: ${d.c} из ${d.n} (${pct}%)</span>`;
+  }
+  return "";
+}
+function renderTopics() {
+  document.getElementById("p-teme").innerHTML = TOPICS.map((x, i) => `
+    <div class="trow${x.mix ? " mix" : ""}">
+      <div class="tl"><a class="tt" href="${x.f}">${esc(x.t)}</a><span class="d">${esc(x.d)}</span>${progHTML(x)}
+        ${x.m ? `<details class="more"><summary>Подробнее</summary><p>${esc(x.m)}</p></details>` : ""}</div>
+      <button type="button" class="shb" data-i="${i}">📋 ${esc(x.sht || "Шпаргалка")}</button>
+    </div>`).join("") + `<p class="hint">Шпаргалка открывается поверх страницы. Закрыть: крестик, клавиша Esc или нажатие на тёмный фон.</p>`;
+}
+renderTopics();
+addEventListener("pageshow", renderTopics);
+
+// dictionary size
+try { const w = JSON.parse(localStorage.getItem("srpski-recnik-words") || "[]"); if (Array.isArray(w) && w.length) document.getElementById("dict-n").textContent = "Сейчас в словаре: " + w.length; } catch (e) {}
+
+// tabs, remembered between visits
+const tabs = [...document.querySelectorAll(".tabs button")];
+function setTab(id) {
+  tabs.forEach(b => { const on = b.id === id; b.setAttribute("aria-selected", on ? "true" : "false"); document.getElementById(b.getAttribute("aria-controls")).hidden = !on; });
+  try { localStorage.setItem("home-tab", id); } catch (e) {}
+}
+tabs.forEach(b => b.addEventListener("click", () => setTab(b.id)));
+try { const t = localStorage.getItem("home-tab"); if (t && document.getElementById(t)) setTab(t); } catch (e) {}
+
+// cheat sheet overlay
+const ov = document.getElementById("ov"), ovf = document.getElementById("ov-f");
+let lastBtn = null;
+function openSheet(i, btn) {
+  const x = TOPICS[i];
+  // inside the one-file bundle pages have no URLs, so just switch to the page
+  if (window.parent !== window && window.parent.go) { window.parent.go(x.sh.split(/[.?]/)[0]); return; }
+  lastBtn = btn;
+  document.getElementById("ov-t").textContent = x.mix ? "Все шпаргалки" : x.sht || "Шпаргалка: " + x.t;
+  document.getElementById("ov-open").href = x.sh.replace("?embed", "").replace("?only=", "#");
+  ovf.src = x.sh;
+  ov.hidden = false;
+  document.body.classList.add("lock");
+  document.getElementById("ov-x").focus();
+}
+function closeSheet() {
+  ov.hidden = true; ovf.src = "about:blank"; document.body.classList.remove("lock");
+  if (lastBtn) lastBtn.focus();
+}
+document.getElementById("p-teme").addEventListener("click", e => { const b = e.target.closest(".shb"); if (b) openSheet(+b.dataset.i, b); });
+document.getElementById("ov-x").addEventListener("click", closeSheet);
+ov.addEventListener("click", e => { if (e.target === ov) closeSheet(); });
+addEventListener("keydown", e => { if (e.key === "Escape" && !ov.hidden) closeSheet(); });
+</script>
 </body>
 </html>

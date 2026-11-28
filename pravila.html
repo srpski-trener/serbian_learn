@@ -468,7 +468,17 @@ section.rule .go { font-weight: 700; color: var(--accent); }
   </section>
 </div>
 <script>
-const toc = document.querySelector(".toc"), links = [...toc.querySelectorAll("a")];
+// pravila.html?only=<id> shows one cheat sheet alone (used by the overlay on the main page)
+const only = new URLSearchParams(location.search).get("only");
+if (only && document.getElementById(only)) {
+  document.querySelectorAll("section.rule").forEach(x => { if (x.id !== only) x.remove(); });
+  document.querySelector(".wrap > header").remove();
+  document.querySelector(".toc").remove();
+  document.querySelectorAll("section.rule .go").forEach(x => x.remove());
+  document.body.style.paddingTop = "8px";
+}
+const toc = document.querySelector(".toc"), links = toc ? [...toc.querySelectorAll("a")] : [];
+if (toc) {
 const setH = () => document.documentElement.style.setProperty("--toc-h", toc.offsetHeight + 12 + "px");
 setH(); addEventListener("resize", setH);
 function mark() {
@@ -478,6 +488,7 @@ function mark() {
   links.forEach(a => a.classList.toggle("on", a === cur));
 }
 addEventListener("scroll", mark, { passive: true }); mark();
+}
 </script>
 </body>
 </html>

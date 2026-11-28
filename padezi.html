@@ -281,6 +281,8 @@ CASES.forEach((c, n) => {
 tb.innerHTML = html;
 document.getElementById("toc").innerHTML = CASES.map(c => `<a href="#${c.id}">${c.ru[0].toUpperCase() + c.ru.slice(1).replace(/ \(.*/, "")}</a>`).join("") + `<a href="#kako">Полная или краткая</a>`;
 
+// padezi.html?embed: shown inside the overlay on the main page
+if (new URLSearchParams(location.search).has("embed")) { document.querySelector(".back").remove(); document.querySelector(".tg.go").remove(); }
 const stg = document.getElementById("stg");
 function setStress(on) {
   document.body.classList.toggle("nostress", !on);
