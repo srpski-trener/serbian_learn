@@ -275,6 +275,7 @@ const CLS = {
 const PRON = ["ja", "ti", "on", "mi", "vi", "oni"];
 const WHO = ["ja", "ti", "on / ona / ono", "mi", "vi", "oni / one / ona"];
 const RU_P = ["я", "ты", "он/она", "мы", "вы", "они"];
+const WHO_T = ["ja (я)", "ti (ты)", "on / ona / ono (он / она / оно)", "mi (мы)", "vi (вы)", "oni / one / ona (они)"];
 
 // k: "end" = blank for the ending (stem + ___), "pron" = blank for the pronoun, "full" = irregular verb, pick the whole form
 // v: infinitive, st: stem, c: ending class, pi: person index 0..5 (ja, ti, on, mi, vi, oni)
@@ -343,6 +344,24 @@ const ITEMS = [
 const STAGES = { end: "Окончание", pron: "Кто это?", full: "Неправильный глагол" };
 
 const HRU = { ja: "я", ti: "ты", on: "он", ona: "она", mi: "мы", vi: "вы", oni: "они", ono: "оно", one: "они (ж.)", Vi: "Вы, вежливо" };
+// Short (clipped) words: an error explanation also shows the full form, how it reads and where the stress is
+const CLIP = {
+  sad: ["sada", "са́да", "сейчас"], kad: ["kada", "ка́да", "когда"], tad: ["tada", "та́да", "тогда"],
+  al: ["ali", "а́ли", "но"], il: ["ili", "и́ли", "или"],
+  me: ["mene", "ме́не", "меня"], te: ["tebe", "те́бе", "тебя"], ga: ["njega", "нье́га", "его"], mu: ["njemu", "нье́му", "ему"],
+  ju: ["nju", "нью", "её"], joj: ["njoj", "ньой", "ей"], ih: ["njih", "ньих", "их"], im: ["njima", "ньи́ма", "им"],
+  nam: ["nama", "на́ма", "нам"], vam: ["vama", "ва́ма", "вам"]
+};
+function clipNote(text) {
+  const seen = new Set(), out = [];
+  for (const w of String(text).replace(/<br>/g, " ").toLowerCase().split(/[^a-zčćšžđ]+/)) {
+    if (!CLIP[w] || seen.has(w)) continue;
+    seen.add(w);
+    const [f, rd, tr] = CLIP[w];
+    out.push(`<p class="clip"><code>${esc(w)}</code> — краткая форма. Полная форма: <code>${stressHTML(f, null, false)}</code> (читается «${rd}»), значение то же: «${tr}».</p>`);
+  }
+  return out.join("");
+}
 // Word-by-word breakdown shown after each answer. P pronoun, V verb, N noun, A adjective, D adverb, R preposition, C conjunction, T particle, M numeral, Q question word
 const POS = { P: "мест.", V: "глагол", N: "сущ.", A: "прил.", D: "нареч.", R: "предлог", C: "союз", T: "частица", M: "числ.", Q: "вопр. слово" };
 const LEX = {
@@ -834,7 +853,7 @@ function fillOf(q) {
   return optsOf(q)[answerOf(q)];
 }
 const formOf = (q, pi) => q.st + CLS[q.c][pi];
-function personsOfFull(q, form) { return q.F.map((f, i) => f === form ? WHO[i] : null).filter(Boolean).join(" и "); }
+function personsOfFull(q, form) { return q.F.map((f, i) => f === form ? WHO_T[i] : null).filter(Boolean).join(" и "); }
 
 const app = document.getElementById("app");
 let queue = [], idx = 0, correct = 0, misses = [], answered = false, qScript = [], inResult = false;
@@ -912,19 +931,27 @@ function explain(q, i) {
   let h = "";
   if (q.k === "end") {
     const ci = CLS[q.c].indexOf(opts[i].slice(1));
-    h += `<p>Правильно: <code>${esc(formOf(q, q.pi))}</code>, потому что тут <b>${WHO[q.pi]}</b>.</p>`;
-    h += `<p><code>${esc(formOf(q, ci))}</code> это форма для «${CLS[q.c].map((e, j) => e === CLS[q.c][ci] ? WHO[j] : null).filter(Boolean).join(" и ")}».</p>`;
+    h += `<p>Правильно: <code>${esc(formOf(q, q.pi))}</code>, потому что ${subjOf(q)}.</p>`;
+    h += `<p><code>${esc(formOf(q, ci))}</code> это форма для «${CLS[q.c].map((e, j) => e === CLS[q.c][ci] ? WHO_T[j] : null).filter(Boolean).join(" и ")}».</p>`;
     if (!q.n) h += `<p>${q.v}: ${CLS[q.c].map((e, j) => q.st + e).join(", ")}.</p>`;
   } else if (q.k === "pron") {
     const verb = formOf(q, q.pi);
     h += `<p>Правильно: <code>${esc(opts[right])}</code>. Окончание <b>-${CLS[q.c][q.pi]}</b> в <code>${esc(verb)}</code> бывает только у «${RU_P[q.pi]}».</p>`;
     h += `<p>Для «${PRON[i]}» было бы <code>${esc(formOf(q, i))}</code>.</p>`;
   } else {
-    h += `<p>Правильно: <code>${esc(opts[right])}</code> (${WHO[q.pi]}).</p>`;
+    h += `<p>Правильно: <code>${esc(opts[right])}</code>, потому что ${subjOf(q)}.</p>`;
     h += `<p><code>${esc(opts[i])}</code> это форма для «${personsOfFull(q, opts[i])}».</p>`;
   }
   if (q.n) h += `<p>${q.n}</p>`;
   return h;
+}
+// Who does the action: always named as a pronoun with its Russian translation
+function subjOf(q) {
+  const RU = ["я", "ты", "он / она / оно", "мы", "вы", "они"], RU1 = { ja: "я", ti: "ты", on: "он", ona: "она", ono: "оно", mi: "мы", vi: "вы", oni: "они", one: "они" };
+  const p = q.t.toLowerCase().split(/[^a-zčćšžđ_]+/).find(w => RU1[w]);
+  if (p && (p === PRON[q.pi] || (q.pi === 2 && /^on[ao]$/.test(p)) || (q.pi === 5 && /^on[ae]$/.test(p)))) return `подлежащее здесь местоимение <b>${p}</b> (${RU1[p]})`;
+  if (q.h) return `подлежащее здесь местоимение <b>${q.h}</b> (${RU1[q.h] || RU[q.pi]}): в предложении его нет, но подсказка стоит в скобках слева`;
+  return `подлежащее здесь можно заменить местоимением <b>${WHO[q.pi]}</b> (${RU[q.pi]})`;
 }
 
 function choose(i) {
@@ -942,7 +969,7 @@ function choose(i) {
   document.getElementById("parse").innerHTML = breakdownHTML(full, q.g);
   let html;
   if (ok) { correct++; html = `<div class="fb ok"><h3>Верно!</h3></div>`; }
-  else { misses.push(q); html = `<div class="fb no"><h3>Не совсем</h3>${explain(q, i)}</div>`; }
+  else { misses.push(q); html = `<div class="fb no"><h3>Не совсем</h3>${explain(q, i)}${clipNote(full)}</div>`; }
   const last = idx === queue.length - 1;
   document.getElementById("fb").innerHTML = html;
   document.getElementById("nextbar").innerHTML = `<button class="btn" id="next">${last ? "Результат" : "Дальше"}</button>`;

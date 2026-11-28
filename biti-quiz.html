@@ -264,12 +264,12 @@ header details.cheat { margin-top: 10px; }
 const SHORT = ["sam", "si", "je", "smo", "ste", "su"];
 const NEG = ["nisam", "nisi", "nije", "nismo", "niste", "nisu"];
 const WHO = {
-  sam: "ja", si: "ti", je: "on / ona / ono (ед. число)", smo: "mi", ste: "vi", su: "oni / one / ona (мн. число)",
-  nisam: "ja", nisi: "ti", nije: "on / ona / ono", nismo: "mi", niste: "vi", nisu: "oni / one / ona",
-  jesam: "ja", jesi: "ti", jeste: "on / ona / ono, а также vi", jesmo: "mi", jesu: "oni / one / ona"
+  sam: "ja (я)", si: "ti (ты)", je: "on / ona / ono (он / она / оно, ед. число)", smo: "mi (мы)", ste: "vi (вы)", su: "oni / one / ona (они, мн. число)",
+  nisam: "ja (я)", nisi: "ti (ты)", nije: "on / ona / ono (он / она / оно)", nismo: "mi (мы)", niste: "vi (вы)", nisu: "oni / one / ona (они)",
+  jesam: "ja (я)", jesi: "ti (ты)", jeste: "on / ona / ono (он / она / оно), а также vi (вы)", jesmo: "mi (мы)", jesu: "oni / one / ona (они)"
 };
 const NEG_NOTE = "Отрицание: ni + форма, слитно (nisam, nisi, nije, nismo, niste, nisu). Обрати внимание: «он не» = nije, а не «nise».";
-const DROP_NOTE = "Местоимение опущено, но по смыслу (в скобках) понятно, кто. Короткая форма при этом идёт вторым словом.";
+const DROP_NOTE = "drop"; // the explanation is written by bitiWhy(): the pronoun is left out of the sentence
 
 // Stage 1: affirmative, stage 2: negative, stage 3: questions, stage 4: word order
 const ITEMS = [
@@ -371,7 +371,53 @@ const ITEMS = [
 ];
 const STAGES = { 1: "Утверждение", 2: "Отрицание", 3: "Вопросы и ответы", 4: "Порядок слов" };
 
+// Explanation of a wrong biti answer: name the subject (always as a pronoun, with its Russian translation),
+// then the biti form for that pronoun. code(x) formats a Serbian word or sentence.
+const PRON_RU = { ja: "я", ti: "ты", on: "он", ona: "она", ono: "оно", mi: "мы", vi: "вы", oni: "они", one: "они" };
+const SUBJ_RU = { stan: "квартира", kirija: "аренда", banka: "банк", deca: "дети", dete: "ребёнок", internet: "интернет", "ključevi": "ключи",
+  kupatilo: "ванная", "muž": "муж", to: "это", "računi": "счета", "pasoš i ugovor": "паспорт и договор", "marko i ja": "Марко и я",
+  "moja žena i ja": "моя жена и я", "ti i ana": "ты и Ана" };
+function bitiWhy(q, chosen, code) {
+  const p = q.p, a = q.a.toLowerCase(), c = chosen.toLowerCase();
+  let m, pron, pru, subj;
+  if (PRON_RU[p]) { pron = p; pru = PRON_RU[p]; subj = `местоимение <b>${p}</b> (${pru})`; }
+  else if ((m = p.match(/^(\S+) \((.+)\)$/)) && PRON_RU[m[1]]) { pron = m[1]; pru = PRON_RU[pron]; subj = `местоимение <b>${pron}</b> (${m[2]})`; }
+  else if ((m = p.match(/^(.+?) \(= (\S+?)(?:, (.+))?\)$/))) {
+    pron = m[2]; pru = /мн\./.test(m[3] || "") ? "они" : PRON_RU[pron];
+    const tr = SUBJ_RU[m[1].toLowerCase()];
+    subj = `<b>${m[1]}</b>${tr ? ` (${tr})` : ""}, а это то же, что местоимение <b>${pron}</b> (${pru}${m[3] ? ", " + m[3] : ""})`;
+  } else subj = `<b>${p}</b>`;
+  let h = `<p>Правильно: ${code(q.a)}, потому что подлежащее здесь ${subj}.`;
+  if (WHO[a] && pron) h += ` У глагола biti форма для <b>${pron}</b> — ${code(q.a)} (${pru} ${a.startsWith("ni") ? "не …" : "есть"}${a.startsWith("jes") ? ", долгая форма" : ""}).`;
+  h += `</p>`;
+  if (WHO[c]) h += `<p>${code(chosen)} — это форма для «${WHO[c]}».</p>`;
+  if (q.n === DROP_NOTE) {
+    h += `<p>Само местоимение <b>${pron}</b> в предложении не пишется: по форме ${code(q.a)} и так понятно, что речь о «${pru}». Подсказка (${pron} = ${pru}) стоит в скобках слева.</p>`;
+    const w = q.t.split(" ");
+    if (w[1] && w[1].startsWith("___")) h += `<p>Короткая форма стоит вторым словом: ${code(q.t.replace("___", q.a))} — ${code(q.a)} идёт сразу после первого слова <b>${w[0]}</b>.</p>`;
+  } else if (q.n) h += `<p>${q.n}</p>`;
+  return h;
+}
+
 const HRU = { ja: "я", ti: "ты", on: "он", ona: "она", mi: "мы", vi: "вы", oni: "они", ono: "оно", one: "они (ж.)", Vi: "Вы, вежливо" };
+// Short (clipped) words: an error explanation also shows the full form, how it reads and where the stress is
+const CLIP = {
+  sad: ["sada", "са́да", "сейчас"], kad: ["kada", "ка́да", "когда"], tad: ["tada", "та́да", "тогда"],
+  al: ["ali", "а́ли", "но"], il: ["ili", "и́ли", "или"],
+  me: ["mene", "ме́не", "меня"], te: ["tebe", "те́бе", "тебя"], ga: ["njega", "нье́га", "его"], mu: ["njemu", "нье́му", "ему"],
+  ju: ["nju", "нью", "её"], joj: ["njoj", "ньой", "ей"], ih: ["njih", "ньих", "их"], im: ["njima", "ньи́ма", "им"],
+  nam: ["nama", "на́ма", "нам"], vam: ["vama", "ва́ма", "вам"]
+};
+function clipNote(text) {
+  const seen = new Set(), out = [];
+  for (const w of String(text).replace(/<br>/g, " ").toLowerCase().split(/[^a-zčćšžđ]+/)) {
+    if (!CLIP[w] || seen.has(w)) continue;
+    seen.add(w);
+    const [f, rd, tr] = CLIP[w];
+    out.push(`<p class="clip"><code>${esc(w)}</code> — краткая форма. Полная форма: <code>${stressHTML(f, null, false)}</code> (читается «${rd}»), значение то же: «${tr}».</p>`);
+  }
+  return out.join("");
+}
 // Word-by-word breakdown shown after each answer. P pronoun, V verb, N noun, A adjective, D adverb, R preposition, C conjunction, T particle, M numeral, Q question word
 const POS = { P: "мест.", V: "глагол", N: "сущ.", A: "прил.", D: "нареч.", R: "предлог", C: "союз", T: "частица", M: "числ.", Q: "вопр. слово" };
 const LEX = {
@@ -951,12 +997,9 @@ function choose(i) {
     if (pick) {
       why = `<p>Правильно: <code>${stressHTML(q.o[q.ai], null, false)}</code></p><p>${q.n}</p>`;
     } else {
-      const c = chosen.toLowerCase(), a = q.a.toLowerCase();
-      why = `<p>Правильно: <code>${esc(q.a)}</code>, потому что тут <b>${q.p}</b>.</p>`;
-      if (WHO[c]) why += `<p><code>${esc(chosen)}</code> это форма для «${WHO[c]}».</p>`;
-      if (q.n) why += `<p>${q.n}</p>`;
+      why = bitiWhy(q, chosen, x => `<code>${stressHTML(x, null, false)}</code>`);
     }
-    html = `<div class="fb no"><h3>Не совсем</h3>${why}</div>`;
+    html = `<div class="fb no"><h3>Не совсем</h3>${why}${clipNote(full)}</div>`;
   }
   const last = idx === queue.length - 1;
   document.getElementById("fb").innerHTML = html;
