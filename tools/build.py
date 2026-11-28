@@ -27,6 +27,7 @@ MID, TAIL = "\n</head>\n<body>\n", "\n</body>\n</html>\n"
 
 
 def unwrap(text, name):
+    text = text.replace("\r\n", "\n")
     assert text.startswith(HEAD), f"{name}: unexpected page head"
     s = text[len(HEAD):]
     i = s.index("</style>") + len("</style>")
@@ -36,6 +37,7 @@ def unwrap(text, name):
 
 
 def wrap(text):
+    text = text.replace("\r\n", "\n")
     i = text.index("</style>") + len("</style>")
     return HEAD + text[:i] + MID + text[i:].strip("\n") + TAIL
 
@@ -44,18 +46,21 @@ def build(out_root=ROOT, src_root=ROOT):
     """Run all builders on the pages of src_root, write generated pages into out_root.
     Returns question counts per quiz (from build-quizzes.js)."""
     out_root = Path(out_root)
-    with tempfile.TemporaryDirectory() as tmp:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         W = Path(tmp)
         for f in SRC.iterdir():
-            shutil.copy(f, W / f.name)
+            if f.suffix in (".js", ".html"):
+                (W / f.name).write_text(f.read_text(encoding="utf-8").replace("\r\n", "\n"), encoding="utf-8", newline="\n")
+            else:
+                shutil.copy(f, W / f.name)
         for p in S.WRAPPED:
-            (W / p).write_text(unwrap((Path(src_root) / p).read_text(encoding="utf-8"), p), encoding="utf-8")
+            (W / p).write_text(unwrap((Path(src_root) / p).read_text(encoding="utf-8"), p), encoding="utf-8", newline="\n")
         for b in S.BUILDERS:
             r = subprocess.run(["node", b], cwd=W, capture_output=True, text=True)
             if r.returncode:
                 sys.exit(f"{b} failed:\n{r.stderr}")
         for p in S.GENERATED:
-            (out_root / p).write_text(wrap((W / p).read_text(encoding="utf-8")), encoding="utf-8")
+            (out_root / p).write_text(wrap((W / p).read_text(encoding="utf-8")), encoding="utf-8", newline="\n")
         return json.loads((W / "counts.json").read_text())
 
 
@@ -72,7 +77,7 @@ def bundle(root=ROOT, out=ROOT / "dist" / "srpski-trener.html"):
     data = json.dumps(pages, ensure_ascii=False).replace("</", "<\\/")
     html = (Path(__file__).resolve().parent / "bundle-template.html").read_text(encoding="utf-8").replace("/*PAGES*/{}", data)
     out.parent.mkdir(exist_ok=True)
-    out.write_text(html, encoding="utf-8")
+    out.write_text(html, encoding="utf-8", newline="\n")
     return out
 
 

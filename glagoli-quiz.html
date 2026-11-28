@@ -365,6 +365,7 @@ function clipNote(text) {
 // Word-by-word breakdown shown after each answer. P pronoun, V verb, N noun, A adjective, D adverb, R preposition, C conjunction, T particle, M numeral, Q question word
 const POS = { P: "мест.", V: "глагол", N: "сущ.", A: "прил.", D: "нареч.", R: "предлог", C: "союз", T: "частица", M: "числ.", Q: "вопр. слово" };
 const LEX = {
+  koje: ["Q", "какое"],
   dajte: ["V", "дайте"],
   meni: ["P", "мне"],
   "šaljem": ["V", "отправляю"],
@@ -716,33 +717,37 @@ function analyze(text, over) {
 // Stress: which syllable carries it (1 = first). Serbian never stresses the last syllable of native words,
 // so one- and two-syllable words are stressed on the first; longer words are listed here. 0 = do not mark.
 const STRESS = {
-  stanodavac: 1, "pomoći": 1, "čujete": 1, "čekaju": 1, mislite: 1, "pričamo": 1, "pričate": 1, "komšiji": 1, "frižideru": 1, olovkom: 1, "raduješ": 1, odmoru: 1, lekara: 1,
+  stanodavac: 2, "pomoći": 1, "čujete": 1, "čekaju": 1, mislite: 1, "pričamo": 1, "pričate": 1, "komšiji": 1, "frižideru": 1, olovkom: 1, "raduješ": 1, odmoru: 1, lekara: 1,
   milanova: 1, milanovi: 1, milanovog: 1, draganin: 1, draganinom: 1, markovo: 1, bakina: 1, ponedeljkom: 2, piceriju: 0, piceriji: 0, terasu: 1, terasi: 1, "rođendanu": 1, prijatelja: 1, prijateljem: 1, prijateljicu: 3, prijatelje: 1, prijateljice: 3, susedom: 1, putujemo: 1, autobusom: 2, karticu: 1, prodavnici: 1, notesa: 1, veseloj: 1, stanodavcu: 2, kuhinje: 1, haljine: 1, bioskopa: 1, slobodna: 1, gledati: 1, pozvati: 1, pozove: 1, "možemo": 1, platiti: 1, dosadno: 1, sladoled: 1, istinu: 1, periferiji: 3, prizemlju: 1, velikoj: 1, veliku: 1,
   njegove: 1, igračke: 1, studentkinje: 2, adresa: 1, rusija: 1, italija: 1, država: 1,
   njegovi: 1, njegova: 1, njihove: 1, njihova: 1, drugarice: 2, parkovi: 1, klubovi: 1, jezici: 1,
   telefoni: 1, mostovi: 1, poslovi: 1, miševi: 1, noževi: 1, ministar: 1, sastanci: 1, orasi: 1, stolice: 1, trgovi: 1, kompjuter: 0, kompjuteri: 0,
   udžbenik: 1, stolica: 1, olovka: 1, prezime: 1, kolega: 1, profesor: 2, učenik: 1, učenici: 1, gradovi: 1, stolovi: 1, brojevi: 1, turista: 2, lekarka: 1, profesorka: 2, učitelj: 1, konobar: 1,
-  kuvarica: 1, pevačica: 1, učenica: 1, službenik: 1, službenica: 1, policajac: 2, policajka: 2, imena: 1, učionica: 0, dijalog: 0, dijalozi: 0, prezimena: 0, učiteljica: 0, konobarica: 0,
-  studentkinja: 0, ekonomista: 0, ekonomistkinja: 0, komšinica: 0, koleginica: 0, programer: 0, programerka: 0, penzioner: 0, penzionerka: 0,
+  kuvarica: 1, pevačica: 1, učenica: 1, službenik: 1, službenica: 1, policajac: 2, policajka: 2, imena: 1, učionica: 3, dijalog: 0, dijalozi: 0, prezimena: 0, učiteljica: 3, konobarica: 2,
+  studentkinja: 2, ekonomista: 0, ekonomistkinja: 0, komšinica: 1, koleginica: 3, programer: 0, programerka: 0, penzioner: 0, penzionerka: 0,
   jedanaest: 2, četrnaest: 2, devetnaest: 2, devetnaesti: 2, četrdeset: 3, pedeset: 2, šezdeset: 2, devedeset: 3, dvadeset: 1, trideset: 1, četiristo: 1, četiri: 1,
   hiljadu: 1, hiljade: 1, hiljada: 1, dvadesetog: 0, devedesete: 0, godina: 1, godinu: 1, godine: 1, meseci: 1, mesecu: 1, dolazi: 1, platite: 1, nedeljno: 1,
   oktobra: 1, oktobar: 1, novembra: 1, januara: 1, decembra: 1, avgusta: 1, septembra: 1, sastanak: 1, stanujem: 1, koštaju: 1, kartici: 1, računu: 1, plaćanje: 1, moguće: 1, kirije: 1, uplata: 1,
-  izvolite: 2, podignem: 1, popunite: 1, uplatnicu: 1, šećera: 1, rođendan: 1, govorim: 1, potpišite: 2, pitanje: 1, njegovog: 1, predsednik: 1, pošaljite: 1, srpkinja: 1, srbiji: 1,
+  izvolite: 2, podignem: 1, popunite: 2, uplatnicu: 1, šećera: 1, rođendan: 1, govorim: 1, potpišite: 2, pitanje: 1, njegovog: 1, predsednik: 1, pošaljite: 2, srpkinja: 1, srbiji: 1,
   poštovani: 1, gospodine: 1, petroviću: 1, vremena: 1, zaboravite: 2, bolestan: 1, razgovaram: 2, kupujem: 1, veliki: 1, beograd: 1, autobus: 1, telefon: 1, agencija: 2, proviziju: 2,
-  minuta: 0, spratova: 0, depozit: 0, stanova: 0, bankomat: 0, najbliži: 0, besplatan: 0, biblioteka: 0, odeljenje: 0, studenti: 0, nevažno: 0,
+  minuta: 2, spratova: 1, depozit: 0, stanova: 1, bankomat: 0, najbliži: 1, besplatan: 1, biblioteka: 0, odeljenje: 0, studenti: 1, nevažno: 1,
   plaćeni: 1, koliko: 1, srbije: 1,
   subotu: 1, subotom: 1, useljavamo: 2, iznajmljuju: 2, odmaram: 1, odmaraš: 1, odmara: 1, odmaramo: 1, odmarate: 1, odmaraju: 1, sećaju: 1, osećam: 1, osećaš: 1, oseća: 1, osećate: 1,
   igraju: 1, igramo: 1, počinje: 1, završava: 2, ostajem: 1, vraćamo: 1, vraćate: 1, vraćaju: 1, vidimo: 1, vidite: 1, izdaje: 1, budite: 1,
-  dvorištu: 1, selidbe: 2, nekretninama: 3, unapred: 1, vikendom: 1, stanovi: 1, tušira: 0, dešava: 0, useljavaju: 0, useljavate: 0, useljava: 0, gotovinom: 0,
+  dvorištu: 1, selidbe: 2, nekretninama: 3, unapred: 1, vikendom: 1, stanovi: 1, tušira: 0, dešava: 0, useljavaju: 0, useljavate: 0, useljava: 0, gotovinom: 3,
   radimo: 1, učimo: 1, gledamo: 1, gledaju: 1, jedete: 1, imamo: 1, imate: 1, živimo: 1, govori: 1, govorite: 1, govore: 1,
-  plaćamo: 1, plaćate: 1, plaćaju: 1, tražimo: 1, čekamo: 1, razumem: 1, razumeju: 2, pijete: 1, volimo: 1, možete: 1,
+  plaćamo: 1, plaćate: 1, plaćaju: 1, tražimo: 1, čekamo: 1, razumem: 2, razumeju: 2, pijete: 1, volimo: 1, možete: 1,
   nećemo: 1, zovete: 1, dođete: 1, iznajmim: 2, odakle: 1, veoma: 1, mesečno: 1, nedeljom: 1, previše: 1, online: 0,
-  zajedno: 1, rusije: 1, beograda: 2, beogradu: 2, srbiju: 1, peterburga: 1, mihail: 1, petrović: 1, komšija: 1, komšije: 1,
+  zajedno: 1, rusije: 1, beograda: 1, beogradu: 1, srbiju: 1, peterburga: 1, mihail: 1, petrović: 1, komšija: 1, komšije: 1,
   agenta: 2, nekretnine: 3, stanari: 2, kirija: 1, kiriju: 1, gospodin: 1, računi: 1, račune: 1, selidbu: 2, kupatilo: 2,
   prijatelji: 1, ključevi: 1, ugovor: 1, turisti: 2, internet: 1, kuhinji: 1, televiziju: 3, doručak: 1,
   roditelji: 1, adresu: 1, majstora: 1, slatkiša: 2, karticom: 1, poruke: 1, početkom: 1, meseca: 1, ponedeljak: 2,
-  ljubazni: 1, zatvorena: 1, zauzeti: 1, bolesno: 1, zadovoljni: 1, uključen: 1, slobodan: 1, umoran: 1, umorna: 1,
-  zadovoljan: 1, zadovoljna: 1, siguran: 1, sigurna: 1, engleski: 1
+  ljubazni: 1, zatvorena: 1, zauzeti: 1, bolesno: 1, zadovoljni: 2, uključen: 1, slobodan: 1, umoran: 1, umorna: 1,
+  zadovoljan: 2, zadovoljna: 2, siguran: 1, sigurna: 1, engleski: 1,
+  devetsto: 1, dinara: 1, dvanaest: 1, petnaest: 1, selimo: 1, uzima: 1, "šesnaest": 1,
+  auto: 1, dragana: 1, dragani: 1, idemo: 1, imaju: 1, izlazi: 1, kupila: 1, mamina: 1, milanov: 1, mogao: 1, nalazim: 1, "našao": 1, pijaca: 1, putujem: 1, razredu: 1, rekao: 1, suseda: 1, ujaka: 1, ustajem: 1, velike: 1, vratio: 1, zatvoren: 1,
+  idite: 1, poruku: 1, koferi: 1, kolege: 1, ministri: 1, posao: 1, sokovi: 1, ulica: 1, ulice: 1, adrese: 1, ujutru: 1,
+  "zadovoljan/zadovoljna": 2, "umoran/umorna": 1, "siguran/sigurna": 1, "spreman/spremna": 1, "kriv/kriva": 1, "nov/nova": 1
 };
 // Clitics and short function words carry no stress of their own
 const UNSTRESSED = new Set(["sam", "si", "je", "smo", "ste", "su", "li", "se", "i", "u", "na", "iz", "od", "do", "za", "sa", "kod", "da", "ne", "ali", "mi", "nam", "nas"]);
@@ -918,7 +923,7 @@ function render() {
       <div id="parse"></div>
     </section>
     <div class="opts" id="opts">
-      ${opts.map((o, i) => `<button class="opt" id="opt${i}" data-i="${i}"><span class="k">${i + 1}</span>${esc(o)}</button>`).join("")}
+      ${opts.map((o, i) => `<button class="opt" id="opt${i}" data-i="${i}"><span class="k">${i + 1}</span><span>${stressHTML(o, null, false)}</span></button>`).join("")}
     </div>
     <div class="next-bar" id="nextbar"></div>
     <p class="keys noconv">Можно отвечать цифрами на клавиатуре, Enter переходит дальше.</p>`;
@@ -997,6 +1002,7 @@ function plain(q) {
 
 function finish() {
   const total = queue.length, pct = Math.round(correct / total * 100);
+  if (total === ITEMS.length) { try { localStorage.setItem(PROG_KEY + ":done", JSON.stringify({ c: correct, n: total })); } catch (e) {} }
   const msg = pct === 100 ? "Без единой ошибки. Отлично!" : pct >= 85 ? "Очень хорошо. Повтори ошибки, и будет идеально." : pct >= 60 ? "Неплохо. Прогони ошибки ещё раз." : "Загляни в шпаргалку сверху и попробуй ещё раз.";
   app.innerHTML = `
     <section class="card result">

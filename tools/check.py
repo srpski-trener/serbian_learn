@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 errors, warns = [], []
 err = errors.append
 warn = warns.append
-read = lambda p: (ROOT / p).read_text(encoding="utf-8")
+read = lambda p: (ROOT / p).read_text(encoding="utf-8").replace("\r\n", "\n")
 
 
 # 1. Every page in the repo root is registered, and every registered page exists
@@ -34,11 +34,11 @@ html = {p: read(p) for p in present}
 
 # 2. Generated pages are up to date with tools/src (build into a temp dir and compare)
 counts = {}
-with tempfile.TemporaryDirectory() as tmp:
+with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
     try:
         counts = B.build(out_root=tmp)
         for p in S.GENERATED:
-            if p in on_disk and not filecmp.cmp(Path(tmp) / p, ROOT / p, shallow=False):
+            if p in on_disk and (Path(tmp) / p).read_text(encoding="utf-8").replace("\r\n", "\n") != html[p]:
                 err(f"{p}: differs from a fresh build. Run `python3 tools/build.py` (or the page was edited by hand: move the edit into tools/src/{S.GENERATED[p]} or its items file)")
     except SystemExit as e:
         err(f"build failed: {e}")
@@ -131,23 +131,37 @@ for name in ("LEX", "STRESS"):
 # 8. Every word used in quiz answers is in LEX (otherwise the breakdown shows it without translation
 #    and it cannot be added to the dictionary), and 3+ syllable words have a STRESS entry
 LEXCHECK = r"""
-const fs = require("fs"), path = require("path");
-const src = fs.readFileSync(process.argv[1], "utf8");
+const fs = require("fs"), path = require("path"), vm = require("vm");
+const readLF = p => fs.readFileSync(p, "utf8").replace(/\r\n/g, "\n");
+const src = readLF(process.argv[1]);
+const glg = readLF(path.join(path.dirname(process.argv[1]), "glagoli-quiz.html"));
 const lex = eval("(" + src.match(/const LEX = (\{[\s\S]*?\n\});/)[1] + ")");
 const stress = eval("(" + src.match(/const STRESS = (\{[\s\S]*?\n\});/)[1] + ")");
 const out = { lex: {}, stress: {} };
 const V = w => (w.match(/[aeiou]|(?<![aeiou])r(?![aeiou])/g) || []).length;
-for (const f of fs.readdirSync(process.argv[2]).filter(f => f.endsWith("-items.js"))) {
-  const { ITEMS } = require(path.join(process.argv[2], f));
-  for (const q of ITEMS) {
-    const texts = q.k === "pick" ? [q.o[q.ai]] : q.k === "order" ? q.a : [q.t.replace("___", q.a === "без se" ? "" : q.a)];
-    for (const t of texts) for (const w of t.replace(/<br>/g, " ").split(/[\s.,?!—«»()…:;"]+/).filter(w => /\p{L}/u.test(w))) {
+function checkList(name, items, getTexts) {
+  for (const q of items) {
+    for (const t of getTexts(q)) for (const w of t.replace(/<br>/g, " ").split(/[\s.,?!—«»()…:;"]+/).filter(w => /\p{L}/u.test(w))) {
       const lw = w.toLowerCase();
       if (q.g && q.g[lw]) continue;
-      if (!lex[lw] && !["da", "malo", "ruski", "srpski", "engleski"].includes(lw)) (out.lex[f] = out.lex[f] || new Set()).add(lw);
-      if (V(lw) >= 3 && !(lw in stress)) (out.stress[f] = out.stress[f] || new Set()).add(lw);
+      if (!lex[lw] && !["da", "malo", "ruski", "srpski", "engleski"].includes(lw)) (out.lex[name] = out.lex[name] || new Set()).add(lw);
+      if (V(lw) >= 3 && !(lw in stress)) (out.stress[name] = out.stress[name] || new Set()).add(lw);
     }
   }
+}
+const bCtx = {};
+vm.runInNewContext(src.slice(src.indexOf("const SHORT"), src.indexOf("\nconst HRU")) + "\nthis.ITEMS=ITEMS;", bCtx);
+checkList("biti-quiz.html", bCtx.ITEMS, q => q.k === "pick" ? [q.o[q.ai]] : [q.t.replace("___", q.a)]);
+const gCtx = {};
+vm.runInNewContext(
+  glg.slice(glg.indexOf("const CLS"), glg.indexOf("\nconst HRU")) +
+  '\nconst esc=s=>s; const uniq=a=>a.filter((x,i)=>a.indexOf(x)===i); const pronLabel=p=>p==="on"?"on / ona":p;' +
+  glg.slice(glg.indexOf("function optsOf"), glg.indexOf("\nconst app")) + "\nthis.ITEMS=ITEMS; this.fillOf=fillOf;", gCtx
+);
+checkList("glagoli-quiz.html", gCtx.ITEMS, q => [q.t.replace("___", gCtx.fillOf(q))]);
+for (const f of fs.readdirSync(process.argv[2]).filter(f => f.endsWith("-items.js"))) {
+  const { ITEMS } = require(path.join(process.argv[2], f));
+  checkList(f, ITEMS, q => q.k === "pick" ? [q.o[q.ai]] : q.k === "order" ? q.a : [q.t.replace("___", q.a === "без se" ? "" : q.a)]);
 }
 for (const k of ["lex", "stress"]) for (const f in out[k]) out[k][f] = [...out[k][f]];
 console.log(JSON.stringify(out));
@@ -177,7 +191,7 @@ for f in list(ROOT.glob("*.html")) + list(ROOT.glob("*.md")) + list((ROOT / "too
 for d in (ROOT / "skills").glob("*/"):
     for target in (".claude/skills", ".agent/skills"):
         c = ROOT / target / d.name / "SKILL.md"
-        if not c.exists() or c.read_text(encoding="utf-8") != (d / "SKILL.md").read_text(encoding="utf-8"):
+        if not c.exists() or c.read_text(encoding="utf-8").replace("\r\n", "\n") != (d / "SKILL.md").read_text(encoding="utf-8").replace("\r\n", "\n"):
             err(f"{target}/{d.name}/SKILL.md is out of date. Run `python3 tools/sync_skills.py`")
 
 for w in warns:

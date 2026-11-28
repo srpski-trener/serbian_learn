@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Местоимения по падежам</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Alegreya:wght@600;700&display=swap">
@@ -40,8 +40,12 @@ tr.prep td { background: #fff3c4; color: #3b3000; font-size: 0.9rem; border-top:
 tr.prep td:first-child { background: #fff3c4; }
 tr.prep td .r { color: #6b5a12; font-weight: 400; }
 .pp { display: inline-block; white-space: nowrap; margin-right: 10px; }
-tr.note td { background: var(--accent); background: #e3ecf8; color: #1b2433; font-size: 0.88rem; border-top: 2px solid var(--head); }
+tr.note td { background: #e3ecf8; color: #1b2433; font-size: 0.88rem; border-top: 2px solid var(--head); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) tr.prep td, :root:not([data-theme="light"]) tr.prep td:first-child { background: #3a3518; color: #f1e3a6; } :root:not([data-theme="light"]) tr.prep-h td { background: #4a4220; color: #f1e3a6; } :root:not([data-theme="light"]) tr.prep td .r { color: #cdbb73; } :root:not([data-theme="light"]) tr.note td { background: #1f2d42; color: #e6ebf2; } }
+:root[data-theme="dark"] tr.prep td, :root[data-theme="dark"] tr.prep td:first-child { background: #3a3518; color: #f1e3a6; }
+:root[data-theme="dark"] tr.prep-h td { background: #4a4220; color: #f1e3a6; }
+:root[data-theme="dark"] tr.prep td .r { color: #cdbb73; }
+:root[data-theme="dark"] tr.note td { background: #1f2d42; color: #e6ebf2; }
 [hidden] { display: none !important; }
 tbody td:not(:first-child):not(.none) { cursor: pointer; }
 tbody td:not(:first-child):not(.none):hover { outline: 2px solid var(--accent); outline-offset: -2px; }
