@@ -753,11 +753,11 @@ function nuclei(w) {
   }
   return out;
 }
-// Index of the stressed letter in a word, or -1. mono === false skips one-syllable words
+// Index of the stressed letter in a word, or -1. One-syllable words get no mark (unless listed in STRESS)
 function stressAt(word, mono) {
   const low = word.toLowerCase(), nu = nuclei(low);
   if (UNSTRESSED.has(low) || !nu.length) return -1;
-  if (mono === false && nu.length === 1 && !(low in STRESS)) return -1;
+  if (nu.length === 1 && !(low in STRESS)) return -1;
   const n = low in STRESS ? STRESS[low] : (nu.length <= 2 ? 1 : 0);
   return n && nu[n - 1] !== undefined ? nu[n - 1] : -1;
 }
