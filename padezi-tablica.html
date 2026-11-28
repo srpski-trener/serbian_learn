@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Местоимения по падежам</title>
+<style>
+:root { --bg: #f3f5f8; --surface: #ffffff; --ink: #1b2433; --muted: #5c6878; --line: #d9dfe8; --head: #234a6b; --zebra: #eef3f7; --accent: #1f4e8c; --short: #1d7a4a; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #11161e; --surface: #1a212c; --ink: #e6ebf2; --muted: #9aa6b6; --line: #2c3645; --head: #2b4f73; --zebra: #1f2733; --accent: #7fa8e6; --short: #5cc48c; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #11161e; --surface: #1a212c; --ink: #e6ebf2; --muted: #9aa6b6; --line: #2c3645; --head: #2b4f73; --zebra: #1f2733; --accent: #7fa8e6; --short: #5cc48c; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 "Segoe UI", system-ui, sans-serif; padding: 24px 16px 48px; }
+.back { align-self: flex-start; font-weight: 700; color: var(--accent); text-decoration: none; font-size: 0.95rem; }
+.back:hover { text-decoration: underline; }
+.wrap { max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+h1 { margin: 0; font-size: 1.6rem; color: var(--accent); }
+p { margin: 0; color: var(--muted); }
+.bar { display: flex; gap: 8px; }
+.bar { flex-wrap: wrap; align-items: center; }
+.lnk { order: 2; margin-left: auto; font-weight: 700; color: var(--accent); }
+.bar button { font: inherit; font-weight: 700; padding: 6px 14px; border-radius: 999px; border: 1.5px solid var(--accent); background: var(--surface); color: var(--accent); cursor: pointer; }
+.bar button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.tbl { overflow-x: auto; background: var(--surface); border-radius: 8px; border: 1px solid var(--line); }
+table { border-collapse: collapse; width: 100%; min-width: 980px; }
+th { background: var(--head); color: #fff; text-align: left; padding: 12px 12px; font-size: 0.95rem; vertical-align: top; }
+tr.prep-h td { text-align: center !important; }
+tr.prep-h td { background: #f6e7b8; color: #3b3000; font-weight: 700; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; padding: 6px 12px; border-top: none; position: static; }
+tr.prep td { background: #fff3c4; color: #3b3000; font-size: 0.9rem; border-top: 1px solid #ecd98f; }
+tr.prep td:first-child { background: #fff3c4; }
+tr.prep td .r { color: #6b5a12; font-weight: 400; }
+.pp { display: inline-block; white-space: nowrap; margin-right: 10px; }
+tr.note td { background: var(--accent); background: #e3ecf8; color: #1b2433; font-size: 0.88rem; border-top: 2px solid var(--head); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) tr.prep td, :root:not([data-theme="light"]) tr.prep td:first-child { background: #3a3518; color: #f1e3a6; } :root:not([data-theme="light"]) tr.prep-h td { background: #4a4220; color: #f1e3a6; } :root:not([data-theme="light"]) tr.prep td .r { color: #cdbb73; } :root:not([data-theme="light"]) tr.note td { background: #1f2d42; color: #e6ebf2; } }
+[hidden] { display: none !important; }
+tbody td:not(:first-child):not(.none) { cursor: pointer; }
+tbody td:not(:first-child):not(.none):hover { outline: 2px solid var(--accent); outline-offset: -2px; }
+.ex { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 14px 10px; display: flex; flex-direction: column; gap: 10px; scroll-margin-top: 10px; }
+.ex h2 { margin: 0; font-size: 1.2rem; color: var(--accent); display: inline; }
+.ex summary { cursor: pointer; display: flex; align-items: baseline; gap: 10px; list-style: none; }
+.ex summary::-webkit-details-marker { display: none; }
+.ex summary::before { content: "▸"; color: var(--accent); }
+.ex[open] summary::before { content: "▾"; }
+.ex[open] summary .r { display: none; }
+.ex:not([open]) { padding-bottom: 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips button { font: inherit; font-size: 0.92rem; font-weight: 700; padding: 5px 12px; border-radius: 999px; border: 1.5px solid var(--head); background: transparent; color: var(--accent); cursor: pointer; }
+.chips button[aria-pressed="true"] { background: var(--head); color: #fff; }
+.chips button:focus-visible, .bar button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.exl { display: grid; grid-template-columns: max-content 1fr 1fr; column-gap: 16px; }
+.exl > div { display: contents; }
+.exl span { padding: 7px 4px; border-top: 1px solid var(--line); }
+.exl .pr { font-weight: 700; color: var(--muted); }
+.exl .sr b { color: var(--accent); }
+.exl .ru { color: var(--muted); }
+.exl > div.hl span { background: #fff3c4; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .exl > div.hl span { background: #3a3518; } }
+@media (max-width: 640px) { .exl { grid-template-columns: max-content 1fr; } .exl .ru { grid-column: 2; border-top: none; padding-top: 0; } }
+th small { display: block; font-weight: 400; opacity: 0.85; font-size: 0.8rem; margin-top: 2px; }
+td { padding: 11px 12px; vertical-align: top; border-top: 1px solid var(--line); }
+tbody tr:nth-child(even) td { background: var(--zebra); }
+td:first-child, th:first-child { position: sticky; left: 0; z-index: 1; }
+td:first-child { background: var(--surface); font-weight: 700; }
+tr.note td:first-child { font-weight: 700; }
+tbody tr:nth-child(even) td:first-child { background: var(--zebra); }
+.f { font-weight: 600; }
+.s { color: var(--short); font-weight: 600; }
+.r { color: var(--muted); }
+.none { color: var(--muted); }
+ul { margin: 0; padding-left: 20px; color: var(--ink); display: flex; flex-direction: column; gap: 4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← Все тесты</a>
+  <h1>Склонение местоимений: все падежи</h1>
+  <p>Форма — перевод. Если форм две, первая полная, а <span class="s">зелёная</span> после «/» краткая. Бежевая строка «Предлоги»: с какими предлогами идёт каждый падеж. Синяя строка внизу: что запомнить. Таблицу можно прокручивать вбок, первая колонка остаётся на месте.</p>
+  <div class="bar"><a class="lnk" href="padezi.html">Подробно с примерами →</a><button type="button" data-s="lat" aria-pressed="true">Latinica</button><button type="button" data-s="cyr" aria-pressed="false">Ћирилица</button></div>
+  <div class="tbl"><table>
+    <thead><tr>
+      <th>Кто?<small>именительный</small></th>
+      <th>Кого? Чего?<small>родительный</small></th>
+      <th>Кому? Чему?<small>дательный</small></th>
+      <th>Кого? Что?<small>винительный</small></th>
+      <th>С кем? Чем?<small>творительный</small></th>
+      <th>О ком? О чём?<small>местный</small></th>
+      <th>Обращение<small>звательный</small></th>
+    </tr>
+    <tr class="prep-h"><td colspan="7">Предлоги</td></tr>
+    <tr class="prep">
+      <td><span class="r">—</span></td>
+      <td><span class="pp"><b class="sr">kod</b> <span class="r">(у)</span></span><span class="pp"><b class="sr">od</b> <span class="r">(от)</span></span><span class="pp"><b class="sr">bez</b> <span class="r">(без)</span></span><span class="pp"><b class="sr">iz</b> <span class="r">(из)</span></span><span class="pp"><b class="sr">iza</b> <span class="r">(за)</span></span></td>
+      <td><span class="pp"><b class="sr">ka</b> <span class="r">(к)</span></span><span class="pp"><b class="sr">prema</b> <span class="r">(к, по отношению к)</span></span></td>
+      <td><span class="pp"><b class="sr">za</b> <span class="r">(для, за)</span></span><span class="pp"><b class="sr">u</b> <span class="r">(в: куда?)</span></span><span class="pp"><b class="sr">na</b> <span class="r">(на: куда?)</span></span></td>
+      <td><span class="pp"><b class="sr">sa</b> <span class="r">(с)</span></span><span class="pp"><b class="sr">pred</b> <span class="r">(перед)</span></span><span class="pp"><b class="sr">nad</b> <span class="r">(над)</span></span><span class="pp"><b class="sr">među</b> <span class="r">(между)</span></span></td>
+      <td><span class="pp"><b class="sr">o</b> <span class="r">(о)</span></span><span class="pp"><b class="sr">u</b> <span class="r">(в: где?)</span></span><span class="pp"><b class="sr">na</b> <span class="r">(на: где?)</span></span><span class="pp"><b class="sr">po</b> <span class="r">(по)</span></span></td>
+      <td><span class="r">—</span></td>
+    </tr></thead>
+    <tbody id="tb"></tbody>
+    <tfoot><tr class="note">
+      <td>Запомни</td>
+      <td>Совпадает с винительным, кроме «её»: здесь <b class="sr">nje</b></td>
+      <td>Полная форма = местный падеж</td>
+      <td>Совпадает с родительным, кроме «её»: здесь <b class="sr">nju</b></td>
+      <td>Краткой формы нет. Бывает длиннее: <span class="sr">mnome, njime</span></td>
+      <td>Как полный дательный, но всегда с предлогом</td>
+      <td>Только у <span class="sr">ti</span> и <span class="sr">vi</span></td>
+    </tr></tfoot>
+  </table></div>
+  <details class="ex" id="ex">
+    <summary><h2>Примеры с предлогами</h2><span class="r">показать</span></summary>
+    <p>Выбери падеж. Можно и просто нажать на клетку таблицы: примеры откроются на этом падеже, а строка с нужным местоимением подсветится.</p>
+    <div class="chips" id="chips"></div>
+    <div class="exl" id="exl"></div>
+  </details>
+  <ul hidden>
+    <li>Предлоги: kod, od, bez + родительный (у, от, без); ka + дательный (к); za + винительный (для); sa + творительный (с); o + местный (о).</li>
+    <li>Винительный почти как родительный, отличается только «её»: nje (род.) и nju (вин.).</li>
+    <li>Местный такой же, как полный дательный, но всегда с предлогом: o meni (обо мне).</li>
+    <li>Творительный: sa mnom (со мной); бывают и длинные формы mnome, njime.</li>
+  </ul>
+</div>
+<script>
+// [full, short, russian]; short null = no short form
+const R = [
+  ["ja", [["ja", null, "я"], ["mene", "me", "меня"], ["meni", "mi", "мне"], ["mene", "me", "меня"], ["mnom", null, "мной"], ["meni", null, "обо мне"], null]],
+  ["ti", [["ti", null, "ты"], ["tebe", "te", "тебя"], ["tebi", "ti", "тебе"], ["tebe", "te", "тебя"], ["tobom", null, "тобой"], ["tebi", null, "о тебе"], ["ti!", null, "ты!"]]],
+  ["on", [["on", null, "он"], ["njega", "ga", "его"], ["njemu", "mu", "ему"], ["njega", "ga", "его"], ["njim", null, "им, с ним"], ["njemu", null, "о нём"], null]],
+  ["ona", [["ona", null, "она"], ["nje", "je", "её, у неё"], ["njoj", "joj", "ей"], ["nju", "je / ju", "её"], ["njom", null, "ей, с ней"], ["njoj", null, "о ней"], null]],
+  ["ono", [["ono", null, "оно"], ["njega", "ga", "его"], ["njemu", "mu", "ему"], ["njega", "ga", "его"], ["njim", null, "им, с ним"], ["njemu", null, "о нём"], null]],
+  ["mi", [["mi", null, "мы"], ["nas", "nas", "нас"], ["nama", "nam", "нам"], ["nas", "nas", "нас"], ["nama", null, "нами"], ["nama", null, "о нас"], null]],
+  ["vi", [["vi", null, "вы"], ["vas", "vas", "вас"], ["vama", "vam", "вам"], ["vas", "vas", "вас"], ["vama", null, "вами"], ["vama", null, "о вас"], ["vi!", null, "вы!"]]],
+  ["oni / one / ona", [["oni / one / ona", null, "они"], ["njih", "ih", "их, у них"], ["njima", "im", "им"], ["njih", "ih", "их"], ["njima", null, "ими, с ними"], ["njima", null, "о них"], null]]
+];
+const L2C = { a:"а",b:"б",c:"ц","č":"ч","ć":"ћ",d:"д","dž":"џ","đ":"ђ",e:"е",f:"ф",g:"г",h:"х",i:"и",j:"ј",k:"к",l:"л",lj:"љ",m:"м",n:"н",nj:"њ",o:"о",p:"п",r:"р",s:"с","š":"ш",t:"т",u:"у",v:"в",z:"з","ž":"ж" };
+const cyr = s => s.replace(/lj|nj|dž|[a-zčćđšž]/gi, m => { const c = L2C[m.toLowerCase()]; if (!c) return m; return m[0] !== m[0].toLowerCase() ? c[0].toUpperCase() + c.slice(1) : c; });
+const CASES = ["Именительный", "Родительный", "Дательный", "Винительный", "Творительный", "Местный", "Звательный"];
+// examples per case: [pronoun, Serbian with *preposition + pronoun* marked, Russian]
+const EX = [
+  [["ja", "*Ja* sam iz Rusije.", "Я из России."], ["ti", "*Ti* imaš lep stan.", "У тебя красивая квартира."], ["on", "*On* radi u banci.", "Он работает в банке."], ["ona", "*Ona* živi u Novom Sadu.", "Она живёт в Нови-Саде."], ["ono", "Dete spava. *Ono* je umorno.", "Ребёнок спит. Он устал."], ["mi", "*Mi* tražimo stan.", "Мы ищем квартиру."], ["vi", "Da li *vi* govorite ruski?", "Вы говорите по-русски?"], ["oni", "*Oni* su u Beogradu.", "Они в Белграде."]],
+  [["ja", "*Kod mene* je toplo.", "У меня тепло."], ["ti", "Ovo pismo je *od tebe*?", "Это письмо от тебя?"], ["on", "Ne idem *bez njega*.", "Я не иду без него."], ["ona", "Ključ je *kod nje*.", "Ключ у неё."], ["ono", "Dete je bolesno, ne odvajam se *od njega*.", "Ребёнок болеет, я от него не отхожу."], ["mi", "*Iza nas* je park.", "За нами парк."], ["vi", "Dobio sam poruku *od vas*.", "Я получил сообщение от вас."], ["oni", "*Bez njih* je dosadno.", "Без них скучно."]],
+  [["ja", "Dođi *ka meni*!", "Иди ко мне!"], ["ti", "Idem *ka tebi*.", "Я иду к тебе."], ["on", "Ljubazna je *prema njemu*.", "Она любезна с ним (к нему)."], ["ona", "Trčim *ka njoj*.", "Я бегу к ней."], ["ono", "Pas ide *ka njemu* (ka detetu).", "Собака идёт к нему (к ребёнку)."], ["mi", "Budite dobri *prema nama*.", "Будьте добры к нам."], ["vi", "Kolega ide *ka vama*.", "Коллега идёт к вам."], ["oni", "Imam poštovanje *prema njima*.", "Я уважаю их (у меня уважение к ним)."]],
+  [["ja", "Je li ovo *za mene*?", "Это для меня?"], ["ti", "Kupio sam poklon *za tebe*.", "Я купил подарок для тебя."], ["on", "Mislim *na njega*.", "Я думаю о нём (дословно: на него)."], ["ona", "Ljuta sam *na nju*.", "Я злюсь на неё."], ["ono", "Pazi *na njega*!", "Присматривай за ним (за ребёнком)!"], ["mi", "Računajte *na nas*.", "Рассчитывайте на нас."], ["vi", "Ovo pismo je *za vas*.", "Это письмо для вас."], ["oni", "Gledam *u njih*.", "Я смотрю на них."]],
+  [["ja", "Pođi *sa mnom*.", "Пойдём со мной."], ["ti", "Pričam *s tobom*.", "Я говорю с тобой."], ["on", "Stojim *pred njim*.", "Я стою перед ним."], ["ona", "Idem u bioskop *sa njom*.", "Я иду в кино с ней."], ["ono", "Šetam *sa njim* (s detetom).", "Я гуляю с ним (с ребёнком)."], ["mi", "*Među nama*, ne znam.", "Между нами, я не знаю."], ["vi", "Drago mi je što radim *sa vama*.", "Я рад, что работаю с вами."], ["oni", "*Nad njima* živi komšija.", "Над ними живёт сосед."]],
+  [["ja", "Priča *o meni*.", "Он говорит обо мне."], ["ti", "Sve znam *o tebi*.", "Я всё знаю о тебе."], ["on", "Čuo sam *o njemu*.", "Я слышал о нём."], ["ona", "*Na njoj* je crvena haljina.", "На ней красное платье."], ["ono", "Brinem *o njemu*.", "Я забочусь о нём (о ребёнке)."], ["mi", "Šta mislite *o nama*?", "Что вы думаете о нас?"], ["vi", "Mnogo sam čuo *o vama*.", "Я много слышал о вас."], ["oni", "*Po njima*, ovo je dobro.", "По их мнению, это хорошо."]],
+  [["ti", "Hej, *ti*! Dođi ovamo!", "Эй, ты! Иди сюда!"], ["vi", "Hej, *vi*! Sačekajte!", "Эй, вы! Подождите!"]]
+];
+const PI = { ja: 0, ti: 1, on: 2, ona: 3, ono: 4, mi: 5, vi: 6, oni: 7 };
+let curCase = 1, curRow = -1, curScript = "lat";
+const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+function renderEx() {
+  const c = curScript === "cyr" ? cyr : (x => x);
+  document.getElementById("chips").innerHTML = CASES.map((n, i) => `<button type="button" data-c="${i}" aria-pressed="${i === curCase}">${n}</button>`).join("");
+  document.getElementById("exl").innerHTML = EX[curCase].map(([p, sr, ru]) => `<div class="${PI[p] === curRow ? "hl" : ""}"><span class="pr">${c(p)}</span><span class="sr">${c(esc(sr)).replace(/\*([^*]+)\*/g, "<b>$1</b>")}</span><span class="ru">${ru}</span></div>`).join("");
+}
+document.getElementById("chips").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; curCase = +b.dataset.c; curRow = -1; renderEx(); });
+document.getElementById("tb").addEventListener("click", e => {
+  const td = e.target.closest("td"); if (!td || td.classList.contains("none") || !td.cellIndex) return;
+  curCase = td.cellIndex; curRow = td.parentElement.rowIndex - 3; renderEx();
+  document.getElementById("ex").open = true;
+  document.getElementById("ex").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+// padezi-tablica.html?embed: shown inside the overlay on the main page
+if (new URLSearchParams(location.search).has("embed")) { document.querySelector(".back").remove(); document.querySelector(".lnk").remove(); }
+const SR = [...document.querySelectorAll(".sr")];
+SR.forEach(e => e.dataset.lat = e.textContent);
+function render(sc) {
+  SR.forEach(e => e.textContent = sc === "cyr" ? cyr(e.dataset.lat) : e.dataset.lat);
+  const c = sc === "cyr" ? cyr : (x => x);
+  document.getElementById("tb").innerHTML = R.map(([p, cells]) => {
+    const tds = cells.slice(1).map(x => x ? `<td><span class="f">${c(x[0])}</span>${x[1] ? ` / <span class="s">${c(x[1])}</span>` : ""} <span class="r">— ${x[2]}</span></td>` : `<td class="none">—</td>`).join("");
+    return `<tr><td>${c(p)} <span class="r">— ${cells[0][2]}</span></td>${tds}</tr>`;
+  }).join("");
+}
+render("lat");
+renderEx();
+document.querySelectorAll(".bar button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".bar button").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+  curScript = b.dataset.s; render(b.dataset.s); renderEx();
+}));
+</script>
+</body>
+</html>
