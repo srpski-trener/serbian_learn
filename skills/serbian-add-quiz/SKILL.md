@@ -31,9 +31,9 @@ module.exports = { STAGES: { 1: "…", 2: "…" }, ITEMS: [
 ## 3. Подключить в `tools/src/build-quizzes.js`
 
 1. `const XX = require("./<key>-items.js")` рядом с остальными, `const xxNorm = normFile(XX)`, добавить `xxNorm` в цикл проверки `q.ai < 0`.
-2. Шпаргалка: константа `XX_CHEAT` (блок `<details class="cheat" id="cheat">…`) по правилам `skills/serbian-cheat-sheet` — или отдельный файл `tools/src/<key>_cheat.html`, как `pd_cheat.html`.
+2. Шпаргалка: константа `XX_CHEAT` (блок `<details class="cheat" id="cheat"><summary>Шпаргалка<span class="hide-m">: коротко о теме</span></summary>…`) по правилам `skills/serbian-cheat-sheet` — или отдельный файл `tools/src/<key>_cheat.html`, как `pd_cheat.html`. `<span class="hide-m">` скрывает длинную часть на телефоне, чтобы `#abc` и `#cheat` помещались в один ряд 50/50.
 3. `const xxPage = page({ title: "Тренажёр: …", h1: "… <em>…</em>", sub: "…", cheat: XX_CHEAT, items: xxNorm, stageOrder: Object.values(XX.STAGES), pickN: 0, progKey: "<key>-progress", scriptKey: "<key>-script" });` и `fs.writeFileSync(D + "<key>-quiz.html", xxPage);`
-4. **Микс**: добавить `...xxNorm.map(q => ({ ...q, s: "Тема · " + q.s }))` в `mixItems`, шпаргалку в `mixCheat` (`retitle(XX_CHEAT, "cheatN", "Шпаргалка: …")` со следующим свободным N) и название темы в `sub` у `mixPage`.
+4. **Микс**: добавить `...xxNorm.map(q => ({ ...q, s: "Тема · " + q.s }))` в `mixItems`, добавить `[ "Тема", "Короткое имя", XX_CHEAT ]` в массив `MIX_PANES` (и обновить число в `<summary>Шпаргалки<span class="hide-m"> по темам (N)</span></summary>`), а также добавить название темы в `sub` у `mixPage`. Первый элемент кортежа (`"Тема"`) должен совпадать с префиксом до ` · ` в `mixItems`, чтобы микс автоматически переключал вкладку шпаргалки под текущий вопрос.
 5. Добавить `<key>: xxNorm.length` в `counts.json` в конце файла.
 
 ## 4. Слова и ударения
@@ -43,7 +43,7 @@ module.exports = { STAGES: { 1: "…", 2: "…" }, ITEMS: [
 ## 5. Зарегистрировать везде
 
 - `tools/pages.py`: `QUIZZES["<key>"] = "<key>-quiz.html"` и `GENERATED["<key>-quiz.html"] = "build-quizzes.js"`.
-- `index.html`: строка в `TOPICS` (поля — `skills/serbian-home-page`), число вопросов в `d` и `n`, и «всего N» у строки микса.
+- `index.html`: строка в `TOPICS` с полем рубрики `g: "verbs" | "cases" | "phrase" | "life"` (подробности в `skills/serbian-home-page`), число вопросов в `d` и `n`, и «всего N» у строки микса.
 - `tools/src/build-pravila.js`: элемент `SECTIONS` `["<key>", "Название", body("<key>-quiz.html"), "<key>-quiz.html"]`.
 - `tools/src/build-ucebnik.js`: `Q.<key>` и ключ в нужных уроках (`skills/serbian-textbook-map`).
 - `README.md`: строка о тесте с числом вопросов.

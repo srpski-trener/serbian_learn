@@ -7,9 +7,12 @@ description: Написать или поправить шпаргалку те�
 
 ## Где что лежит
 
-- Шпаргалка теста — блок `<details class="cheat" id="cheat">…<div class="cheat-body">…</div></details>`:
+- Шпаргалка теста — блок `<details class="cheat" id="cheat"><summary>Шпаргалка<span class="hide-m">: …</span></summary><div class="cheat-body">…</div></details>`:
   - `biti`, `glagoli` — в самих HTML-файлах;
   - сгенерированные тесты — константы `SE_CHEAT`, `BR_CHEAT`, `PI_CHEAT`, `RED_CHEAT`, `ROD_CHEAT`, `OB_CHEAT` в `tools/src/build-quizzes.js` и файл `tools/src/pd_cheat.html` (падежи).
+  - на телефоне в свёрнутом виде `#abc` и `#cheat` стоят рядом 50/50 (часть после `Шпаргалка` в `<span class="hide-m">` скрывается на `≤ 600 px`);
+  - в `mix-quiz.html` используется один блок `#cheat` с вкладками по всем темам (`MIX_PANES` в `build-quizzes.js`), активная вкладка переключается автоматически под тему вопроса;
+  - на широком экране (`≥ 1080 px` в тестах и `≥ 1100 px` в `pravila.html` / `gramatika.html`) открытая шпаргалка становится правой липкой колонкой рядом с вопросом, а в справочниках оглавление `.toc` становится левой боковой колонкой.
 - `pravila.html` (`tools/src/build-pravila.js`) **сам собирает** тело каждой шпаргалки из страниц тестов (`body("<key>-quiz.html")`) и добавляет разборы `QA_…`. Отдельно копировать шпаргалку в правила не нужно — только пересобрать.
 - Главная открывает шпаргалку темы в оверлее: `pravila.html?only=<key>` (поле `sh` в `TOPICS`). Для падежей — `padezi-tablica.html?embed`.
 - Ручные справочные таблицы: `padezi.html`, `padezi-tablica.html`.
