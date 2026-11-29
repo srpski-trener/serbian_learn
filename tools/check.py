@@ -135,6 +135,11 @@ def ai_blocks(s):
 ai_base = ai_blocks(html.get("biti-quiz.html", ""))
 if len(ai_base) != 2:
     err("biti-quiz.html: AI-PANEL CSS/JS block (Спросить ИИ) not found")
+def ai_free(s):
+    m = re.search(r"const AI_FREE = \{\n[\s\S]*?\n\};", s)
+    return m.group(0) if m else None
+if ai_free(html.get("biti-quiz.html", "")) is None or ai_free(html.get("biti-quiz.html", "")) != ai_free(read("ai.html")):
+    err("ai.html: AI_FREE (free no-key services) differs from biti-quiz.html or is missing")
 for p in list(S.QUIZZES.values()) + [S.MIX]:
     if p in html and ai_blocks(html[p]) != ai_base:
         err(f"{p}: AI-PANEL block differs from biti-quiz.html (copy it from biti-quiz.html, then rebuild)")
