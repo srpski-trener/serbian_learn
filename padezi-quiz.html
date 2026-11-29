@@ -1589,7 +1589,7 @@ async function aiAsk(text) {
       });
     } else {
       const gen = { temperature: 0.4 };
-      if (/flash/i.test(c.model) && !/2\.0/.test(c.model)) gen.thinkingConfig = { thinkingBudget: 0 };
+      if (/flash/i.test(c.model) && !/2\.0|lite/i.test(c.model)) gen.thinkingConfig = { thinkingBudget: 0 };
       const askGem = g => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(c.model)}:generateContent`, {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": c.key },
@@ -1598,7 +1598,7 @@ async function aiAsk(text) {
       r = await askGem(gen);
       if (r.status === 400 && gen.thinkingConfig) {
         const e = await r.clone().json().catch(() => ({}));
-        if (/thinking/i.test((e.error && e.error.message) || "")) r = await askGem({ temperature: 0.4 });
+        if (!/key/i.test((e.error && e.error.message) || "")) r = await askGem({ temperature: 0.4 });
       }
     }
     const data = await r.json().catch(() => ({}));
