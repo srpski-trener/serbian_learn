@@ -65,9 +65,14 @@ label { display: flex; flex-direction: column; gap: 5px; font-weight: 700; font-
 .step.run { color: var(--muted); font-style: italic; }
 .step code, .note code { font-family: var(--mono); font-size: 0.85em; }
 .answer { font-family: var(--display); font-size: 1.15rem; }
+.provs { display: flex; flex-direction: column; gap: 8px; }
+.prov { flex-direction: row; align-items: flex-start; gap: 10px; padding: 12px; border: 1.5px solid var(--line); border-radius: 10px; cursor: pointer; color: var(--ink); font-weight: 400; font-size: 1rem; }
+.prov:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.prov input { margin-top: 4px; width: 18px; height: 18px; accent-color: var(--accent); flex: none; }
+.prov > span { display: flex; flex-direction: column; gap: 2px; }
+select.in { font-family: var(--mono); }
 [hidden] { display: none !important; }
 </style>
-</head>
 <body>
 <div class="wrap">
   <div class="top-row">
@@ -76,164 +81,299 @@ label { display: flex; flex-direction: column; gap: 5px; font-weight: 700; font-
   </div>
   <a class="back" id="back-quiz" href="index.html" hidden>← Вернуться к тесту</a>
   <h1>Настроить ИИ для тестов</h1>
-  <p>После каждого ответа в тесте есть кнопка «✨ Спросить ИИ»: можно спросить, почему так, попросить ещё примеры или объяснить правило проще. Отвечает Google Gemini по твоему личному ключу. Ключ бесплатный, настроить его нужно один раз на этом устройстве.</p>
+  <p>После каждого ответа в тесте есть кнопка «✨ Спросить ИИ»: можно спросить, почему так, попросить ещё примеры или объяснить правило проще. Выбери, через что будет отвечать ИИ, и нажми «Сохранить и проверить».</p>
+  <p class="state" id="state"></p>
 
   <section class="card">
-    <h2>1. Получи ключ</h2>
+    <h2>Через что отвечает ИИ</h2>
+    <div class="provs" role="radiogroup" aria-label="Сервис ИИ">
+      <label class="prov"><input type="radio" name="prov" value="free"><span><b>Без ключа, бесплатно</b><span class="note">Ничего не нужно регистрировать: выбираешь модель и пользуешься. Бывает медленнее, и есть лимит вопросов.</span></span></label>
+      <label class="prov"><input type="radio" name="prov" value="openrouter"><span><b>Свой ключ OpenRouter</b><span class="note">Бесплатный ключ, много моделей, в том числе бесплатные DeepSeek и Qwen.</span></span></label>
+      <label class="prov"><input type="radio" name="prov" value="gemini"><span><b>Свой ключ Google Gemini</b><span class="note">Бесплатный ключ Google, модели Gemini.</span></span></label>
+    </div>
+  </section>
+
+  <section class="card" id="sec-free" hidden>
+    <h2>Без ключа</h2>
+    <label for="free-svc">Бесплатный сервис
+      <select class="in" id="free-svc"><option value="llm7">LLM7 (llm7.io)</option><option value="pollinations">Pollinations (pollinations.ai)</option></select>
+    </label>
+    <label for="free-model">Модель
+      <select class="in" id="free-model"></select>
+    </label>
+    <p class="note" id="free-models-note">Список моделей загрузится с сервиса.</p>
+    <div class="row"><button type="button" class="btn" id="free-save">Сохранить и проверить</button></div>
+    <p class="note">ℹ️ Это открытые бесплатные сервисы. Вопросы и данные задания уходят им без твоего имени, но они могут их сохранять, поэтому не пиши ИИ личные данные. Если один сервис не отвечает, тест сам попробует второй.</p>
+  </section>
+
+  <section class="card" id="sec-openrouter" hidden>
+    <h2>Свой ключ OpenRouter</h2>
+    <ol>
+      <li>Открой <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a> и войди (Google-аккаунт подойдёт).</li>
+      <li>Нажми «Create API Key», скопируй ключ. Он начинается с <code>sk-or-</code>. Пополнять баланс не нужно, если выбрать модель с <code>:free</code>.</li>
+      <li>Вставь его ниже и нажми «Сохранить и проверить».</li>
+    </ol>
+    <label for="or-key">Ключ OpenRouter
+      <span class="key-row"><input type="password" class="in" id="or-key" placeholder="sk-or-…" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="btn ghost show" data-for="or-key" aria-pressed="false">Показать</button></span>
+    </label>
+    <label for="or-model">Модель
+      <select class="in" id="or-model"></select>
+    </label>
+    <p class="note" id="or-models-note">Список бесплатных моделей загрузится с OpenRouter.</p>
+    <div class="row">
+      <button type="button" class="btn" id="or-save">Сохранить и проверить</button>
+      <button type="button" class="btn ghost" id="or-del">Удалить ключ</button>
+    </div>
+    <p class="note">🔒 Ключ хранится только в этом браузере и отправляется только в OpenRouter. У бесплатных моделей есть дневной лимит вопросов. Не пиши ИИ личные данные.</p>
+  </section>
+
+  <section class="card" id="sec-gemini" hidden>
+    <h2>Свой ключ Google Gemini</h2>
     <ol>
       <li>Открой <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> и войди в Google-аккаунт.</li>
       <li>Нажми «Create API key» и скопируй ключ. Он начинается с <code>AIza</code>.</li>
       <li>Вставь его ниже и нажми «Сохранить и проверить».</li>
     </ol>
-  </section>
-
-  <section class="card">
-    <h2>2. Вставь ключ</h2>
-    <p class="state" id="state"></p>
     <label for="key">Ключ Gemini API
-      <span class="key-row"><input type="password" class="in" id="key" placeholder="AIza…" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="btn ghost" id="show" aria-pressed="false">Показать</button></span>
+      <span class="key-row"><input type="password" class="in" id="key" placeholder="AIza…" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="btn ghost show" data-for="key" aria-pressed="false">Показать</button></span>
     </label>
     <label for="model">Модель
       <input type="text" class="in" id="model" list="models" autocomplete="off" autocapitalize="off" spellcheck="false">
     </label>
     <datalist id="models"></datalist>
-    <p class="note">По умолчанию <code>gemini-flash-latest</code>: Google сам держит под этим именем свежую быструю модель Flash. Менять нужно, только если проверка ниже скажет, что модель недоступна.</p>
+    <p class="note">По умолчанию <code>gemini-flash-latest</code>: Google сам держит под этим именем свежую быструю модель Flash.</p>
     <div class="row">
       <button type="button" class="btn" id="save">Сохранить и проверить</button>
-      <button type="button" class="btn ghost" id="test">Проверить ещё раз</button>
       <button type="button" class="btn ghost" id="del">Удалить ключ</button>
     </div>
-    <p class="note">🔒 Ключ хранится только в этом браузере и отправляется только в Google (<code>generativelanguage.googleapis.com</code>). На сайт, в GitHub и другим людям он не попадает. На бесплатном тарифе Google может использовать вопросы для улучшения своих моделей, поэтому не пиши ИИ личные данные.</p>
+    <p class="note">🔒 Ключ хранится только в этом браузере и отправляется только в Google. На бесплатном тарифе Google может использовать вопросы для улучшения своих моделей, поэтому не пиши ИИ личные данные.</p>
   </section>
 
   <section class="card" id="diag" hidden>
-    <h2>3. Проверка подключения</h2>
+    <h2>Проверка подключения</h2>
     <ul class="steps" id="steps"></ul>
     <div class="chips" id="pick" hidden></div>
   </section>
 </div>
 <script>
+const AI_PROV = "srpski-ai-provider";
 const AI_KEY = "srpski-ai-key", AI_MODEL = "srpski-ai-model", AI_DEFAULT_MODEL = "gemini-flash-latest";
-const API = "https://generativelanguage.googleapis.com/v1beta/";
+const AI_OR_KEY = "srpski-ai-or-key", AI_OR_MODEL = "srpski-ai-or-model", AI_OR_DEFAULT = "deepseek/deepseek-v4-flash-0731:free";
+const AI_FREE_SVC = "srpski-ai-free", AI_FREE_MODEL = "srpski-ai-free-model";
+// same services as AI_FREE in the quizzes (biti-quiz.html, glagoli-quiz.html)
+const AI_FREE = {
+  llm7: { name: "LLM7", chat: "https://api.llm7.io/v1/chat/completions", models: "https://api.llm7.io/v1/models", auth: "Bearer unused", model: "" },
+  pollinations: { name: "Pollinations", chat: "https://text.pollinations.ai/openai", models: "https://text.pollinations.ai/models", auth: "", model: "openai" }
+};
+const GEM = "https://generativelanguage.googleapis.com/v1beta/", OR = "https://openrouter.ai/api/v1/";
 const get = k => { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } };
 const put = (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); return true; } catch (e) { return false; } };
-const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 // same cleaning as in the quizzes: keys are plain ASCII, a phone paste can add spaces or invisible characters
 const cleanKey = k => String(k || "").replace(/[^A-Za-z0-9_-]/g, "");
-const cleanModel = m => String(m || "").trim().replace(/^models\//, "").replace(/[^A-Za-z0-9._-]/g, "");
+const cleanModel = m => String(m || "").trim().replace(/^models\//, "").replace(/[^A-Za-z0-9._:\/-]/g, "");
+const modelIds = d => (Array.isArray(d) ? d : (d && (d.data || d.models)) || []).map(x => typeof x === "string" ? x : x.id || x.name || "")
+  .filter(id => id && !/image|tts|audio|embed|whisper|flux|midjourney|dall|moderation|realtime|transcri|speech/i.test(id));
 const $ = id => document.getElementById(id);
+const prov = () => { const p = get(AI_PROV); return p === "gemini" || p === "openrouter" ? p : "free"; };
+const freeSvc = () => AI_FREE[get(AI_FREE_SVC)] ? get(AI_FREE_SVC) : "llm7";
 
 // «← Вернуться к тесту» when opened from a quiz (only a page of this site)
 const back = new URLSearchParams(location.search).get("back");
-if (back && /^[a-z0-9-]+\.html$/.test(back) && back !== "index.html") { $("back-quiz").href = back; $("back-quiz").hidden = false; }
+const backOk = back && /^[a-z0-9-]+\.html$/.test(back) && back !== "index.html";
+if (backOk) { $("back-quiz").href = back; $("back-quiz").hidden = false; }
 
 function showState() {
-  const k = cleanKey(get(AI_KEY));
-  $("state").innerHTML = k ? `Сохранён ключ <b>${esc(k.slice(0, 6))}…${esc(k.slice(-4))}</b>, модель <b>${esc(get(AI_MODEL) || AI_DEFAULT_MODEL)}</b>.` : "Ключ пока не сохранён, поэтому в тестах кнопка «Спросить ИИ» ведёт сюда.";
-  $("test").hidden = !k; $("del").hidden = !k;
+  const p = prov(), mask = k => k ? `${esc(k.slice(0, 6))}…${esc(k.slice(-4))}` : "";
+  $("state").innerHTML = p === "free"
+    ? `Сейчас: <b>без ключа</b>, сервис <b>${AI_FREE[freeSvc()].name}</b>${get(AI_FREE_MODEL) ? `, модель <b>${esc(get(AI_FREE_MODEL))}</b>` : ""}.`
+    : p === "openrouter"
+      ? (cleanKey(get(AI_OR_KEY)) ? `Сейчас: <b>OpenRouter</b>, ключ <b>${mask(cleanKey(get(AI_OR_KEY)))}</b>, модель <b>${esc(get(AI_OR_MODEL) || AI_OR_DEFAULT)}</b>.` : "Выбран OpenRouter, но ключ ещё не сохранён.")
+      : (cleanKey(get(AI_KEY)) ? `Сейчас: <b>Google Gemini</b>, ключ <b>${mask(cleanKey(get(AI_KEY)))}</b>, модель <b>${esc(get(AI_MODEL) || AI_DEFAULT_MODEL)}</b>.` : "Выбран Gemini, но ключ ещё не сохранён.");
+  $("or-del").hidden = !cleanKey(get(AI_OR_KEY)); $("del").hidden = !cleanKey(get(AI_KEY));
 }
+function showProv(p) {
+  document.querySelectorAll('input[name="prov"]').forEach(r => r.checked = r.value === p);
+  ["free", "openrouter", "gemini"].forEach(x => $("sec-" + x).hidden = x !== p);
+  $("diag").hidden = true;
+  if (p === "free") loadFreeModels();
+  if (p === "openrouter") loadOrModels();
+}
+document.querySelectorAll('input[name="prov"]').forEach(r => r.addEventListener("change", () => showProv(r.value)));
+document.querySelectorAll(".show").forEach(b => b.addEventListener("click", () => {
+  const i = $(b.dataset.for), on = i.type === "password";
+  i.type = on ? "text" : "password"; b.textContent = on ? "Скрыть" : "Показать"; b.setAttribute("aria-pressed", on);
+}));
+function fillSelect(sel, ids, cur) {
+  if (cur && !ids.includes(cur)) ids = [cur, ...ids];
+  sel.innerHTML = ids.map(id => `<option value="${esc(id)}"${id === cur ? " selected" : ""}>${esc(id)}</option>`).join("");
+}
+
+// --- no key: free public services ---
+$("free-svc").value = freeSvc();
+async function loadFreeModels() {
+  const svc = $("free-svc").value, S = AI_FREE[svc];
+  const cur = svc === freeSvc() ? cleanModel(get(AI_FREE_MODEL)) || S.model : S.model;
+  fillSelect($("free-model"), cur ? [cur] : [], cur);
+  $("free-models-note").textContent = "Загружаю список моделей…";
+  try {
+    const r = await fetch(S.models, { headers: S.auth ? { "Authorization": S.auth } : {} });
+    const ids = modelIds(await r.json());
+    if (!ids.length) throw new Error(`пустой список (${r.status})`);
+    fillSelect($("free-model"), ids, cur || ids[0]);
+    $("free-models-note").textContent = `Моделей у ${S.name}: ${ids.length}. Если одна отвечает плохо или медленно, выбери другую.`;
+  } catch (e) {
+    $("free-models-note").textContent = `Не удалось загрузить список моделей ${S.name} (${(e && e.message) || e}). Попробуй другой сервис.`;
+  }
+}
+$("free-svc").addEventListener("change", loadFreeModels);
+$("free-save").addEventListener("click", async () => {
+  const svc = $("free-svc").value, S = AI_FREE[svc], model = cleanModel($("free-model").value);
+  put(AI_PROV, "free"); put(AI_FREE_SVC, svc); put(AI_FREE_MODEL, model); showState();
+  begin();
+  try {
+    const s1 = step("run", `Пробный вопрос: ${S.name}${model ? ", " + esc(model) : ""}`, "жду ответ…");
+    let r;
+    try {
+      r = await fetch(S.chat, { method: "POST", headers: Object.assign({ "Content-Type": "application/json" }, S.auth ? { "Authorization": S.auth } : {}),
+        body: JSON.stringify(Object.assign({ messages: [{ role: "user", content: TEST_Q }] }, model ? { model } : {})) });
+    } catch (e) { setStep(s1, "bad", `${S.name} недоступен`, netHint(e) + ` Попробуй выбрать другой сервис.`); return; }
+    const data = await r.json().catch(() => ({}));
+    const msg = (data.error && (data.error.message || data.error)) || "";
+    if (!r.ok || data.error) {
+      setStep(s1, "bad", `${S.name} вернул ошибку`, (r.status === 402 || r.status === 429 ? "Лимит бесплатных вопросов: подожди минуту и проверь снова или выбери другой сервис." : r.status === 404 || r.status === 400 ? "Похоже, эта модель сейчас недоступна. Выбери другую модель в списке." : "Попробуй другую модель или другой сервис.") + `<br><span class="note">Ответ: ${r.status} ${esc(typeof msg === "string" ? msg : JSON.stringify(msg))}</span>`);
+      return;
+    }
+    const text = answerOf(data);
+    if (!text) { setStep(s1, "warn", "Пустой ответ", "Сервис ответил без текста. Выбери другую модель."); return; }
+    setStep(s1, "ok", `${S.name} отвечает${data.model ? " (" + esc(data.model) + ")" : ""}`, `<span class="answer">${esc(text)}</span>`);
+    done();
+  } finally { end(); }
+});
+
+// --- OpenRouter with own key ---
+$("or-key").value = "";
+async function loadOrModels() {
+  const cur = cleanModel(get(AI_OR_MODEL)) || AI_OR_DEFAULT;
+  fillSelect($("or-model"), [cur], cur);
+  try {
+    const d = await (await fetch(OR + "models")).json();
+    const all = (d.data || []).filter(m => !m.architecture || !m.architecture.output_modalities || m.architecture.output_modalities.includes("text"));
+    const free = all.map(m => m.id).filter(id => /:free$/.test(id));
+    const pref = free.filter(id => /deepseek|qwen/i.test(id)).concat(free.filter(id => !/deepseek|qwen/i.test(id)));
+    fillSelect($("or-model"), pref, cur);
+    $("or-models-note").textContent = `Бесплатных моделей сейчас: ${free.length}. DeepSeek и Qwen стоят первыми.`;
+  } catch (e) { $("or-models-note").textContent = `Не удалось загрузить список моделей OpenRouter (${(e && e.message) || e}).`; }
+}
+$("or-del").addEventListener("click", () => { put(AI_OR_KEY, ""); $("or-key").value = ""; $("diag").hidden = true; showState(); });
+$("or-save").addEventListener("click", async () => {
+  const raw = $("or-key").value, typed = cleanKey(raw), model = cleanModel($("or-model").value) || AI_OR_DEFAULT;
+  const key = typed || cleanKey(get(AI_OR_KEY));
+  begin();
+  try {
+    if (raw.trim()) {
+      if (!/^sk-or-[A-Za-z0-9_-]{20,}$/.test(typed)) { step("bad", "Формат ключа", `Ключ OpenRouter начинается с <code>sk-or-</code>, а здесь начало <code>${esc(typed.slice(0, 6))}</code> и ${typed.length} симв. Скопируй ключ целиком ещё раз.`); return; }
+      step("ok", "Формат ключа", `Ключ похож на ключ OpenRouter.${raw.length !== typed.length ? ` Убрал лишние символы при вставке: ${raw.length - typed.length}.` : ""}`);
+    } else if (!key) { step("bad", "Ключ", "Вставь ключ OpenRouter."); return; }
+    put(AI_PROV, "openrouter"); put(AI_OR_KEY, key); put(AI_OR_MODEL, model === AI_OR_DEFAULT ? "" : model); $("or-key").value = ""; showState();
+    const s2 = step("run", "Связь с OpenRouter и ключ", "проверяю…");
+    let res;
+    try { res = await jfetch(OR + "key", { headers: { "Authorization": "Bearer " + key } }); }
+    catch (e) { setStep(s2, "bad", "Связь с OpenRouter", netHint(e)); return; }
+    if (!res.r.ok) { setStep(s2, "bad", "Ключ", (res.r.status === 401 ? "OpenRouter не принял ключ: он неверный или удалён. Создай новый на openrouter.ai/keys." : "OpenRouter вернул ошибку.") + raw_(res)); return; }
+    setStep(s2, "ok", "Связь с OpenRouter и ключ", "OpenRouter принял ключ.");
+    const s3 = step("run", `Пробный вопрос модели ${esc(model)}`, "жду ответ…");
+    try { res = await jfetch(OR + "chat/completions", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key, "X-Title": "Srpski trener" }, body: JSON.stringify({ model, messages: [{ role: "user", content: TEST_Q }] }) }); }
+    catch (e) { setStep(s3, "bad", "Пробный вопрос", netHint(e)); return; }
+    if (!res.r.ok || res.data.error) {
+      const st = res.r.status;
+      setStep(s3, "bad", `Модель ${esc(model)}`, (st === 402 ? "Эта модель платная, а баланс пуст. Выбери модель с «:free»." : st === 429 ? "Бесплатный лимит этой модели сейчас исчерпан. Выбери другую модель или подожди." : st === 404 ? "Модель сейчас недоступна. Выбери другую в списке." : "Модель вернула ошибку. Выбери другую в списке.") + raw_(res));
+      return;
+    }
+    const text = answerOf(res.data);
+    if (!text) { setStep(s3, "warn", "Пустой ответ", "Модель ответила без текста. Выбери другую."); return; }
+    setStep(s3, "ok", `Модель ${esc(model)} отвечает`, `<span class="answer">${esc(text)}</span>`);
+    done();
+  } finally { end(); }
+});
+
+// --- Google Gemini with own key ---
 $("model").value = get(AI_MODEL) || AI_DEFAULT_MODEL;
 $("models").innerHTML = ["gemini-flash-latest", "gemini-flash-lite-latest"].map(m => `<option value="${m}">`).join("");
-showState();
-
-$("show").addEventListener("click", () => {
-  const on = $("key").type === "password";
-  $("key").type = on ? "text" : "password"; $("show").textContent = on ? "Скрыть" : "Показать"; $("show").setAttribute("aria-pressed", on);
-});
 $("del").addEventListener("click", () => { put(AI_KEY, ""); $("key").value = ""; $("diag").hidden = true; showState(); });
-$("save").addEventListener("click", () => {
-  const raw = $("key").value, k = cleanKey(raw), m = cleanModel($("model").value) || AI_DEFAULT_MODEL;
-  if (!raw.trim() && cleanKey(get(AI_KEY))) { put(AI_MODEL, m === AI_DEFAULT_MODEL ? "" : m); return runTest(); }
-  if (!raw.trim()) { $("key").focus(); return; }
-  runTest(raw, k, m);
-});
-$("test").addEventListener("click", () => { const m = cleanModel($("model").value) || AI_DEFAULT_MODEL; put(AI_MODEL, m === AI_DEFAULT_MODEL ? "" : m); showState(); runTest(); });
-
-let steps = [];
-function step(cls, title, body) { steps.push({ cls, title, body }); drawSteps(); return steps.length - 1; }
-function setStep(i, cls, title, body) { steps[i] = { cls, title, body }; drawSteps(); }
-function drawSteps() {
-  $("steps").innerHTML = steps.map(s => `<li class="step ${s.cls}"><span class="t">${s.cls === "ok" ? "✅" : s.cls === "bad" ? "❌" : s.cls === "warn" ? "⚠️" : "⏳"} ${s.title}</span>${s.body ? `<span>${s.body}</span>` : ""}</li>`).join("");
-}
-const netHint = e => `Браузер не смог отправить запрос: <code>${esc((e && e.name) || "Error")}: ${esc((e && e.message) || e)}</code>. Частые причины: блокировщик рекламы или «защита» в браузере, VPN, режим экономии трафика, нет интернета. Попробуй выключить блокировщик для этого сайта или открыть страницу в другом браузере (Chrome).`;
-
-async function call(path, key, body) {
-  const r = await fetch(API + path, body
-    ? { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body: JSON.stringify(body) }
-    : { headers: { "x-goog-api-key": key } });
-  const data = await r.json().catch(() => ({}));
-  return { r, data, msg: (data.error && data.error.message) || "", reason: ((data.error && data.error.details) || []).map(d => d.reason).filter(Boolean).join(" "), status: data.error && data.error.status };
-}
-function explain(res, model) {
-  const { r, msg, reason, status } = res, m = msg.toLowerCase(), raw = `<br><span class="note">Ответ Google: ${r.status} ${esc(status || "")} ${esc(msg)}</span>`;
-  if (/API_KEY_INVALID/.test(reason) || (r.status === 400 && /api key/.test(m))) return "Google не принял ключ: он неверный или удалён. Скопируй ключ в AI Studio ещё раз целиком." + raw;
-  if (/location is not supported|user location/.test(m)) return "Google считает, что ты в стране, где Gemini API недоступен. Если включён VPN, выключи его или выбери другую страну." + raw;
-  if (/API_KEY_HTTP_REFERRER_BLOCKED|referer|referrer/i.test(reason + m)) return "У ключа стоит ограничение по сайтам. В Google Cloud у этого ключа добавь сайт <code>srpski-trener.github.io/*</code> или сними ограничение." + raw;
-  if (/SERVICE_DISABLED|has not been used|is disabled/i.test(reason + m)) return "Для проекта этого ключа не включён Gemini API. Проще всего создать новый ключ прямо в AI Studio." + raw;
-  if (r.status === 403) return "Google отказал в доступе (403). Создай новый ключ в AI Studio и вставь его сюда." + raw;
-  if (r.status === 404) return `Модель <code>${esc(model)}</code> не найдена. Выбери одну из доступных ниже.` + raw;
-  if (r.status === 429) return "Слишком много запросов или закончился бесплатный лимит на сегодня. Подожди минуту и проверь снова." + raw;
-  return "Google вернул ошибку." + raw;
-}
-
-async function runTest(raw, typedKey, typedModel) {
-  steps = []; $("diag").hidden = false; $("pick").hidden = true;
-  ["save", "test", "del"].forEach(id => $(id).disabled = true);
+$("save").addEventListener("click", async () => {
+  const raw = $("key").value, typed = cleanKey(raw), model = cleanModel($("model").value) || AI_DEFAULT_MODEL;
+  const key = typed || cleanKey(get(AI_KEY));
+  begin();
   try {
-    // 1. key format
-    let key = typedKey !== undefined ? typedKey : cleanKey(get(AI_KEY));
-    const model = typedModel || cleanModel(get(AI_MODEL)) || AI_DEFAULT_MODEL;
-    if (raw !== undefined) {
-      const removed = raw.length - typedKey.length;
-      if (!/^AIza[A-Za-z0-9_-]{30,}$/.test(key)) {
-        step("bad", "Формат ключа", key ? `Это не похоже на ключ Gemini: он начинается с <code>AIza</code> и длиной около 39 символов, а здесь ${key.length} симв., начало <code>${esc(key.slice(0, 4))}</code>. Скопируй ключ целиком ещё раз.` : "В поле нет ключа.");
-        return;
-      }
-      step("ok", "Формат ключа", `Ключ похож на ключ Gemini (${key.length} симв.).${removed ? ` Убрал лишние символы при вставке: ${removed} (пробелы, переносы строки или невидимые символы).` : ""}`);
-      put(AI_KEY, key); put(AI_MODEL, model === AI_DEFAULT_MODEL ? "" : model);
-      $("key").value = ""; showState();
-    } else if (!key) { step("bad", "Ключ", "Ключ не сохранён. Вставь его выше."); return; }
-    else step("ok", "Ключ", "Сохранённый ключ на месте.");
-
-    // 2. reach Google + key accepted: list the models this key can use
+    if (raw.trim()) {
+      if (!/^AIza[A-Za-z0-9_-]{30,}$/.test(typed)) { step("bad", "Формат ключа", `Ключ Gemini начинается с <code>AIza</code> и длиной около 39 символов, а здесь ${typed.length} симв., начало <code>${esc(typed.slice(0, 4))}</code>. Скопируй ключ целиком ещё раз.`); return; }
+      step("ok", "Формат ключа", `Ключ похож на ключ Gemini.${raw.length !== typed.length ? ` Убрал лишние символы при вставке: ${raw.length - typed.length}.` : ""}`);
+    } else if (!key) { step("bad", "Ключ", "Вставь ключ Gemini."); return; }
+    put(AI_PROV, "gemini"); put(AI_KEY, key); put(AI_MODEL, model === AI_DEFAULT_MODEL ? "" : model); $("key").value = ""; showState();
     const s2 = step("run", "Связь с Google и ключ", "проверяю…");
     let list;
-    try { list = await call("models?pageSize=1000", key); }
+    try { list = await jfetch(GEM + "models?pageSize=1000", { headers: { "x-goog-api-key": key } }); }
     catch (e) { setStep(s2, "bad", "Связь с Google", netHint(e)); return; }
-    if (!list.r.ok) { setStep(s2, "bad", "Ключ", explain(list, model)); return; }
+    if (!list.r.ok) { setStep(s2, "bad", "Ключ", gemExplain(list, model)); return; }
     const names = (list.data.models || []).filter(m => (m.supportedGenerationMethods || []).includes("generateContent")).map(m => m.name.replace(/^models\//, ""));
     setStep(s2, "ok", "Связь с Google и ключ", `Google принял ключ. Доступно моделей: ${names.length}.`);
     const flash = names.filter(n => /flash/.test(n) && !/image|tts|audio|live|embedding|preview|exp/.test(n)).sort().reverse();
     const picks = ["gemini-flash-latest", "gemini-flash-lite-latest", ...flash].filter((n, i, a) => a.indexOf(n) === i).slice(0, 10);
     $("models").innerHTML = picks.map(m => `<option value="${esc(m)}">`).join("");
-
-    // 3. a real test question with the chosen model
     const s3 = step("run", `Пробный вопрос модели ${esc(model)}`, "жду ответ…");
     let res;
-    try { res = await call(`models/${encodeURIComponent(model)}:generateContent`, key, { contents: [{ role: "user", parts: [{ text: "Как по-сербски «Привет! Как дела?»? Ответь одной короткой фразой латиницей, без пояснений." }] }] }); }
+    try { res = await jfetch(`${GEM}models/${encodeURIComponent(model)}:generateContent`, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: TEST_Q }] }] }) }); }
     catch (e) { setStep(s3, "bad", "Пробный вопрос", netHint(e)); return; }
-    if (!res.r.ok) {
-      setStep(s3, "bad", `Пробный вопрос модели ${esc(model)}`, explain(res, model));
-      if (res.r.status === 404 || res.r.status === 400) offerModels(picks);
-      return;
-    }
+    if (!res.r.ok) { setStep(s3, "bad", `Пробный вопрос модели ${esc(model)}`, gemExplain(res, model)); if (res.r.status === 404 || res.r.status === 400) offerModels(picks); return; }
     const cand = res.data.candidates && res.data.candidates[0];
     const text = ((cand && cand.content && cand.content.parts) || []).filter(p => !p.thought).map(p => p.text || "").join("").trim();
-    if (!text) { setStep(s3, "warn", "Пробный вопрос", `Модель ответила пустым текстом${cand && cand.finishReason ? ` (${esc(cand.finishReason)})` : ""}. Попробуй другую модель ниже.`); offerModels(picks); return; }
+    if (!text) { setStep(s3, "warn", "Пустой ответ", "Модель ответила без текста. Попробуй другую модель ниже."); offerModels(picks); return; }
     setStep(s3, "ok", `Модель ${esc(model)} отвечает`, `<span class="answer">${esc(text)}</span>`);
-    step("ok", "Всё готово", back && !$("back-quiz").hidden ? `Можно <a href="${esc(back)}">вернуться к тесту</a> и нажать «✨ Спросить ИИ».` : `Открой любой тест, ответь на вопрос и нажми «✨ Спросить ИИ».`);
-  } finally {
-    ["save", "test", "del"].forEach(id => $(id).disabled = false);
-  }
+    done();
+  } finally { end(); }
+});
+function gemExplain(res, model) {
+  const { r, msg, reason } = res, m = msg.toLowerCase();
+  if (/API_KEY_INVALID/.test(reason) || (r.status === 400 && /api key/.test(m))) return "Google не принял ключ: он неверный или удалён. Скопируй ключ в AI Studio ещё раз целиком." + raw_(res);
+  if (/location is not supported|user location/.test(m)) return "Google считает, что ты в стране, где Gemini API недоступен. Если включён VPN, выключи его или выбери другую страну. Или выбери вариант «Без ключа» выше." + raw_(res);
+  if (/API_KEY_HTTP_REFERRER_BLOCKED|referer|referrer/i.test(reason + m)) return "У ключа стоит ограничение по сайтам. В Google Cloud у этого ключа добавь сайт <code>srpski-trener.github.io/*</code> или сними ограничение." + raw_(res);
+  if (/SERVICE_DISABLED|has not been used|is disabled/i.test(reason + m)) return "Для проекта этого ключа не включён Gemini API. Проще всего создать новый ключ прямо в AI Studio." + raw_(res);
+  if (r.status === 403) return "Google отказал в доступе (403). Создай новый ключ в AI Studio." + raw_(res);
+  if (r.status === 404) return `Модель <code>${esc(model)}</code> не найдена. Выбери одну из доступных ниже.` + raw_(res);
+  if (r.status === 429) return "Слишком много запросов или закончился бесплатный лимит. Подожди минуту и проверь снова." + raw_(res);
+  return "Google вернул ошибку." + raw_(res);
 }
 function offerModels(picks) {
   if (!picks.length) return;
   $("pick").hidden = false;
   $("pick").innerHTML = `<span class="note">Выбрать модель и проверить:</span>` + picks.map(m => `<button type="button" class="chip" data-m="${esc(m)}">${esc(m)}</button>`).join("");
-  $("pick").querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => {
-    $("model").value = b.dataset.m; put(AI_MODEL, b.dataset.m === AI_DEFAULT_MODEL ? "" : b.dataset.m); showState(); runTest();
-  }));
+  $("pick").querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => { $("model").value = b.dataset.m; $("save").click(); }));
 }
+
+// --- shared: test question, step list, helpers ---
+const TEST_Q = "Как по-сербски «Привет! Как дела?»? Ответь одной короткой фразой латиницей, без пояснений.";
+let steps = [];
+function begin() { steps = []; $("diag").hidden = false; $("pick").hidden = true; document.querySelectorAll(".card .btn").forEach(b => b.disabled = true); }
+function end() { document.querySelectorAll(".card .btn").forEach(b => b.disabled = false); }
+function done() { step("ok", "Всё готово", backOk ? `Можно <a href="${esc(back)}">вернуться к тесту</a> и нажать «✨ Спросить ИИ».` : "Открой любой тест, ответь на вопрос и нажми «✨ Спросить ИИ»."); }
+function step(cls, title, body) { steps.push({ cls, title, body }); drawSteps(); $("diag").scrollIntoView({ block: "nearest", behavior: "smooth" }); return steps.length - 1; }
+function setStep(i, cls, title, body) { steps[i] = { cls, title, body }; drawSteps(); }
+function drawSteps() {
+  $("steps").innerHTML = steps.map(s => `<li class="step ${s.cls}"><span class="t">${s.cls === "ok" ? "✅" : s.cls === "bad" ? "❌" : s.cls === "warn" ? "⚠️" : "⏳"} ${s.title}</span>${s.body ? `<span>${s.body}</span>` : ""}</li>`).join("");
+}
+const netHint = e => `Браузер не смог отправить запрос: <code>${esc((e && e.name) || "Error")}: ${esc((e && e.message) || e)}</code>. Частые причины: блокировщик рекламы или «защита» в браузере, VPN, режим экономии трафика, нет интернета.`;
+async function jfetch(url, opt) {
+  const r = await fetch(url, opt);
+  const data = await r.json().catch(() => ({}));
+  const er = data.error || {};
+  return { r, data, msg: typeof er === "string" ? er : er.message || "", reason: (er.details || []).map(d => d.reason).filter(Boolean).join(" ") };
+}
+const raw_ = res => `<br><span class="note">Ответ сервиса: ${res.r.status} ${esc(res.msg)}</span>`;
+const answerOf = d => { const ch = d.choices && d.choices[0]; return String((ch && ch.message && ch.message.content) || "").replace(/<think>[\s\S]*?<\/think>/g, "").trim(); };
+
+showState();
+showProv(prov());
 
 (() => {
   const th = $("theme-tg");
