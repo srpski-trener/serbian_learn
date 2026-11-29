@@ -96,27 +96,35 @@ pre.code { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(-
   </section>
 
   <section class="card" id="sec-login">
-    <h2 id="login-title">Подключить Google Firebase</h2>
-    <div class="grid2">
-      <label for="fb-pid">Project ID
-        <input type="text" class="in" id="fb-pid" placeholder="srpski-trener-xxxxx" autocomplete="off" autocapitalize="off" spellcheck="false">
-      </label>
-      <label for="fb-key">Web API Key
-        <input type="text" class="in" id="fb-key" placeholder="AIza…" autocomplete="off" autocapitalize="off" spellcheck="false">
-      </label>
-    </div>
-    <p class="note">Подсказка: можно вставить весь блок <code>firebaseConfig</code> прямо в любое из этих двух полей — <code>projectId</code> и <code>apiKey</code> заполнятся сами.</p>
-    <label for="fb-email">Email
-      <input type="email" class="in" id="fb-email" placeholder="user@example.com" autocomplete="email" autocapitalize="off" spellcheck="false">
-    </label>
-    <label for="fb-pass">Пароль (от 6 символов)
-      <span class="key-row"><input type="password" class="in" id="fb-pass" placeholder="••••••" autocomplete="current-password"><button type="button" class="btn ghost show" data-for="fb-pass" aria-pressed="false">Показать</button></span>
-    </label>
+    <h2 id="login-title">Войти и синхронизировать</h2>
     <div class="row">
-      <button type="button" class="btn" id="btn-signin">Войти и синхронизировать</button>
-      <button type="button" class="btn ghost" id="btn-signup">Создать аккаунт (первый вход)</button>
+      <button type="button" class="btn" id="btn-google">🔵 Войти через Google</button>
     </div>
-    <p class="note">🔒 Данные хранятся в твоей базе Firestore под защитой твоего аккаунта. Секретные ключи ИИ (Gemini / OpenRouter) в облако не отправляются.</p>
+    <p class="note">На компьютере и телефоне достаточно выбрать свой Google-аккаунт — вводить пароль отдельно не нужно. Секретные ключи ИИ (Gemini / OpenRouter) в облако не отправляются.</p>
+    <details class="guide" id="alt-login">
+      <summary>Или войти по email и паролю / настройки проекта</summary>
+      <div class="g-body">
+        <div class="grid2">
+          <label for="fb-pid">Project ID
+            <input type="text" class="in" id="fb-pid" placeholder="srpski-trener-sync" autocomplete="off" autocapitalize="off" spellcheck="false">
+          </label>
+          <label for="fb-key">Web API Key
+            <input type="text" class="in" id="fb-key" placeholder="AIza…" autocomplete="off" autocapitalize="off" spellcheck="false">
+          </label>
+        </div>
+        <p class="note">Подсказка: можно вставить весь блок <code>firebaseConfig</code> прямо в любое из этих двух полей — <code>projectId</code> и <code>apiKey</code> заполнятся сами.</p>
+        <label for="fb-email">Email
+          <input type="email" class="in" id="fb-email" placeholder="user@example.com" autocomplete="email" autocapitalize="off" spellcheck="false">
+        </label>
+        <label for="fb-pass">Пароль (от 6 символов)
+          <span class="key-row"><input type="password" class="in" id="fb-pass" placeholder="••••••" autocomplete="current-password"><button type="button" class="btn ghost show" data-for="fb-pass" aria-pressed="false">Показать</button></span>
+        </label>
+        <div class="row">
+          <button type="button" class="btn" id="btn-signin">Войти по email</button>
+          <button type="button" class="btn ghost" id="btn-signup">Создать аккаунт</button>
+        </div>
+      </div>
+    </details>
   </section>
 
   <section class="card" id="diag" hidden>
@@ -130,7 +138,7 @@ pre.code { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(-
       <ol>
         <li>Открой <a href="https://console.firebase.google.com/" target="_blank" rel="noopener">console.firebase.google.com</a> и войди через Google. Нажми <b>Create a project</b> (бесплатный план <b>Spark</b>, карту привязывать не нужно).</li>
         <li>На главной странице проекта нажми иконку <b>Web (&lt;/&gt;)</b>, введи любое имя (например, <code>web</code>) и скопируй из <code>firebaseConfig</code> значения <code>projectId</code> и <code>apiKey</code> (или весь фрагмент целиком).</li>
-        <li>Слева открой <b>Build → Authentication → Get started → Sign-in method</b> и включи <b>Email/Password</b>.</li>
+        <li>Слева открой <b>Build → Authentication → Get started → Sign-in method</b> и включи <b>Google</b> (и при желании <b>Email/Password</b>). В <b>Authentication → Settings → Authorized domains</b> добавь домен сайта (<code>srpski-trener.github.io</code>).</li>
         <li>Слева открой <b>Build → Firestore Database → Create database</b> (регион ближе к Сербии: <code>eur3</code> или <code>europe-west3</code>, выбери <i>Production mode</i>).</li>
         <li>Открой вкладку <b>Rules</b> в Firestore и вставь эти правила (они разрешают доступ только твоему аккаунту), затем нажми <b>Publish</b>:</li>
       </ol>
@@ -226,18 +234,85 @@ function renderState() {
 
 function explainFbErr(e) {
   const c = String((e && (e.code || e.message)) || e || "");
+  if (/auth\/unauthorized-domain/i.test(c)) return `Домен <code>${esc(location.hostname || "localhost")}</code> ещё не добавлен в Firebase. Открой Authentication → Settings → Authorized domains и добавь <code>${esc(location.hostname || "localhost")}</code>.`;
+  if (/auth\/popup-closed-by-user/i.test(c)) return "Окно входа Google было закрыто до завершения. Нажми кнопку ещё раз.";
+  if (/auth\/popup-blocked/i.test(c)) return "Браузер заблокировал всплывающее окно Google. Разреши всплывающие окна для сайта или войди по email и паролю ниже.";
+  if (/auth\/operation-not-allowed|OPERATION_NOT_ALLOWED/i.test(c)) return "Этот способ входа не включён в Firebase. Открой Build → Authentication → Sign-in method и включи Google (или Email/Password).";
   if (/API_KEY_INVALID/i.test(c)) return "Неверный Web API Key. Проверь поле <code>apiKey</code> в настройках Firebase.";
-  if (/OPERATION_NOT_ALLOWED/i.test(c)) return "В Firebase не включён вход по Email/Password. Открой Build → Authentication → Sign-in method и включи его.";
-  if (/ADMIN_ONLY_OPERATION/i.test(c)) return "Регистрация новых пользователей отключена в настройках Firebase. Используй кнопку «Войти и синхронизировать».";
-  if (/EMAIL_EXISTS/i.test(c)) return "Аккаунт с этим email уже существует — нажми «Войти и синхронизировать».";
+  if (/ADMIN_ONLY_OPERATION/i.test(c)) return "Регистрация новых пользователей отключена в настройках Firebase. Используй вход.";
+  if (/EMAIL_EXISTS/i.test(c)) return "Аккаунт с этим email уже существует — нажми «Войти по email».";
   if (/EMAIL_NOT_FOUND|USER_NOT_FOUND/i.test(c)) return "Пользователь с таким email не найден. Если заходишь впервые, нажми «Создать аккаунт».";
-  if (/INVALID_PASSWORD|INVALID_LOGIN_CREDENTIALS/i.test(c)) return "Неверный email или пароль. Если аккаунта ещё нет, нажми «Создать аккаунт».";
+  if (/INVALID_PASSWORD|INVALID_LOGIN_CREDENTIALS/i.test(c)) return "Неверный email или пароль.";
   if (/WEAK_PASSWORD/i.test(c)) return "Слишком короткий пароль: нужно минимум 6 символов.";
   if (/TOO_MANY_ATTEMPTS_TRY_LATER/i.test(c)) return "Слишком много неудачных попыток входа. Подожди несколько минут.";
   if (/PERMISSION_DENIED|Missing or insufficient permissions/i.test(c) || (e && e.status === 403)) return "Firestore запретил доступ (403). Проверь вкладку Firestore → Rules — вставь правила из инструкции ниже и нажми Publish.";
   if (/NOT_FOUND|does not exist/i.test(c) || (e && e.status === 404)) return "База Firestore ещё не создана в этом проекте. Открой Build → Firestore Database → Create database.";
-  if (/Failed to fetch|NetworkError/i.test(c)) return "Нет связи с сервером Google. Проверь интернет, VPN или блокировщик рекламы.";
+  if (/Failed to fetch|NetworkError|network-request-failed/i.test(c)) return "Нет связи с сервером Google. Проверь интернет, VPN или блокировщик рекламы.";
   return `Ошибка Firebase: <code>${esc(c)}</code>`;
+}
+
+// Preload Firebase Auth ESM SDK so signInWithPopup opens synchronously on click (prevents popup blockers)
+let fbSdk = null, fbSdkPromise = null;
+function preloadFbSdk() {
+  if (!fbSdkPromise) {
+    fbSdkPromise = Promise.all([
+      import("https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js"),
+      import("https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js")
+    ]).then(mods => (fbSdk = { app: mods[0], auth: mods[1] })).catch(() => null);
+  }
+  return fbSdkPromise;
+}
+preloadFbSdk();
+
+async function googleAuthAndSync() {
+  const pid = $("fb-pid").value.trim() || SrpskiSync.getConfig().projectId;
+  const key = $("fb-key").value.trim() || SrpskiSync.getConfig().apiKey;
+  if (!pid || !key) {
+    begin();
+    step("bad", "Настройки проекта", "Укажи <code>Project ID</code> и <code>Web API Key</code> в блоке ниже.");
+    end(); return;
+  }
+  if (!fbSdk) await preloadFbSdk();
+  if (!fbSdk) {
+    begin();
+    step("bad", "Загрузка модуля Google", "Не удалось загрузить модуль входа Google (проверь интернет или блокировщик) или войди по email и паролю ниже.");
+    end(); return;
+  }
+  SrpskiSync.setConfig(pid, key);
+  const { initializeApp, getApps } = fbSdk.app;
+  const { getAuth, GoogleAuthProvider, signInWithPopup } = fbSdk.auth;
+  const appName = "sync-" + pid;
+  const app = getApps().find(a => a.name === appName) || initializeApp({ apiKey: key, authDomain: `${pid}.firebaseapp.com`, projectId: pid }, appName);
+  let cred;
+  begin();
+  const s1 = step("run", "Вход через Google", "подтверди вход во всплывающем окне…");
+  try {
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
+    cred = await signInWithPopup(getAuth(app), provider);
+    const u = cred.user;
+    const idToken = await u.getIdToken();
+    const refreshToken = u.refreshToken || (u.stsTokenManager && u.stsTokenManager.refreshToken) || (cred._tokenResponse && cred._tokenResponse.refreshToken) || "";
+    const exp = (u.stsTokenManager && Number(u.stsTokenManager.expirationTime)) || (Date.now() + 3500 * 1000);
+    SrpskiSync.saveAuth({ uid: u.uid, email: u.email || "Google", idToken, refreshToken, exp });
+    setStep(s1, "ok", "Вход выполнен", `Аккаунт Google: <code>${esc(u.email || u.uid)}</code>.`);
+  } catch (e) {
+    setStep(s1, "bad", "Ошибка входа через Google", explainFbErr(e));
+    end(); return;
+  }
+  const s2 = step("run", "Синхронизация с Cloud Firestore", "обмениваюсь данными…");
+  try {
+    const res = await SrpskiSync.syncNow("auto");
+    const msg = res.action === "pushed" ? "Локальный прогресс и словарь отправлены в облако."
+      : res.action === "pulled" ? "Прогресс и словарь загружены из облака."
+      : res.action === "merged" ? "Данные объединены между устройством и облаком."
+      : "База подключена, данные уже актуальны.";
+    setStep(s2, "ok", "Синхронизация завершена", msg + " " + describeLocal());
+    renderState();
+    step("ok", "Всё готово", backOk ? `Можно <a href="${esc(back)}">вернуться к тесту</a> — дальше всё сохраняется автоматически.` : `Открой <a href="index.html">главную страницу</a> — дальше всё синхронизируется автоматически.`);
+  } catch (e) {
+    setStep(s2, "bad", "Ошибка Firestore", explainFbErr(e));
+  } finally { end(); }
 }
 
 async function authAndSync(isSignUp) {
@@ -290,6 +365,7 @@ async function runSyncAction(mode, title) {
   } finally { end(); }
 }
 
+$("btn-google").addEventListener("click", googleAuthAndSync);
 $("btn-signin").addEventListener("click", () => authAndSync(false));
 $("btn-signup").addEventListener("click", () => authAndSync(true));
 $("btn-sync").addEventListener("click", () => runSyncAction("auto", "Синхронизация"));

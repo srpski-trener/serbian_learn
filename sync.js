@@ -3,7 +3,7 @@
    Secret AI API keys (srpski-ai-key, srpski-ai-or-key) stay strictly local in this browser. */
 (() => {
   // Optional built-in Firebase web config (safe to publish when Firestore Security Rules restrict access to request.auth.uid == userId)
-  const DEFAULT_CFG = { projectId: "", apiKey: "" };
+  const DEFAULT_CFG = { projectId: "srpski-trener-sync", apiKey: "AIzaSyCVHC1gJkiVPy98FXiHKaFrD9W-eEOEn4M" };
 
   const CFG_KEY = "srpski-sync-cfg";
   const AUTH_KEY = "srpski-sync-auth";
@@ -386,6 +386,7 @@
     getConfig,
     setConfig,
     getAuth,
+    saveAuth: setAuth,
     signOut() { setAuth(null); lsDel(ERR_KEY); updateHeaderBadge(); },
     isConnected,
     signIn,
