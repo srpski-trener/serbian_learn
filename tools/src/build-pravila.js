@@ -25,6 +25,9 @@ const QA_LOK = `<div class="qa" data-part="lok"><h4>Почему «u školi», �
 <p>Вопрос «где?» после <b>u</b><span class="trn in"> (в)</span> и <b>na</b><span class="trn in"> (на)</span> требует местного падежа. У женского рода на -a он кончается на <b>-i</b>: <b>škola → u školi</b><span class="trn in"> (в школе)</span>, <b>prodavnica → u prodavnici</b><span class="trn in"> (в магазине)</span>, <b>kuhinja → u kuhinji</b><span class="trn in"> (на кухне)</span>. А <b>škole</b> — это «школы» или «из школы» (<b>iz škole</b>), поэтому «u škole» не бывает.</p>
 <p>Род смотрим по сербскому слову: <b>prodavnica</b><span class="trn in"> (магазин)</span> на -a, значит женский род, хотя русский «магазин» мужской. Так же <b>banka</b><span class="trn in"> (банк)</span>, <b>pijaca</b><span class="trn in"> (рынок)</span>.</p>
 <p>В <b>u banci</b><span class="trn in"> (в банке)</span> есть ещё одна замена: перед -i звук k становится c, иначе трудно выговорить. Так же g → z, h → s: <b>ruka → u ruci</b><span class="trn in"> (в руке)</span>, <b>knjiga → u knjizi</b><span class="trn in"> (в книге)</span>, <b>apoteka → u apoteci</b><span class="trn in"> (в аптеке)</span>.</p></div>`;
+const QA_FUT = `<div class="qa"><h4>Чем отличаются «Ja ću čitati», «Čitaću» и «Ja ću da čitam»?</h4>
+<p>Значат одно и то же: «я буду читать». <b>Ja ću čitati</b><span class="trn in"> (я буду читать)</span> — нейтральный вариант, им можно говорить всегда. <b>Čitaću</b><span class="trn in"> (буду читать)</span> — местоимения нет, глагол встаёт первым, теряет -ti, и ću прирастает к нему; в живой речи это самый частый вариант. <b>Ja ću da čitam</b><span class="trn in"> (я буду читать)</span> — после da глагол в настоящем времени; так говорят в Сербии, в Хорватии и Боснии — нет.</p>
+<p>Есть ещё <b>budem čitao</b>, но только после <b>kad</b><span class="trn in"> (когда)</span> и <b>ako</b><span class="trn in"> (если)</span>: <b>Ako budem imao vremena, čitaću</b><span class="trn in"> (если будет время, почитаю)</span>.</p></div>`;
 const SECTIONS = [
   ["biti", "Глагол biti (быть)", body("biti-quiz.html") + `<p>Полная схема со всеми временами и примерами: <a href="gramatika.html#biti">«Грамматика» → глагол biti</a>.</p>` + QA_DRAGO, "biti-quiz.html"],
   ["glagoli", "Глаголы по лицам", body("glagoli-quiz.html") + QA_RADE, "glagoli-quiz.html"],
@@ -32,6 +35,7 @@ const SECTIONS = [
   ["padezi", "Падежи: местоимения и «где?»", body("padezi-quiz.html") + QA_LOK, "padezi-quiz.html"],
   ["obrasci", "По образцу", body("obrasci-quiz.html"), "obrasci-quiz.html"],
   ["se", "Возвратные глаголы с se", body("se-quiz.html"), "se-quiz.html"],
+  ["futur", "Будущее время", body("futur-quiz.html") + QA_FUT, "futur-quiz.html"],
   ["red", "Порядок слов", body("red-quiz.html"), "red-quiz.html"],
   ["brojevi", "Числа, даты и деньги", body("brojevi-quiz.html"), "brojevi-quiz.html"],
   ["pisanje", "Правописание", body("pisanje-quiz.html"), "pisanje-quiz.html"]

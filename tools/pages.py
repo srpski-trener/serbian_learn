@@ -16,6 +16,7 @@ QUIZZES = {
     "red": "red-quiz.html",
     "pisanje": "pisanje-quiz.html",
     "brojevi": "brojevi-quiz.html",
+    "futur": "futur-quiz.html",
 }
 MIX = "mix-quiz.html"  # all quizzes mixed, generated
 
@@ -41,6 +42,7 @@ GENERATED = {
     "red-quiz.html": "build-quizzes.js",
     "pisanje-quiz.html": "build-quizzes.js",
     "brojevi-quiz.html": "build-quizzes.js",
+    "futur-quiz.html": "build-quizzes.js",
     "mix-quiz.html": "build-quizzes.js",
     "pravila.html": "build-pravila.js",
     "ucebnik.html": "build-ucebnik.js",
