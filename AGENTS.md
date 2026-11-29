@@ -34,6 +34,7 @@
 | `tools/check.py` | **Проверка согласованности** всего сайта. Запускать после каждого изменения. | — |
 | `tools/src/` | Исходники генераторов: `build-*.js`, `*-items.js` (вопросы тестов), `pd_cheat.html` (шпаргалка падежей). | вручную |
 | `skills/` | Пошаговые инструкции (skills) под типовые задачи — см. раздел 6. | вручную |
+| `docs/` | `review-and-ideas-antigravity.md` — аудит и идеи Antigravity со статусами; `market-research.md` — рынок, конкуренты, монетизация. | вручную |
 | `CLAUDE.md`, `GEMINI.md`, `AGENT.md`, `.agent/rules/project.md` | Короткие указатели на этот файл для разных инструментов. | вручную |
 | `.claude/skills/`, `.agent/skills/` | Копии `skills/` для Claude Code и Antigravity. **Не править**: `python3 tools/sync_skills.py`. | генерируются |
 
@@ -49,6 +50,8 @@ python3 tools/build.py --bundle  # + dist/srpski-trener.html, только ко�
 python3 tools/check.py      # проверить, что всё согласовано (0 errors = можно публиковать)
 python3 tools/sync_skills.py  # после правки skills/
 ```
+
+После любого изменения — проверить **все** доки (`README.md`, `AGENTS.md`, `skills/`, `docs/*.md`) по разделу «Документация» в `skills/serbian-consistency-check/SKILL.md`. До правки сообщить владельцу, что будешь менять; в итоге перечислить каждый документ: изменён (что именно) или проверен без изменений.
 
 Посмотреть сайт локально: `python3 -m http.server 8000` в корне и открыть <http://localhost:8000/>.
 Открывать файлы через `http://`, а не `file://`: только так у страниц общий `localStorage` (словарь, прогресс).
@@ -165,5 +168,5 @@ STRESS: номер ударного слога; 1–2-сложные слова 
 1. `python3 tools/build.py`
 2. `python3 tools/check.py` → **0 errors**. Предупреждения (WARN) прочитать: если они про твоё изменение — исправить.
 3. Пройти ручной чек-лист из [`skills/serbian-consistency-check/SKILL.md`](skills/serbian-consistency-check/SKILL.md) (то, что скрипт не видит: смысл, переводы, вид на телефоне).
-4. Обновить `README.md` (список страниц и число вопросов) и этот файл, если поменялась структура или правила.
+4. Проверить **все** доки (`README.md`, `AGENTS.md`, указатели `CLAUDE.md`/`GEMINI.md`/`AGENT.md`/`.agent/rules/project.md`, все `skills/*/SKILL.md`, все `docs/*.md`) по разделу «Документация» в [`skills/serbian-consistency-check/SKILL.md`](skills/serbian-consistency-check/SKILL.md); до правки сообщить владельцу, что будешь менять, а в итоге отчитаться по каждому документу.
 5. Коммит в отдельную ветку и Pull Request в `main` (см. `serbian-publish`). Формат сообщения коммита для любого ИИ-агента: `app: <приложение [версия]>, model: <модель>, <описание изменений>` (например, `app: Antigravity, model: Gemini 4 Argon (Medium), Add future tense quiz`). Владелец сам решает, когда мёржить.
