@@ -43,10 +43,16 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
     except SystemExit as e:
         err(f"build failed: {e}")
 
-# 3. Navigation: every page has '← Все тесты' to index.html; index links every page
+# 3. Navigation: every page has '← Все тесты' to index.html; index links every page; sync.js included everywhere
 for p, s in html.items():
     if p != "index.html" and not re.search(r'href="index\.html"[^>]*>← Все тесты', s):
         err(f"{p}: no '← Все тесты' link to index.html")
+if not (ROOT / "sync.js").exists():
+    err("sync.js: missing in repo root")
+else:
+    for p, s in html.items():
+        if '<script src="sync.js"></script>' not in s:
+            err(f"{p}: missing <script src=\"sync.js\"></script>")
 idx = html.get("index.html", "")
 for p in present:
     if p != "index.html" and p not in idx:
@@ -206,7 +212,7 @@ except Exception as e:  # noqa: BLE001
 # 9. Privacy: the owner's GitHub nick and e-mail addresses never go into public files.
 #    The nick is stored only as a SHA-256 hash so that this file does not reveal it.
 PRIVATE = {"9126aa9fb2e302d789024fef0cd956389c8207470f020e860fe201bd27586470"}
-for f in list(ROOT.glob("*.html")) + list(ROOT.glob("*.md")) + list((ROOT / "tools").rglob("*")) + list((ROOT / "skills").rglob("*")):
+for f in list(ROOT.glob("*.html")) + list(ROOT.glob("*.js")) + list(ROOT.glob("*.md")) + list((ROOT / "tools").rglob("*")) + list((ROOT / "skills").rglob("*")):
     if f.is_file():
         t = f.read_text(encoding="utf-8", errors="ignore")
         if any(hashlib.sha256(w.lower().encode()).hexdigest() in PRIVATE for w in set(re.findall(r"\w+", t))) \

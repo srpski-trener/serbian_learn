@@ -121,6 +121,7 @@ function mark() {
 }
 addEventListener("scroll", mark, { passive: true }); mark();
 }
-</script>`;
+</script>
+<script src="sync.js"></script>`;
 fs.writeFileSync(D + "pravila.html", page);
 console.log(page.length);

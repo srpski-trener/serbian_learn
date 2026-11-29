@@ -29,6 +29,7 @@ HANDWRITTEN = [
     "padezi.html",
     "padezi-tablica.html",
     "ai.html",  # settings for «Спросить ИИ» (Gemini key + model, connection test)
+    "sync.html",  # settings for Firebase cloud sync (progress, dictionary, theme, AI prefs)
 ]
 
 # Written by the builders in tools/src. Never edit these by hand: the next build overwrites them.
@@ -54,6 +55,6 @@ LEX_PAGES = ["biti-quiz.html", "glagoli-quiz.html", "recnik.html"] + sorted(
     p for p, b in GENERATED.items() if b == "build-quizzes.js")
 
 # Pages the builders and the bundle work with in "unwrapped" form (see build.py).
-WRAPPED = [p for p in HANDWRITTEN + list(GENERATED) if p not in ("index.html", "padezi.html", "padezi-tablica.html", "ai.html")]
+WRAPPED = [p for p in HANDWRITTEN + list(GENERATED) if p not in ("index.html", "padezi.html", "padezi-tablica.html", "ai.html", "sync.html")]
 
 ALL_PAGES = HANDWRITTEN + list(GENERATED)

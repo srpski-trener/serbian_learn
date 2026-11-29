@@ -327,10 +327,14 @@ function setWhere(t) { document.getElementById("where").textContent = t; }
 function initStore() {
   store = localStore;
   store.load();
-  setWhere("Слова хранятся в этом браузере. Чтобы перенести слова на другое устройство, используй блок внизу.");
+  const refreshWhere = () => setWhere(window.SrpskiSync && SrpskiSync.isConnected()
+    ? "Слова синхронизируются с твоей базой Google Firebase и сохраняются в этом браузере."
+    : "Слова хранятся в этом браузере. Чтобы синхронизировать их между устройствами, подключи облако на главной или используй блок внизу.");
+  refreshWhere();
   renderAll();
-  // words added from a quiz in another tab
+  // words added from a quiz in another tab or cloud sync
   window.addEventListener("storage", e => { if (e.key === LKEY) { store.load(); renderAll(); } });
+  window.addEventListener("srpski-sync", () => { store.load(); refreshWhere(); renderAll(); });
 }
 
 // ---------- words tab ----------
@@ -1007,6 +1011,7 @@ initStore();
   });
 })();
 </script>
+<script src="sync.js"></script>
 
 </body>
 </html>

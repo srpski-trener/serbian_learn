@@ -71,8 +71,12 @@ NAV = ('<script>document.addEventListener("click",function(e){var a=e.target.clo
 def bundle(root=ROOT, out=ROOT / "dist" / "srpski-trener.html"):
     """One offline HTML file with every page inside (iframe srcdoc + #hash routing)."""
     pages = {}
+    sync_path = Path(root) / "sync.js"
+    sync_js = sync_path.read_text(encoding="utf-8").replace("</script", "<\\/script") if sync_path.exists() else ""
     for p in ["index.html"] + [x for x in S.ALL_PAGES if x != "index.html"]:
         s = (Path(root) / p).read_text(encoding="utf-8")
+        if sync_js:
+            s = s.replace('<script src="sync.js"></script>', f"<script>{sync_js}</script>")
         pages[p[:-5]] = s.replace("</body>", NAV + "\n</body>", 1)
     data = json.dumps(pages, ensure_ascii=False).replace("</", "<\\/")
     html = (Path(__file__).resolve().parent / "bundle-template.html").read_text(encoding="utf-8").replace("/*PAGES*/{}", data)

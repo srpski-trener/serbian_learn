@@ -122,6 +122,7 @@ td a { display: block; font-weight: 700; color: var(--accent); }
     sync();
   });
 })();
-</script>`;
+</script>
+<script src="sync.js"></script>`;
 fs.writeFileSync(D + "ucebnik.html", page);
 console.log(page.length);

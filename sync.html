@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Облако и синхронизация — Srpski trener</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Alegreya:wght@600;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+:root {
+  --bg: #f3f5f8; --surface: #ffffff; --ink: #1b2433; --muted: #5c6878; --line: #d9dfe8;
+  --accent: #1f4e8c; --accent-soft: #e3ecf8; --good: #1d7a4a; --good-soft: #e2f3ea; --bad: #b23a2a; --bad-soft: #f9e6e2; --warm: #8a6410; --warm-soft: #fbf1d9;
+  --display: "Alegreya", Georgia, serif; --body: "Alegreya Sans", "Segoe UI", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11161e; --surface: #1a212c; --ink: #e6ebf2; --muted: #9aa6b6; --line: #2c3645;
+    --accent: #7fa8e6; --accent-soft: #1f2d42; --good: #5cc48c; --good-soft: #17301f; --bad: #ee8a7a; --bad-soft: #3a1f1b; --warm: #d9b45a; --warm-soft: #2e2716;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11161e; --surface: #1a212c; --ink: #e6ebf2; --muted: #9aa6b6; --line: #2c3645;
+  --accent: #7fa8e6; --accent-soft: #1f2d42; --good: #5cc48c; --good-soft: #17301f; --bad: #ee8a7a; --bad-soft: #3a1f1b; --warm: #d9b45a; --warm-soft: #2e2716;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.45;
+  padding: 24px max(16px, env(safe-area-inset-right, 0px)) 48px max(16px, env(safe-area-inset-left, 0px)); }
+.wrap { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+h1 { font-family: var(--display); font-size: 2rem; margin: 0; line-height: 1.15; }
+h2 { font-family: var(--display); font-size: 1.3rem; margin: 0; }
+p { margin: 0; }
+a { color: var(--accent); }
+.top-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.back { font-weight: 700; color: var(--accent); text-decoration: none; font-size: 0.95rem; padding: 10px 8px; margin: -10px 0 -10px -8px; }
+.back:hover { text-decoration: underline; }
+.theme-tg { font: inherit; font-size: 1rem; line-height: 1; width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.theme-tg:hover { border-color: var(--accent); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+ol, ul.bullets { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 5px; }
+label { display: flex; flex-direction: column; gap: 5px; font-weight: 700; font-size: 0.9rem; color: var(--muted); }
+.in { font: inherit; font-family: var(--mono); font-size: 0.92rem; width: 100%; min-height: 44px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); }
+.in:focus { outline: 2px solid var(--accent); border-color: var(--accent); background: var(--surface); }
+.key-row { display: flex; gap: 8px; }
+.key-row .in { flex: 1; min-width: 0; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.btn { font: inherit; font-weight: 700; min-height: 44px; padding: 10px 18px; border-radius: 10px; border: none; cursor: pointer; background: var(--accent); color: var(--surface); text-decoration: none; display: inline-flex; align-items: center; }
+.btn.ghost { background: transparent; color: var(--accent); border: 1.5px solid var(--accent); }
+.btn.danger { background: transparent; color: var(--bad); border: 1.5px solid var(--bad); }
+.btn:disabled { opacity: 0.6; cursor: default; }
+.btn:focus-visible, .in:focus-visible, summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.state { font-size: 0.95rem; }
+.state b { font-family: var(--mono); font-weight: 500; }
+.note { font-size: 0.85rem; color: var(--muted); }
+.note code, .card code { font-family: var(--mono); font-size: 0.86em; }
+.steps { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.step { border-radius: 10px; padding: 10px 12px; background: var(--bg); border-left: 4px solid var(--line); display: flex; flex-direction: column; gap: 4px; overflow-wrap: anywhere; }
+.step .t { font-weight: 700; }
+.step.ok { background: var(--good-soft); border-left-color: var(--good); }
+.step.bad { background: var(--bad-soft); border-left-color: var(--bad); }
+.step.warn { background: var(--warm-soft); border-left-color: var(--warm); }
+.step.run { color: var(--muted); font-style: italic; }
+details.guide { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; }
+details.guide summary { cursor: pointer; font-weight: 700; color: var(--accent); list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+details.guide summary::-webkit-details-marker { display: none; }
+details.guide summary::after { content: "▾"; font-size: 1rem; }
+details.guide[open] summary::after { content: "▴"; }
+details.guide .g-body { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+pre.code { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); font-family: var(--mono); font-size: 0.82rem; overflow-x: auto; line-height: 1.4; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 560px) { .grid2 { grid-template-columns: 1fr; } }
+[hidden] { display: none !important; }
+</style>
+<body>
+<div class="wrap">
+  <div class="top-row">
+    <a class="back" href="index.html">← Все тесты</a>
+    <button type="button" class="theme-tg" id="theme-tg" aria-label="Переключить тему" title="Светлая / тёмная тема">🌙</button>
+  </div>
+  <a class="back" id="back-quiz" href="index.html" hidden>← Вернуться к тесту</a>
+  <h1>Облако и синхронизация</h1>
+  <p>Сохраняй прогресс всех тестов, личный словарь, тему оформления, ударения, алфавит и выбранную модель ИИ в своей бесплатной базе <b>Google Firebase</b>, чтобы учиться с компьютера и телефона.</p>
+  <p class="state" id="state"></p>
+
+  <section class="card" id="sec-connected" hidden>
+    <h2>Аккаунт подключён</h2>
+    <p class="note" id="sync-summary"></p>
+    <div class="row">
+      <button type="button" class="btn" id="btn-sync">🔄 Синхронизировать сейчас</button>
+      <button type="button" class="btn ghost" id="btn-push">☁️ Отправить в облако</button>
+      <button type="button" class="btn ghost" id="btn-pull">📥 Загрузить из облака</button>
+      <button type="button" class="btn danger" id="btn-out">Выйти</button>
+    </div>
+    <p class="note">🔒 Синхронизируется всё, <b>кроме секретных API-ключей</b> (Gemini и OpenRouter): ключи остаются только в этом браузере.</p>
+  </section>
+
+  <section class="card" id="sec-login">
+    <h2 id="login-title">Подключить Google Firebase</h2>
+    <div class="grid2">
+      <label for="fb-pid">Project ID
+        <input type="text" class="in" id="fb-pid" placeholder="srpski-trener-xxxxx" autocomplete="off" autocapitalize="off" spellcheck="false">
+      </label>
+      <label for="fb-key">Web API Key
+        <input type="text" class="in" id="fb-key" placeholder="AIza…" autocomplete="off" autocapitalize="off" spellcheck="false">
+      </label>
+    </div>
+    <p class="note">Подсказка: можно вставить весь блок <code>firebaseConfig</code> прямо в любое из этих двух полей — <code>projectId</code> и <code>apiKey</code> заполнятся сами.</p>
+    <label for="fb-email">Email
+      <input type="email" class="in" id="fb-email" placeholder="user@example.com" autocomplete="email" autocapitalize="off" spellcheck="false">
+    </label>
+    <label for="fb-pass">Пароль (от 6 символов)
+      <span class="key-row"><input type="password" class="in" id="fb-pass" placeholder="••••••" autocomplete="current-password"><button type="button" class="btn ghost show" data-for="fb-pass" aria-pressed="false">Показать</button></span>
+    </label>
+    <div class="row">
+      <button type="button" class="btn" id="btn-signin">Войти и синхронизировать</button>
+      <button type="button" class="btn ghost" id="btn-signup">Создать аккаунт (первый вход)</button>
+    </div>
+    <p class="note">🔒 Данные хранятся в твоей базе Firestore под защитой твоего аккаунта. Секретные ключи ИИ (Gemini / OpenRouter) в облако не отправляются.</p>
+  </section>
+
+  <section class="card" id="diag" hidden>
+    <h2>Проверка подключения</h2>
+    <ul class="steps" id="steps"></ul>
+  </section>
+
+  <details class="guide" id="guide">
+    <summary>Как создать бесплатную базу в Google Firebase за 2 минуты</summary>
+    <div class="g-body">
+      <ol>
+        <li>Открой <a href="https://console.firebase.google.com/" target="_blank" rel="noopener">console.firebase.google.com</a> и войди через Google. Нажми <b>Create a project</b> (бесплатный план <b>Spark</b>, карту привязывать не нужно).</li>
+        <li>На главной странице проекта нажми иконку <b>Web (&lt;/&gt;)</b>, введи любое имя (например, <code>web</code>) и скопируй из <code>firebaseConfig</code> значения <code>projectId</code> и <code>apiKey</code> (или весь фрагмент целиком).</li>
+        <li>Слева открой <b>Build → Authentication → Get started → Sign-in method</b> и включи <b>Email/Password</b>.</li>
+        <li>Слева открой <b>Build → Firestore Database → Create database</b> (регион ближе к Сербии: <code>eur3</code> или <code>europe-west3</code>, выбери <i>Production mode</i>).</li>
+        <li>Открой вкладку <b>Rules</b> в Firestore и вставь эти правила (они разрешают доступ только твоему аккаунту), затем нажми <b>Publish</b>:</li>
+      </ol>
+      <pre class="code" id="rules-code">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}</pre>
+      <div class="row"><button type="button" class="btn ghost" id="copy-rules">Скопировать правила Firestore</button><span class="note" id="copy-note"></span></div>
+      <p class="note">После первого входа кнопкой «Создать аккаунт» можешь в Firebase Console (Authentication → Settings → User actions) отключить регистрацию новых пользователей, чтобы никто кроме тебя не мог завести аккаунт в этом проекте.</p>
+    </div>
+  </details>
+</div>
+
+<script src="sync.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+const back = new URLSearchParams(location.search).get("back");
+const backOk = back && /^[a-z0-9-]+\.html$/.test(back) && back !== "index.html";
+if (backOk) { $("back-quiz").href = back; $("back-quiz").hidden = false; }
+
+document.querySelectorAll(".show").forEach(b => b.addEventListener("click", () => {
+  const i = $(b.dataset.for), on = i.type === "password";
+  i.type = on ? "text" : "password"; b.textContent = on ? "Скрыть" : "Показать"; b.setAttribute("aria-pressed", on);
+}));
+
+// Smart paste: extract projectId and apiKey if full firebaseConfig snippet is pasted
+function tryExtractConfig(raw) {
+  const k = raw.match(/apiKey\s*:\s*["']([^"']+)["']/);
+  const p = raw.match(/projectId\s*:\s*["']([^"']+)["']/);
+  if (k || p) {
+    if (p) $("fb-pid").value = p[1].trim();
+    if (k) $("fb-key").value = k[1].trim();
+    return true;
+  }
+  return false;
+}
+["fb-pid", "fb-key"].forEach(id => $(id).addEventListener("paste", e => {
+  const txt = (e.clipboardData || window.clipboardData)?.getData("text") || "";
+  if (/apiKey\s*:|projectId\s*:/.test(txt)) {
+    e.preventDefault();
+    tryExtractConfig(txt);
+  }
+}));
+
+$("copy-rules").addEventListener("click", () => {
+  const txt = $("rules-code").textContent;
+  navigator.clipboard?.writeText(txt).then(
+    () => { $("copy-note").textContent = "Скопировано!"; setTimeout(() => $("copy-note").textContent = "", 2500); },
+    () => { $("copy-note").textContent = "Выдели текст правил выше и скопируй вручную."; }
+  );
+});
+
+let steps = [];
+function begin() { steps = []; $("diag").hidden = false; document.querySelectorAll(".card .btn").forEach(b => b.disabled = true); }
+function end() { document.querySelectorAll(".card .btn").forEach(b => b.disabled = false); }
+function step(cls, title, body) { steps.push({ cls, title, body }); drawSteps(); $("diag").scrollIntoView({ block: "nearest", behavior: "smooth" }); return steps.length - 1; }
+function setStep(i, cls, title, body) { steps[i] = { cls, title, body }; drawSteps(); }
+function drawSteps() {
+  $("steps").innerHTML = steps.map(s => `<li class="step ${s.cls}"><span class="t">${s.cls === "ok" ? "✅" : s.cls === "bad" ? "❌" : s.cls === "warn" ? "⚠️" : "⏳"} ${s.title}</span>${s.body ? `<span>${s.body}</span>` : ""}</li>`).join("");
+}
+
+function describeLocal() {
+  const data = SrpskiSync.collectLocal();
+  const keys = Object.keys(data);
+  let words = 0;
+  try { words = JSON.parse(data["srpski-recnik-words"] || "[]").length || 0; } catch (e) {}
+  return `Локально сохранено: ключей <b>${keys.length}</b>, слов в словаре <b>${words}</b>.`;
+}
+
+function renderState() {
+  const st = SrpskiSync.status();
+  if (st.cfg.projectId) $("fb-pid").value = st.cfg.projectId;
+  if (st.cfg.apiKey) $("fb-key").value = st.cfg.apiKey;
+  if (st.auth && st.auth.email) $("fb-email").value = st.auth.email;
+
+  $("sec-connected").hidden = !st.connected;
+  $("sec-login").hidden = st.connected;
+  if (st.connected) {
+    const when = st.last ? new Date(st.last).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "ещё не синхронизировано";
+    $("state").innerHTML = `Сейчас: <b>подключено</b> (<b>${esc(st.auth.email)}</b>, проект <b>${esc(st.cfg.projectId)}</b>).`;
+    $("sync-summary").innerHTML = `Последняя синхронизация: <b>${esc(when)}</b>. ${describeLocal()}${st.err ? `<br>Последняя ошибка: <code>${esc(st.err)}</code>` : ""}`;
+  } else {
+    $("state").innerHTML = `Сейчас: <b>только этот браузер</b>. ${describeLocal()}`;
+    $("guide").open = !(st.cfg.projectId && st.cfg.apiKey);
+  }
+}
+
+function explainFbErr(e) {
+  const c = String((e && (e.code || e.message)) || e || "");
+  if (/API_KEY_INVALID/i.test(c)) return "Неверный Web API Key. Проверь поле <code>apiKey</code> в настройках Firebase.";
+  if (/OPERATION_NOT_ALLOWED/i.test(c)) return "В Firebase не включён вход по Email/Password. Открой Build → Authentication → Sign-in method и включи его.";
+  if (/ADMIN_ONLY_OPERATION/i.test(c)) return "Регистрация новых пользователей отключена в настройках Firebase. Используй кнопку «Войти и синхронизировать».";
+  if (/EMAIL_EXISTS/i.test(c)) return "Аккаунт с этим email уже существует — нажми «Войти и синхронизировать».";
+  if (/EMAIL_NOT_FOUND|USER_NOT_FOUND/i.test(c)) return "Пользователь с таким email не найден. Если заходишь впервые, нажми «Создать аккаунт».";
+  if (/INVALID_PASSWORD|INVALID_LOGIN_CREDENTIALS/i.test(c)) return "Неверный email или пароль. Если аккаунта ещё нет, нажми «Создать аккаунт».";
+  if (/WEAK_PASSWORD/i.test(c)) return "Слишком короткий пароль: нужно минимум 6 символов.";
+  if (/TOO_MANY_ATTEMPTS_TRY_LATER/i.test(c)) return "Слишком много неудачных попыток входа. Подожди несколько минут.";
+  if (/PERMISSION_DENIED|Missing or insufficient permissions/i.test(c) || (e && e.status === 403)) return "Firestore запретил доступ (403). Проверь вкладку Firestore → Rules — вставь правила из инструкции ниже и нажми Publish.";
+  if (/NOT_FOUND|does not exist/i.test(c) || (e && e.status === 404)) return "База Firestore ещё не создана в этом проекте. Открой Build → Firestore Database → Create database.";
+  if (/Failed to fetch|NetworkError/i.test(c)) return "Нет связи с сервером Google. Проверь интернет, VPN или блокировщик рекламы.";
+  return `Ошибка Firebase: <code>${esc(c)}</code>`;
+}
+
+async function authAndSync(isSignUp) {
+  const pid = $("fb-pid").value.trim(), key = $("fb-key").value.trim();
+  const email = $("fb-email").value.trim(), pass = $("fb-pass").value;
+  begin();
+  try {
+    if (!pid || !key) { step("bad", "Настройки проекта", "Укажи <code>Project ID</code> и <code>Web API Key</code> из Firebase (можно вставить весь <code>firebaseConfig</code>)."); return; }
+    if (!email || !email.includes("@")) { step("bad", "Email", "Введи корректный email."); return; }
+    if (pass.length < 6) { step("bad", "Пароль", "Пароль должен быть не короче 6 символов."); return; }
+    SrpskiSync.setConfig(pid, key);
+    step("ok", "Настройки проекта", `Проект <code>${esc(pid)}</code>.`);
+    const s2 = step("run", isSignUp ? "Регистрация в Firebase Auth" : "Вход в Firebase Auth", "проверяю…");
+    try {
+      const a = await SrpskiSync.signIn(email, pass, isSignUp);
+      setStep(s2, "ok", "Вход выполнен", `Пользователь <code>${esc(a.email)}</code>.`);
+    } catch (e) {
+      setStep(s2, "bad", "Ошибка входа", explainFbErr(e));
+      return;
+    }
+    const s3 = step("run", "Синхронизация с Cloud Firestore", "обмениваюсь данными…");
+    try {
+      const res = await SrpskiSync.syncNow("auto");
+      const msg = res.action === "pushed" ? "Локальный прогресс и словарь отправлены в облако."
+        : res.action === "pulled" ? "Прогресс и словарь загружены из облака."
+        : res.action === "merged" ? "Данные объединены между устройством и облаком."
+        : "База подключена, данные уже актуальны.";
+      setStep(s3, "ok", "Синхронизация завершена", msg + " " + describeLocal());
+      $("fb-pass").value = "";
+      renderState();
+      step("ok", "Всё готово", backOk ? `Можно <a href="${esc(back)}">вернуться к тесту</a> — дальше всё сохраняется автоматически.` : `Открой <a href="index.html">главную страницу</a> — дальше всё синхронизируется автоматически.`);
+    } catch (e) {
+      setStep(s3, "bad", "Ошибка Firestore", explainFbErr(e));
+    }
+  } finally { end(); }
+}
+
+async function runSyncAction(mode, title) {
+  begin();
+  try {
+    const s1 = step("run", title, "подключаюсь к Firestore…");
+    try {
+      const res = await SrpskiSync.syncNow(mode);
+      const map = { pushed: "Отправлено в облако.", pulled: "Загружено из облака.", merged: "Объединено.", up_to_date: "Всё уже совпадает с облаком.", empty_cloud: "В облаке пока нет сохранённых данных." };
+      setStep(s1, "ok", title, (map[res.action] || "Готово.") + " " + describeLocal());
+      renderState();
+    } catch (e) {
+      setStep(s1, "bad", title, explainFbErr(e));
+    }
+  } finally { end(); }
+}
+
+$("btn-signin").addEventListener("click", () => authAndSync(false));
+$("btn-signup").addEventListener("click", () => authAndSync(true));
+$("btn-sync").addEventListener("click", () => runSyncAction("auto", "Синхронизация"));
+$("btn-push").addEventListener("click", () => runSyncAction("push", "Отправка локальных данных в облако"));
+$("btn-pull").addEventListener("click", () => runSyncAction("pull", "Загрузка данных из облака"));
+$("btn-out").addEventListener("click", () => { SrpskiSync.signOut(); $("diag").hidden = true; renderState(); });
+
+window.addEventListener("srpski-sync", renderState);
+renderState();
+
+(() => {
+  const th = $("theme-tg");
+  const isDark = () => document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+  const sync = () => { const d = isDark(); th.textContent = d ? "☀️" : "🌙"; th.setAttribute("aria-pressed", d); };
+  try { const t = localStorage.getItem("srpski-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+  sync();
+  th.addEventListener("click", () => {
+    const next = isDark() ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("srpski-theme", next); } catch (e) {}
+    sync();
+  });
+})();
+</script>
+</body>
+</html>

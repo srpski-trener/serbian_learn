@@ -1353,6 +1353,7 @@ function apply() {
 }
 btn.onclick = () => { cyr = !cyr; apply(); };
 apply();
-</script>`;
+</script>
+<script src="sync.js"></script>`;
 fs.writeFileSync(D + "gramatika.html", page);
 console.log(SECTIONS.length, page.length);
