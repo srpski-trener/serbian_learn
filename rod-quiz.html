@@ -131,6 +131,9 @@ td.f { font-family: var(--mono); font-size: 0.95rem; color: var(--accent); }
 :has(> .trn-tg input:not(:checked)) .trn { display: none; }
 @media (max-width: 420px) { .cheat-body:has(> .trn-tg) :is(td, th), section.rule:has(> .trn-tg) :is(td, th) { padding-left: 3px; padding-right: 3px; } .cheat-body:has(> .trn-tg) td.f, section.rule:has(> .trn-tg) td.f { font-size: 0.82rem; } }
 .cheat-body:has(> .trn-tg) :is(td, th) { white-space: normal; }
+.cheat-body:has(> .trn-tg) :is(td, th), section.rule:has(> .trn-tg) :is(td, th) { font-size: 0.86rem; line-height: 1.42; }
+.cheat-body:has(> .trn-tg) th, section.rule:has(> .trn-tg) th { font-size: 0.74rem; }
+.cheat-body:has(> .trn-tg) td.f, section.rule:has(> .trn-tg) td.f { font-size: 0.86rem; }
 .inf-note { display: block; text-transform: none; letter-spacing: 0; font-size: 0.72rem; font-weight: 400; }
 .parse { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; }
 .parse-h { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; }
@@ -202,7 +205,7 @@ header details.cheat { margin-top: 10px; }
 .mix-pane { display: flex; flex-direction: column; gap: 12px; }
 .mix-pane > .cheat-body { padding: 0; }
 @media (min-width: 1080px) {
-  .wrap:has(> #app):has(> #cheat[open]) { max-width: 1140px; grid-template-columns: minmax(0, 1fr) minmax(380px, 460px); gap: 18px 24px; }
+  .wrap:has(> #app):has(> #cheat[open]) { max-width: 1280px; grid-template-columns: minmax(0, 1fr) minmax(480px, 600px); gap: 18px 24px; }
   .wrap:has(> #app):has(> #cheat[open]) > #abc,
   .wrap:has(> #app):has(> #cheat[open]) > #topics,
   .wrap:has(> #app):has(> #cheat[open]) > #app { grid-column: 1; }
@@ -234,6 +237,27 @@ header details.cheat { margin-top: 10px; }
 .ch-btn { font: inherit; font-family: var(--display); font-weight: 700; font-size: 1.05rem; min-width: 36px; height: 36px; padding: 0 9px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
 .ch-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
 .ch-sep { width: 1px; height: 22px; background: var(--line); margin: 0 2px; }
+.row-lbl { font-weight: 600; color: var(--ink); white-space: nowrap; }
+.row-lbl .sub-lbl { display: block; font-size: 0.75rem; font-weight: 400; color: var(--muted); }
+.rule-list { display: flex; flex-direction: column; gap: 5px; }
+.rule-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; }
+.end-tag { font-family: var(--mono); font-size: 0.78rem; font-weight: 700; color: var(--accent); background: var(--accent-soft); padding: 1px 6px; border-radius: 5px; white-space: nowrap; flex: none; }
+.end-note { font-size: 0.78rem; color: var(--muted); white-space: nowrap; }
+.ex { white-space: nowrap; display: inline-block; }
+.w { font-family: var(--mono); font-size: 0.85rem; font-weight: 500; color: var(--accent); }
+.rod-mob { display: none; }
+.mob-card-grp { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--bg); display: flex; flex-direction: column; gap: 7px; }
+.mob-card-title { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+.mob-card-sec { display: flex; flex-direction: column; gap: 4px; font-size: 0.84rem; }
+.mob-card-lbl { font-size: 0.75rem; font-weight: 700; color: var(--muted); }
+.rod-short { margin: 0; padding-left: 1.15em; display: flex; flex-direction: column; gap: 6px; font-size: 0.86rem; line-height: 1.45; }
+.rod-subtbl td, .rod-subtbl th { white-space: normal !important; vertical-align: top; }
+.rod-subtbl td:first-child { width: 1%; white-space: nowrap !important; font-weight: 600; color: var(--ink); }
+@media (max-width: 600px) {
+  .rod-pc { display: none; }
+  .rod-mob { display: flex; flex-direction: column; gap: 8px; }
+  .rod-subtbl td:first-child { white-space: normal !important; width: 34%; }
+}
 .built { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; min-height: 52px; padding: 8px 10px; border: 1.5px dashed var(--line); border-radius: 10px; }
 .built.ok { border: 1.5px solid var(--good); background: var(--good-soft); }
 .built.no { border: 1.5px solid var(--bad); background: var(--bad-soft); }
@@ -281,15 +305,91 @@ header details.cheat { margin-top: 10px; }
     <summary>Шпаргалка<span class="hide-m">: род, множественное число, чей?</span></summary>
     <div class="cheat-body">
       <label class="trn-tg"><input type="checkbox" checked> Показывать перевод</label>
-      <div class="tbl">
+      <div class="tbl rod-pc">
         <table>
           <thead><tr><th></th><th>on (муж.)</th><th>ona (жен.)</th><th>ono (ср.)</th></tr></thead>
           <tbody>
-            <tr><td>Окончание</td><td class="f">согласный: sat<span class="trn in"> (час)</span>, ključ<span class="trn in"> (ключ)</span></td><td class="f">-a: knjiga<span class="trn in"> (книга)</span>, sveska<span class="trn in"> (тетрадь)</span></td><td class="f">-o, -e: slovo<span class="trn in"> (буква)</span>, mesto<span class="trn in"> (место)</span>, ime<span class="trn in"> (имя)</span></td></tr>
-            <tr><td>Исключения</td><td class="f">sto<span class="trn in"> (стол)</span>, posao<span class="trn in"> (работа)</span> (-o); komšija<span class="trn in"> (сосед)</span>, kolega<span class="trn in"> (коллега)</span> (-a); taksi<span class="trn in"> (такси)</span></td><td class="f">reč<span class="trn in"> (слово)</span>, stvar<span class="trn in"> (вещь)</span> (согласный); so<span class="trn in"> (соль)</span> (-o)</td><td></td></tr>
-            <tr><td>Мн. число</td><td class="f">-i: studenti<span class="trn in"> (студенты)</span>; короткие -ovi / -evi: gradovi<span class="trn in"> (города)</span>, brojevi<span class="trn in"> (номера)</span></td><td class="f">-a → -e: ulice<span class="trn in"> (улицы)</span>; согласный → -i: stvari<span class="trn in"> (вещи)</span></td><td class="f">-a: slova<span class="trn in"> (буквы)</span>; ime → imena<span class="trn in"> (имя → имена)</span></td></tr>
+            <tr>
+              <td class="row-lbl">Окончание</td>
+              <td><div class="rule-list">
+                <div class="rule-row"><span class="end-tag">на согласный</span> <span class="ex"><span class="w">sat</span><span class="trn in"> (час)</span></span>, <span class="ex"><span class="w">ključ</span><span class="trn in"> (ключ)</span></span></div>
+              </div></td>
+              <td><div class="rule-list">
+                <div class="rule-row"><span class="end-tag">-a</span> <span class="ex"><span class="w">knjiga</span><span class="trn in"> (книга)</span></span>, <span class="ex"><span class="w">sveska</span><span class="trn in"> (тетрадь)</span></span></div>
+              </div></td>
+              <td><div class="rule-list">
+                <div class="rule-row"><span class="end-tag">-o</span> <span class="ex"><span class="w">slovo</span><span class="trn in"> (буква)</span></span>, <span class="ex"><span class="w">mesto</span><span class="trn in"> (место)</span></span></div>
+                <div class="rule-row"><span class="end-tag">-e</span> <span class="ex"><span class="w">more</span><span class="trn in"> (море)</span></span>, <span class="ex"><span class="w">ime</span><span class="trn in"> (имя)</span></span></div>
+              </div></td>
+            </tr>
+            <tr>
+              <td class="row-lbl">Исключения</td>
+              <td><div class="rule-list">
+                <div class="rule-row"><span class="end-tag">-o</span> <span class="ex"><span class="w">sto</span><span class="trn in"> (стол)</span></span>, <span class="ex"><span class="w">posao</span><span class="trn in"> (работа)</span></span></div>
+                <div class="rule-row"><span class="end-tag">-a</span> <span class="ex"><span class="w">komšija</span><span class="trn in"> (сосед)</span></span>, <span class="ex"><span class="w">kolega</span><span class="trn in"> (коллега)</span></span></div>
+                <div class="rule-row"><span class="end-tag">-i</span> <span class="ex"><span class="w">taksi</span><span class="trn in"> (такси)</span></span></div>
+              </div></td>
+              <td><div class="rule-list">
+                <div class="rule-row"><span class="end-tag">на согласный</span> <span class="ex"><span class="w">reč</span><span class="trn in"> (слово)</span></span>, <span class="ex"><span class="w">stvar</span><span class="trn in"> (вещь)</span></span></div>
+                <div class="rule-row"><span class="end-tag">-o</span> <span class="ex"><span class="w">so</span><span class="trn in"> (соль)</span></span></div>
+              </div></td>
+              <td><span class="end-note">—</span></td>
+            </tr>
+            <tr>
+              <td class="row-lbl">Мн. число</td>
+              <td><div class="rule-list">
+                <div class="rule-row"><span class="end-tag">-i</span> <span class="ex"><span class="w">studenti</span><span class="trn in"> (студенты)</span></span></div>
+                <div class="rule-row"><span class="end-tag">-ovi / -evi</span> <span class="end-note">(1 слог)</span> <span class="ex"><span class="w">gradovi</span><span class="trn in"> (города)</span></span>, <span class="ex"><span class="w">brojevi</span><span class="trn in"> (номера)</span></span></div>
+              </div></td>
+              <td><div class="rule-list">
+                <div class="rule-row"><span class="end-tag">-e</span> <span class="end-note">(вместо -a)</span> <span class="ex"><span class="w">ulice</span><span class="trn in"> (улицы)</span></span></div>
+                <div class="rule-row"><span class="end-tag">-i</span> <span class="end-note">(на согл.)</span> <span class="ex"><span class="w">stvari</span><span class="trn in"> (вещи)</span></span></div>
+              </div></td>
+              <td><div class="rule-list">
+                <div class="rule-row"><span class="end-tag">-a</span> <span class="end-note">(вместо -o/-e)</span> <span class="ex"><span class="w">slova</span><span class="trn in"> (буквы)</span></span></div>
+                <div class="rule-row"><span class="end-tag">-ena</span> <span class="ex"><span class="w">ime → imena</span><span class="trn in"> (имена)</span></span></div>
+              </div></td>
+            </tr>
           </tbody>
         </table>
+      </div>
+      <div class="rod-mob">
+        <div class="mob-card-grp">
+          <div class="mob-card-title">on (мужской род)</div>
+          <div class="mob-card-sec"><span class="mob-card-lbl">Окончание</span><div class="rule-row"><span class="end-tag">на согласный</span> <span class="ex"><span class="w">sat</span><span class="trn in"> (час)</span></span>, <span class="ex"><span class="w">ključ</span><span class="trn in"> (ключ)</span></span></div></div>
+          <div class="mob-card-sec"><span class="mob-card-lbl">Исключения</span>
+            <div class="rule-row"><span class="end-tag">-o</span> <span class="ex"><span class="w">sto</span><span class="trn in"> (стол)</span></span>, <span class="ex"><span class="w">posao</span><span class="trn in"> (работа)</span></span></div>
+            <div class="rule-row"><span class="end-tag">-a</span> <span class="ex"><span class="w">komšija</span><span class="trn in"> (сосед)</span></span>, <span class="ex"><span class="w">kolega</span><span class="trn in"> (коллега)</span></span></div>
+            <div class="rule-row"><span class="end-tag">-i</span> <span class="ex"><span class="w">taksi</span><span class="trn in"> (такси)</span></span></div>
+          </div>
+          <div class="mob-card-sec"><span class="mob-card-lbl">Мн. число</span>
+            <div class="rule-row"><span class="end-tag">-i</span> <span class="ex"><span class="w">studenti</span><span class="trn in"> (студенты)</span></span></div>
+            <div class="rule-row"><span class="end-tag">-ovi / -evi</span> <span class="end-note">(1 слог)</span> <span class="ex"><span class="w">gradovi</span><span class="trn in"> (города)</span></span>, <span class="ex"><span class="w">brojevi</span><span class="trn in"> (номера)</span></span></div>
+          </div>
+        </div>
+        <div class="mob-card-grp">
+          <div class="mob-card-title">ona (женский род)</div>
+          <div class="mob-card-sec"><span class="mob-card-lbl">Окончание</span><div class="rule-row"><span class="end-tag">-a</span> <span class="ex"><span class="w">knjiga</span><span class="trn in"> (книга)</span></span>, <span class="ex"><span class="w">sveska</span><span class="trn in"> (тетрадь)</span></span></div></div>
+          <div class="mob-card-sec"><span class="mob-card-lbl">Исключения</span>
+            <div class="rule-row"><span class="end-tag">на согласный</span> <span class="ex"><span class="w">reč</span><span class="trn in"> (слово)</span></span>, <span class="ex"><span class="w">stvar</span><span class="trn in"> (вещь)</span></span></div>
+            <div class="rule-row"><span class="end-tag">-o</span> <span class="ex"><span class="w">so</span><span class="trn in"> (соль)</span></span></div>
+          </div>
+          <div class="mob-card-sec"><span class="mob-card-lbl">Мн. число</span>
+            <div class="rule-row"><span class="end-tag">-e</span> <span class="end-note">(вместо -a)</span> <span class="ex"><span class="w">ulice</span><span class="trn in"> (улицы)</span></span></div>
+            <div class="rule-row"><span class="end-tag">-i</span> <span class="end-note">(на согл.)</span> <span class="ex"><span class="w">stvari</span><span class="trn in"> (вещи)</span></span></div>
+          </div>
+        </div>
+        <div class="mob-card-grp">
+          <div class="mob-card-title">ono (средний род)</div>
+          <div class="mob-card-sec"><span class="mob-card-lbl">Окончание</span>
+            <div class="rule-row"><span class="end-tag">-o</span> <span class="ex"><span class="w">slovo</span><span class="trn in"> (буква)</span></span>, <span class="ex"><span class="w">mesto</span><span class="trn in"> (место)</span></span></div>
+            <div class="rule-row"><span class="end-tag">-e</span> <span class="ex"><span class="w">more</span><span class="trn in"> (море)</span></span>, <span class="ex"><span class="w">ime</span><span class="trn in"> (имя)</span></span></div>
+          </div>
+          <div class="mob-card-sec"><span class="mob-card-lbl">Мн. число</span>
+            <div class="rule-row"><span class="end-tag">-a</span> <span class="end-note">(вместо -o/-e)</span> <span class="ex"><span class="w">slova</span><span class="trn in"> (буквы)</span></span></div>
+            <div class="rule-row"><span class="end-tag">-ena</span> <span class="ex"><span class="w">ime → imena</span><span class="trn in"> (имена)</span></span></div>
+          </div>
+        </div>
       </div>
       <div class="tbl">
         <table>
@@ -306,21 +406,37 @@ header details.cheat { margin-top: 10px; }
           </tbody>
         </table>
       </div>
-      <ul class="rules">
-        <li>Род смотрим по окончанию, а не по русскому переводу: <b>olovka</b><span class="trn in"> (карандаш)</span> и <b>stolica</b><span class="trn in"> (стул)</span> женского рода, <b>prezime</b><span class="trn in"> (фамилия)</span> среднего, <b>posao</b><span class="trn in"> (работа)</span> мужского.</li>
-        <li><b>Чей?</b> Форма зависит от того, <b>что</b> принадлежит, а не от того, кто владелец: Marko i <b>njegova</b> sestra<span class="trn in"> (Марко и его сестра)</span>, Ana i <b>njen</b> brat<span class="trn in"> (Ана и её брат)</span>. Окончания те же, что у прилагательных: муж. -∅/-i, жен. -a/-e, ср. -o(-e)/-a. Вопрос тоже меняется: <b>Čiji</b> je ovo telefon?<span class="trn in"> (Чей это телефон?)</span> <b>Čija</b> je ovo knjiga?<span class="trn in"> (Чья это книга?)</span> <b>Čije</b> je ovo pismo?<span class="trn in"> (Чьё это письмо?)</span> <b>Čije</b> su ovo knjige?<span class="trn in"> (Чьи это книги?)</span></li>
-        <li><b>kola</b><span class="trn in"> (машина)</span> по форме средний род мн. числа: <b>Moja kola su nova.</b><span class="trn in"> (Моя машина новая.)</span> Так же vrata<span class="trn in"> (дверь)</span>.</li>
-        <li><b>Мн. число, мужской род</b> (с урока 20.10):
-          <br>1) обычно <b>-i</b>: student → studenti<span class="trn in"> (студент → студенты)</span>, telefon → telefoni<span class="trn in"> (телефоны)</span>, kompjuter → kompjuteri<span class="trn in"> (компьютеры)</span>;
-          <br>2) один слог: <b>-ovi</b>: trg → trgovi<span class="trn in"> (площадь → площади)</span>, most → mostovi<span class="trn in"> (мост → мосты)</span>, grad → gradovi<span class="trn in"> (город → города)</span>; так же sto → stolovi<span class="trn in"> (стол → столы)</span>, posao → poslovi<span class="trn in"> (работа → работы, дела)</span>;
-          <br>3) один слог и в конце j, lj, nj, č, ć, dž, đ, ž, š: <b>-evi</b>: broj → brojevi<span class="trn in"> (номер → номера)</span>, miš → miševi<span class="trn in"> (мышь → мыши)</span>, nož → noževi<span class="trn in"> (нож → ножи)</span>, ključ → ključevi<span class="trn in"> (ключ → ключи)</span>;
-          <br>4) кончается на -a: как женский род, <b>-e</b>: komšija → komšije<span class="trn in"> (сосед → соседи)</span>, kolega → kolege<span class="trn in"> (коллега → коллеги)</span>, tata → tate<span class="trn in"> (папа → папы)</span>, deda → dede<span class="trn in"> (дед → деды)</span> (но turista → turisti<span class="trn in"> (турист → туристы)</span>);
-          <br>5) перед последней буквой a: <b>a выпадает</b>: ministar → ministri<span class="trn in"> (министр → министры)</span>, sastanak → sastanci<span class="trn in"> (встреча → встречи)</span>, stranac → stranci<span class="trn in"> (иностранец → иностранцы)</span>;
-          <br>6) перед -i: <b>k → c, g → z, h → s</b>: učenik → učenici<span class="trn in"> (ученик → ученики)</span>, dijalog → dijalozi<span class="trn in"> (диалог → диалоги)</span>, orah → orasi<span class="trn in"> (орех → орехи)</span>;
-          <br>исключения: <b>đak → đaci</b><span class="trn in"> (школьник → школьники)</span>, <b>dan → dani</b><span class="trn in"> (день → дни)</span>, <b>sat → sati</b><span class="trn in"> (час → часы)</span> (часы как предмет: satovi).</li>
-        <li><b>Женский и средний</b>: ulica → ulice<span class="trn in"> (улица → улицы)</span>, stvar → stvari<span class="trn in"> (вещь → вещи)</span>, reč → reči<span class="trn in"> (слово → слова)</span>; slovo → slova<span class="trn in"> (буква → буквы)</span>, more → mora<span class="trn in"> (море → моря)</span>, ime → imena<span class="trn in"> (имя → имена)</span>.</li>
-        <li>Профессии, она: <b>-ka</b>: lekar → lekarka<span class="trn in"> (врач → женщина-врач)</span>, profesor → profesorka<span class="trn in"> (учитель → учительница)</span>, programer → programerka<span class="trn in"> (программист → программистка)</span>, policajac → policajka<span class="trn in"> (полицейский → женщина-полицейский)</span>. <b>-ica</b>: učitelj → učiteljica<span class="trn in"> (учитель → учительница)</span>, pevač → pevačica<span class="trn in"> (певец → певица)</span>, učenik → učenica<span class="trn in"> (ученик → ученица)</span>, konobar → konobarica<span class="trn in"> (официант → официантка)</span>, kuvar → kuvarica<span class="trn in"> (повар → повариха)</span>. Особые: <b>student → studentkinja</b><span class="trn in"> (студент → студентка)</span>, <b>ekonomista → ekonomistkinja</b><span class="trn in"> (экономист → женщина-экономист)</span>, <b>komšija → komšinica</b><span class="trn in"> (сосед → соседка)</span>, <b>kolega → koleginica</b><span class="trn in"> (коллега → коллега-женщина)</span>.</li>
+      <ul class="rules rod-short">
+        <li><strong>Род смотрим по окончанию</strong>, а не по русскому переводу: <span class="ex"><span class="w">olovka</span><span class="trn in"> (карандаш)</span></span> и <span class="ex"><span class="w">stolica</span><span class="trn in"> (стул)</span></span> женского рода, <span class="ex"><span class="w">prezime</span><span class="trn in"> (фамилия)</span></span> среднего, <span class="ex"><span class="w">posao</span><span class="trn in"> (работа)</span></span> мужского.</li>
+        <li><strong>Чей?</strong> Форма зависит от того, <u>что</u> принадлежит, а не от того, кто владелец: <span class="ex"><span class="w">Marko i njegova sestra</span><span class="trn in"> (Марко и его сестра)</span></span>, <span class="ex"><span class="w">Ana i njen brat</span><span class="trn in"> (Ана и её брат)</span></span>. Окончания как у прилагательных: муж. <span class="end-note">на согл. / -i</span>, жен. <span class="end-note">-a / -e</span>, ср. <span class="end-note">-o (-e) / -a</span>. Вопросы: <span class="ex"><span class="w">Čiji je ovo telefon?</span><span class="trn in"> (Чей это телефон?)</span></span>, <span class="ex"><span class="w">Čija je ovo knjiga?</span><span class="trn in"> (Чья это книга?)</span></span>, <span class="ex"><span class="w">Čije je ovo pismo?</span><span class="trn in"> (Чьё это письмо?)</span></span>, <span class="ex"><span class="w">Čije su ovo knjige?</span><span class="trn in"> (Чьи это книги?)</span></span></li>
+        <li><strong>kola и vrata</strong> по форме всегда средний род мн. числа: <span class="ex"><span class="w">Moja kola su nova.</span><span class="trn in"> (Моя машина новая.)</span></span></li>
       </ul>
+      <div class="tbl">
+        <table class="rod-subtbl">
+          <thead><tr><th>Мн. число: правило</th><th>Примеры</th></tr></thead>
+          <tbody>
+            <tr><td><span class="end-tag">муж. -i</span></td><td><span class="ex"><span class="w">student → studenti</span><span class="trn in"> (студенты)</span></span>, <span class="ex"><span class="w">telefon → telefoni</span><span class="trn in"> (телефоны)</span></span>, <span class="ex"><span class="w">kompjuter → kompjuteri</span><span class="trn in"> (компьютеры)</span></span></td></tr>
+            <tr><td><span class="end-tag">муж. 1 слог: -ovi</span></td><td><span class="ex"><span class="w">trg → trgovi</span><span class="trn in"> (площади)</span></span>, <span class="ex"><span class="w">most → mostovi</span><span class="trn in"> (мосты)</span></span>, <span class="ex"><span class="w">grad → gradovi</span><span class="trn in"> (города)</span></span>, <span class="ex"><span class="w">sto → stolovi</span><span class="trn in"> (столы)</span></span>, <span class="ex"><span class="w">posao → poslovi</span><span class="trn in"> (работа, дела)</span></span></td></tr>
+            <tr><td><span class="end-tag">муж. шипящие/j: -evi</span> <span class="end-note">(j, lj, nj, č, ć, dž, đ, ž, š)</span></td><td><span class="ex"><span class="w">broj → brojevi</span><span class="trn in"> (номера)</span></span>, <span class="ex"><span class="w">miš → miševi</span><span class="trn in"> (мыши)</span></span>, <span class="ex"><span class="w">nož → noževi</span><span class="trn in"> (ножи)</span></span>, <span class="ex"><span class="w">ključ → ključevi</span><span class="trn in"> (ключи)</span></span></td></tr>
+            <tr><td><span class="end-tag">муж. на -a → -e</span></td><td><span class="ex"><span class="w">komšija → komšije</span><span class="trn in"> (соседи)</span></span>, <span class="ex"><span class="w">kolega → kolege</span><span class="trn in"> (коллеги)</span></span>, <span class="ex"><span class="w">tata → tate</span><span class="trn in"> (папы)</span></span>, <span class="ex"><span class="w">deda → dede</span><span class="trn in"> (деды)</span></span> <span class="end-note">(но <span class="ex"><span class="w">turista → turisti</span><span class="trn in"> (туристы)</span></span>)</span></td></tr>
+            <tr><td><span class="end-tag">беглая -a- выпадает</span></td><td><span class="ex"><span class="w">ministar → ministri</span><span class="trn in"> (министры)</span></span>, <span class="ex"><span class="w">sastanak → sastanci</span><span class="trn in"> (встречи)</span></span>, <span class="ex"><span class="w">stranac → stranci</span><span class="trn in"> (иностранцы)</span></span></td></tr>
+            <tr><td><span class="end-tag">k→c, g→z, h→s</span> <span class="end-note">(перед -i)</span></td><td><span class="ex"><span class="w">učenik → učenici</span><span class="trn in"> (ученики)</span></span>, <span class="ex"><span class="w">dijalog → dijalozi</span><span class="trn in"> (диалоги)</span></span>, <span class="ex"><span class="w">orah → orasi</span><span class="trn in"> (орехи)</span></span></td></tr>
+            <tr><td><span class="end-tag">муж. исключения</span></td><td><span class="ex"><span class="w">đak → đaci</span><span class="trn in"> (школьники)</span></span>, <span class="ex"><span class="w">dan → dani</span><span class="trn in"> (дни)</span></span>, <span class="ex"><span class="w">sat → sati</span><span class="trn in"> (часы; как предмет: satovi)</span></span></td></tr>
+            <tr><td><span class="end-tag">жен. -e / -i</span></td><td><span class="ex"><span class="w">ulica → ulice</span><span class="trn in"> (улицы)</span></span>, <span class="ex"><span class="w">stvar → stvari</span><span class="trn in"> (вещи)</span></span>, <span class="ex"><span class="w">reč → reči</span><span class="trn in"> (слова)</span></span></td></tr>
+            <tr><td><span class="end-tag">ср. -a / -ena</span></td><td><span class="ex"><span class="w">slovo → slova</span><span class="trn in"> (буквы)</span></span>, <span class="ex"><span class="w">more → mora</span><span class="trn in"> (моря)</span></span>, <span class="ex"><span class="w">ime → imena</span><span class="trn in"> (имена)</span></span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="tbl">
+        <table class="rod-subtbl">
+          <thead><tr><th>Профессии (она)</th><th>Примеры</th></tr></thead>
+          <tbody>
+            <tr><td><span class="end-tag">-ka</span></td><td><span class="ex"><span class="w">lekar → lekarka</span><span class="trn in"> (врач → женщина-врач)</span></span>, <span class="ex"><span class="w">profesor → profesorka</span><span class="trn in"> (учительница)</span></span>, <span class="ex"><span class="w">programer → programerka</span><span class="trn in"> (программистка)</span></span>, <span class="ex"><span class="w">policajac → policajka</span><span class="trn in"> (женщина-полицейский)</span></span></td></tr>
+            <tr><td><span class="end-tag">-ica</span></td><td><span class="ex"><span class="w">učitelj → učiteljica</span><span class="trn in"> (учительница)</span></span>, <span class="ex"><span class="w">pevač → pevačica</span><span class="trn in"> (певица)</span></span>, <span class="ex"><span class="w">učenik → učenica</span><span class="trn in"> (ученица)</span></span>, <span class="ex"><span class="w">konobar → konobarica</span><span class="trn in"> (официантка)</span></span>, <span class="ex"><span class="w">kuvar → kuvarica</span><span class="trn in"> (повариха)</span></span></td></tr>
+            <tr><td><span class="end-tag">особые</span></td><td><span class="ex"><span class="w">student → studentkinja</span><span class="trn in"> (студентка)</span></span>, <span class="ex"><span class="w">ekonomista → ekonomistkinja</span><span class="trn in"> (женщина-экономист)</span></span>, <span class="ex"><span class="w">komšija → komšinica</span><span class="trn in"> (соседка)</span></span>, <span class="ex"><span class="w">kolega → koleginica</span><span class="trn in"> (коллега-женщина)</span></span></td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </details>
 

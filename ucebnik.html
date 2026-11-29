@@ -130,6 +130,9 @@ td.f { font-family: var(--mono); font-size: 0.95rem; color: var(--accent); }
 :has(> .trn-tg input:not(:checked)) .trn { display: none; }
 @media (max-width: 420px) { .cheat-body:has(> .trn-tg) :is(td, th), section.rule:has(> .trn-tg) :is(td, th) { padding-left: 3px; padding-right: 3px; } .cheat-body:has(> .trn-tg) td.f, section.rule:has(> .trn-tg) td.f { font-size: 0.82rem; } }
 .cheat-body:has(> .trn-tg) :is(td, th) { white-space: normal; }
+.cheat-body:has(> .trn-tg) :is(td, th), section.rule:has(> .trn-tg) :is(td, th) { font-size: 0.86rem; line-height: 1.42; }
+.cheat-body:has(> .trn-tg) th, section.rule:has(> .trn-tg) th { font-size: 0.74rem; }
+.cheat-body:has(> .trn-tg) td.f, section.rule:has(> .trn-tg) td.f { font-size: 0.86rem; }
 .inf-note { display: block; text-transform: none; letter-spacing: 0; font-size: 0.72rem; font-weight: 400; }
 .parse { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; }
 .parse-h { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; }
@@ -201,7 +204,7 @@ header details.cheat { margin-top: 10px; }
 .mix-pane { display: flex; flex-direction: column; gap: 12px; }
 .mix-pane > .cheat-body { padding: 0; }
 @media (min-width: 1080px) {
-  .wrap:has(> #app):has(> #cheat[open]) { max-width: 1140px; grid-template-columns: minmax(0, 1fr) minmax(380px, 460px); gap: 18px 24px; }
+  .wrap:has(> #app):has(> #cheat[open]) { max-width: 1280px; grid-template-columns: minmax(0, 1fr) minmax(480px, 600px); gap: 18px 24px; }
   .wrap:has(> #app):has(> #cheat[open]) > #abc,
   .wrap:has(> #app):has(> #cheat[open]) > #topics,
   .wrap:has(> #app):has(> #cheat[open]) > #app { grid-column: 1; }
@@ -233,6 +236,27 @@ header details.cheat { margin-top: 10px; }
 .ch-btn { font: inherit; font-family: var(--display); font-weight: 700; font-size: 1.05rem; min-width: 36px; height: 36px; padding: 0 9px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
 .ch-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
 .ch-sep { width: 1px; height: 22px; background: var(--line); margin: 0 2px; }
+.row-lbl { font-weight: 600; color: var(--ink); white-space: nowrap; }
+.row-lbl .sub-lbl { display: block; font-size: 0.75rem; font-weight: 400; color: var(--muted); }
+.rule-list { display: flex; flex-direction: column; gap: 5px; }
+.rule-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; }
+.end-tag { font-family: var(--mono); font-size: 0.78rem; font-weight: 700; color: var(--accent); background: var(--accent-soft); padding: 1px 6px; border-radius: 5px; white-space: nowrap; flex: none; }
+.end-note { font-size: 0.78rem; color: var(--muted); white-space: nowrap; }
+.ex { white-space: nowrap; display: inline-block; }
+.w { font-family: var(--mono); font-size: 0.85rem; font-weight: 500; color: var(--accent); }
+.rod-mob { display: none; }
+.mob-card-grp { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--bg); display: flex; flex-direction: column; gap: 7px; }
+.mob-card-title { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+.mob-card-sec { display: flex; flex-direction: column; gap: 4px; font-size: 0.84rem; }
+.mob-card-lbl { font-size: 0.75rem; font-weight: 700; color: var(--muted); }
+.rod-short { margin: 0; padding-left: 1.15em; display: flex; flex-direction: column; gap: 6px; font-size: 0.86rem; line-height: 1.45; }
+.rod-subtbl td, .rod-subtbl th { white-space: normal !important; vertical-align: top; }
+.rod-subtbl td:first-child { width: 1%; white-space: nowrap !important; font-weight: 600; color: var(--ink); }
+@media (max-width: 600px) {
+  .rod-pc { display: none; }
+  .rod-mob { display: flex; flex-direction: column; gap: 8px; }
+  .rod-subtbl td:first-child { white-space: normal !important; width: 34%; }
+}
 
 section.book { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 16px; display: flex; flex-direction: column; gap: 10px; }
 section.book h2 { font-family: var(--display); font-size: 1.45rem; margin: 0; }

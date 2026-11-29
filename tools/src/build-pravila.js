@@ -47,8 +47,9 @@ section.rule .go { font-weight: 700; color: var(--accent); }
 .qa { border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; display: flex; flex-direction: column; gap: 8px; }
 .qa h4, .qa p { margin: 0; }
 .qa b { font-family: var(--mono); font-weight: 500; }
+body.only-mode .wrap { max-width: 1080px; }
 @media (min-width: 1100px) {
-  body:not(.only-mode) .wrap { max-width: 1080px; display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 16px 24px; align-items: start; }
+  body:not(.only-mode) .wrap { max-width: 1260px; display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 16px 24px; align-items: start; }
   body:not(.only-mode) .wrap > header { grid-column: 1 / -1; }
   body:not(.only-mode) .toc { grid-column: 1; grid-row: 2 / span 20; position: sticky; top: 16px; flex-direction: column; flex-wrap: nowrap; border-bottom: none; margin: 0; padding: 0; max-height: calc(100vh - 32px); overflow-y: auto; }
   body:not(.only-mode) .toc a { border-radius: 10px; font-size: 0.88rem; padding: 7px 11px; }
