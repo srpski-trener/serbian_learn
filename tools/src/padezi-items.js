@@ -106,6 +106,14 @@ const items = [
   p("Я тебя люблю.", ["Volim te.", "Te volim.", "Volim ti."], "te — краткое «тебя», не может стоять первым. ti — это «тебе»."),
   p("Я вижу его, а не её.", ["Vidim njega, a ne nju.", "Vidim ga, a ne je.", "Ga vidim, a ne nju."], "Когда сравниваем, нужен нажим, значит полные формы: njega, nju."),
   p("Дай ему ключ!", ["Daj mu ključ!", "Daj ga ključ!", "Mu daj ključ!"], "Дай кому? Ему: mu. ga — это «его»."),
-  p("Ты идёшь со мной?", ["Ideš li sa mnom?", "Ideš li sa mi?", "Ideš li sa mene?"], "sa + творительный: sa mnom.")
+  p("Ты идёшь со мной?", ["Ideš li sa mnom?", "Ideš li sa mi?", "Ideš li sa mene?"], "sa + творительный: sa mnom."),
+
+  // --- 8: напиши сам ---
+  { s: 8, k: "type", ru: "Он пишет мне сообщение.", a: ["On mi piše poruku.", "Piše mi poruku.", "On piše poruku meni.", "Meni on piše poruku."], g: { mi: ["P", "мне"] }, n: "Кому? — краткая форма дательного падежа от ja — mi (на втором месте): On mi piše poruku." },
+  { s: 8, k: "type", h: "paket", ru: "У меня есть посылка для тебя.", a: ["Imam paket za tebe.", "Ja imam paket za tebe."], n: "После предлога za (для) используется только полная форма винительного падежа: za tebe." },
+  { s: 8, k: "type", h: "ispred zgrade", ru: "Хозяин ждёт нас перед зданием.", a: ["Gazda nas čeka ispred zgrade.", "Ispred zgrade nas čeka gazda.", "Gazda čeka nas ispred zgrade."], n: "Кого? — краткая форма винительного падежа от mi — nas (стоит на втором месте): Gazda nas čeka ispred zgrade." },
+  { s: 8, k: "type", ru: "Ты идёшь со мной?", a: ["Ideš li sa mnom?", "Da li ideš sa mnom?", "Da li ti ideš sa mnom?"], n: "С кем? — творительный падеж от ja с предлогом sa: sa mnom." },
+  { s: 8, k: "type", h: "pričati", ru: "Мы говорим о них.", a: ["Mi pričamo o njima.", "Pričamo o njima."], n: "О ком? — местный падеж от oni после предлога o: o njima." },
+  { s: 8, k: "type", ru: "Кого ты ждёшь?", a: ["Koga čekaš?", "Koga ti čekaš?"], n: "Вопрос винительного падежа для одушевлённых («кого?») — Koga: Koga čekaš?" }
 ];
-module.exports = { STAGES: { 1: "Дательный: кому?", 2: "Родительный: кого? чего?", 3: "Винительный: кого? что?", 4: "Творительный: с кем?", 5: "Местный: о ком?", 6: "Какой вопрос задать?", 7: "Полная или краткая?" }, ITEMS: items };
+module.exports = { STAGES: { 1: "Дательный: кому?", 2: "Родительный: кого? чего?", 3: "Винительный: кого? что?", 4: "Творительный: с кем?", 5: "Местный: о ком?", 6: "Какой вопрос задать?", 7: "Полная или краткая?", 8: "Напиши сам" }, ITEMS: items };

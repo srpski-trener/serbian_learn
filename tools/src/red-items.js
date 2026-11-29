@@ -1,6 +1,6 @@
 // Source for the word-order quiz. Order items: k "order", a = accepted sentences (all made of the same words; a[0] is the usual one),
 // the learner taps the words of a[0] in order. Pick items as in brojevi-items.js.
-module.exports = { STAGES: { 1: "Короткие слова вторыми", 2: "Вопросы", 3: "Отрицание", 4: "Целое предложение" }, ITEMS: [
+module.exports = { STAGES: { 1: "Короткие слова вторыми", 2: "Вопросы", 3: "Отрицание", 4: "Целое предложение", 5: "Напиши сам" }, ITEMS: [
   // --- 1: короткие слова на втором месте ---
   { s: 1, k: "order", ru: "Меня зовут Михаил.", a: ["Zovem se Mihail.", "Mihail se zovem."], n: "se никогда не стоит первым, его место второе: Zovem se Mihail. Если начать с ja, тоже вторым: Ja se zovem Mihail." },
   { s: 1, k: "order", ru: "Я из России.", a: ["Ja sam iz Rusije.", "Iz Rusije sam ja."], n: "sam (короткое «есть») всегда второе. «iz Rusije» одна группа, её не разрывают." },
@@ -44,5 +44,13 @@ module.exports = { STAGES: { 1: "Короткие слова вторыми", 2:
   { s: 4, k: "order", ru: "Я плачу аренду каждый месяц.", a: ["Plaćam kiriju svakog meseca.", "Svakog meseca plaćam kiriju.", "Kiriju plaćam svakog meseca."], n: "Порядок свободный, но svakog meseca (каждый месяц) не разрывают." },
   { s: 4, k: "order", ru: "Деньги уже на счёте.", a: ["Novac je već na računu."], n: "je вторым, за ним već и где: Novac je već na računu." },
   { s: 4, k: "order", ru: "Заявление отправлено двадцать первого октября.", a: ["Zahtev je poslat dvadeset prvog oktobra.", "Dvadeset prvog oktobra je poslat zahtev."], n: "je вторым после первой группы. Дата dvadeset prvog oktobra — одна группа." },
-  { s: 4, k: "order", ru: "У нас большая квартира.", a: ["Imamo veliki stan.", "Veliki stan imamo."], n: "Прилагательное перед существительным, как в русском: veliki stan." }
+  { s: 4, k: "order", ru: "У нас большая квартира.", a: ["Imamo veliki stan.", "Veliki stan imamo."], n: "Прилагательное перед существительным, как в русском: veliki stan." },
+
+  // --- 5: напиши сам ---
+  { s: 5, k: "type", ru: "Мне холодно.", a: ["Hladno mi je.", "Meni je hladno."], g: { mi: ["P", "мне"] }, n: "В цепочке коротких слов сначала дательный падеж (mi), а форма je замыкает цепочку: Hladno mi je (или с полной формой: Meni je hladno)." },
+  { s: 5, k: "type", h: "zvati → zovem", ru: "Завтра я ему позвоню.", a: ["Sutra ga zovem.", "Zovem ga sutra."], n: "В сербском «звонить кому-то» требует винительного падежа (кого? — ga). Короткое слово ga стоит на втором месте: Sutra ga zovem." },
+  { s: 5, k: "type", ru: "Мы уже в квартире.", a: ["Već smo u stanu.", "Mi smo već u stanu.", "U stanu smo već."], n: "Короткая форма smo всегда занимает второе место: Već smo u stanu или Mi smo već u stanu." },
+  { s: 5, k: "type", h: "ovaj ugovor", ru: "Мне не нравится этот договор.", a: ["Ne sviđa mi se ovaj ugovor.", "Ovaj ugovor mi se ne sviđa.", "Meni se ne sviđa ovaj ugovor."], g: { mi: ["P", "мне"] }, n: "Отрицание ne идёт слитно в одну группу с глаголом (Ne sviđa), а цепочка mi se встаёт сразу после неё: Ne sviđa mi se ovaj ugovor." },
+  { s: 5, k: "type", ru: "Тебе нравится квартира?", a: ["Da li ti se sviđa stan?", "Sviđa li ti se stan?", "Da li se tebi sviđa stan?"], g: { ti: ["P", "тебе"] }, n: "После Da li идут короткие слова по порядку — сначала кому (ti), потом se: Da li ti se sviđa stan?" },
+  { s: 5, k: "type", ru: "Где ключи?", a: ["Gde su ključevi?"], n: "Короткая форма su встаёт на второе место сразу после вопросительного слова: Gde su ključevi?" }
 ] };

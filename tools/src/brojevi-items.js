@@ -1,6 +1,6 @@
 // Source for the numbers quiz: numbers, word forms after numbers, dates, money and payments.
 // Blank items: t with ___, a = answer, o = options, h = hint shown before the sentence (the digits). Pick items: k "pick", o sentences, ai right index, q = own prompt.
-module.exports = { STAGES: { 1: "Числа 1–20", 2: "Десятки, сотни, тысячи", 3: "Слово после числа", 4: "Даты и «который»", 5: "Деньги и платежи" }, ITEMS: [
+module.exports = { STAGES: { 1: "Числа 1–20", 2: "Десятки, сотни, тысячи", 3: "Слово после числа", 4: "Даты и «который»", 5: "Деньги и платежи", 6: "Напиши сам" }, ITEMS: [
   // --- 1: числа 1–20 ---
   { s: 1, h: "1", t: "Ovde je samo ___ soba.", a: "jedna", o: ["jedan", "jedna", "jedno"], ru: "Здесь только одна комната.", n: "soba женского рода, поэтому jedna. Как в русском: один, одна, одно." },
   { s: 1, h: "1", t: "U sobi je ___ krevet.", a: "jedan", o: ["jedan", "jedna", "jedno"], ru: "В комнате одна кровать.", n: "krevet в сербском мужского рода, поэтому jedan. В русском «кровать» женского рода, тут легко ошибиться." },
@@ -93,5 +93,13 @@ module.exports = { STAGES: { 1: "Числа 1–20", 2: "Десятки, сот�
   { s: 5, t: "Popunite ___ i platite u pošti.", a: "uplatnicu", o: ["uplatnicu", "uplatnica", "uplatnici"], ru: "Заполните квитанцию и заплатите на почте.", n: "uplatnica = бланк для оплаты. В Сербии по нему платят счета на почте или в банке. Что заполнить? → uplatnicu." },
   { s: 5, t: "Treba da ___ račun za struju.", a: "platim", o: ["platim", "platiti", "plaćanje"], ru: "Мне нужно оплатить счёт за электричество.", n: "После treba da, mogu da, hoću da глагол в настоящем времени: treba da platim. Это сербская особенность вместо русского инфинитива." },
   { s: 5, t: "Ja ___ kiriju svakog meseca.", a: "plaćam", o: ["plaćam", "platim", "plaćanje"], ru: "Я плачу аренду каждый месяц.", n: "plaćati = платить (регулярно, вообще): plaćam kiriju. platiti = заплатить один раз, обычно после da: treba da platim." },
-  { s: 5, k: "pick", ru: "Можно заплатить картой или только наличными?", o: ["Mogu li da platim karticom ili samo gotovinom?", "Mogu li da platim kartom ili samo gotovinom?", "Mogu li da platim karticom ili samo nalično?"], ai: 0, n: "Картой = karticom (karta значит «билет»). Наличными = gotovinom." }
+  { s: 5, k: "pick", ru: "Можно заплатить картой или только наличными?", o: ["Mogu li da platim karticom ili samo gotovinom?", "Mogu li da platim kartom ili samo gotovinom?", "Mogu li da platim karticom ili samo nalično?"], ai: 0, n: "Картой = karticom (karta значит «билет»). Наличными = gotovinom." },
+
+  // --- 6: напиши сам ---
+  { s: 6, k: "type", h: "словами", ru: "В квартире две комнаты.", a: ["Stan ima dve sobe.", "U stanu su dve sobe."], n: "soba женского рода, поэтому «две» = dve, а после 2, 3, 4 форма dve sobe." },
+  { s: 6, k: "type", h: "словами", ru: "Одна кровать и два стола.", a: ["Jedan krevet i dva stola."], n: "krevet и sto в сербском мужского рода: jedan krevet, dva stola." },
+  { s: 6, k: "type", h: "словами", ru: "Пять квартир.", a: ["Pet stanova."], n: "После 5 и больше у коротких слов мужского рода окончание -ova: pet stanova." },
+  { s: 6, k: "type", h: "словами", ru: "Мы работаем с девяти до пяти.", a: ["Mi radimo od devet do pet.", "Radimo od devet do pet."], n: "После предлогов числа в сербском не склоняются: od devet do pet." },
+  { s: 6, k: "type", h: "kusur", ru: "Вот ваша сдача.", a: ["Izvolite vaš kusur.", "Izvolite kusur."], n: "kusur = сдача, izvolite = вот, пожалуйста (когда что-то подают)." },
+  { s: 6, k: "type", ru: "Где ближайший банкомат?", a: ["Gde je najbliži bankomat?"], n: "bankomat мужского рода, поэтому najbliži: Gde je najbliži bankomat?" }
 ] };

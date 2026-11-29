@@ -151,17 +151,17 @@ function checkList(name, items, getTexts) {
 }
 const bCtx = {};
 vm.runInNewContext(src.slice(src.indexOf("const SHORT"), src.indexOf("\nconst HRU")) + "\nthis.ITEMS=ITEMS;", bCtx);
-checkList("biti-quiz.html", bCtx.ITEMS, q => q.k === "pick" ? [q.o[q.ai]] : [q.t.replace("___", q.a)]);
+checkList("biti-quiz.html", bCtx.ITEMS, q => q.k === "type" ? q.a : q.k === "pick" ? [q.o[q.ai]] : [q.t.replace("___", q.a)]);
 const gCtx = {};
 vm.runInNewContext(
   glg.slice(glg.indexOf("const CLS"), glg.indexOf("\nconst HRU")) +
   '\nconst esc=s=>s; const uniq=a=>a.filter((x,i)=>a.indexOf(x)===i); const pronLabel=p=>p==="on"?"on / ona":p;' +
   glg.slice(glg.indexOf("function optsOf"), glg.indexOf("\nconst app")) + "\nthis.ITEMS=ITEMS; this.fillOf=fillOf;", gCtx
 );
-checkList("glagoli-quiz.html", gCtx.ITEMS, q => [q.t.replace("___", gCtx.fillOf(q))]);
+checkList("glagoli-quiz.html", gCtx.ITEMS, q => q.k === "type" ? q.a : [q.t.replace("___", gCtx.fillOf(q))]);
 for (const f of fs.readdirSync(process.argv[2]).filter(f => f.endsWith("-items.js"))) {
   const { ITEMS } = require(path.join(process.argv[2], f));
-  checkList(f, ITEMS, q => q.k === "pick" ? [q.o[q.ai]] : q.k === "order" ? q.a : [q.t.replace("___", q.a === "без se" ? "" : q.a)]);
+  checkList(f, ITEMS, q => (q.k === "order" || q.k === "type") ? q.a : q.k === "pick" ? [q.o[q.ai]] : [q.t.replace("___", q.a === "без se" ? "" : q.a)]);
 }
 for (const k of ["lex", "stress"]) for (const f in out[k]) out[k][f] = [...out[k][f]];
 console.log(JSON.stringify(out));

@@ -2,7 +2,7 @@
 // Blank items: t with ___, a = answer, o = options ("без se" = nothing goes in the gap). Pick items: k "pick", o sentences, ai right index.
 const NONE = "без se";
 const YN = ["se", NONE];
-module.exports = { NONE, STAGES: { 1: "Нужен ли se?", 2: "Форма глагола", 3: "Где стоит se", 4: "Безличное se" }, ITEMS: [
+module.exports = { NONE, STAGES: { 1: "Нужен ли se?", 2: "Форма глагола", 3: "Где стоит se", 4: "Безличное se", 5: "Напиши сам" }, ITEMS: [
   // --- 1: нужен ли se ---
   { s: 1, t: "Ja ___ zovem Mihail.", a: "se", o: YN, ru: "Меня зовут Михаил.", n: "zvati se = называться. Дословно «я себя зову Михаил»." },
   { s: 1, t: "Kako ___ zoveš?", a: "se", o: YN, ru: "Как тебя зовут?", n: "Kako se zoveš? Без se получится «как ты зовёшь (кого-то)?»" },
@@ -62,5 +62,13 @@ module.exports = { NONE, STAGES: { 1: "Нужен ли se?", 2: "Форма гл
   { s: 4, t: "U ovoj banci ___ govori engleski.", a: "se", o: YN, ru: "В этом банке говорят по-английски.", n: "govori se = говорят (вообще, все). Так же: ovde se govori ruski." },
   { s: 4, t: "Ovde se ___ samo gotovinom.", a: "plaća", o: ["plaća", "plaćam", "plaćaju", "plaćamo"], ru: "Здесь платят только наличными.", n: "Безличное se всегда с формой «он/она/оно»: plaća se, kaže se, govori se." },
   { s: 4, t: "Kako se ___ do centra?", a: "ide", o: ["ide", "idem", "idu", "ideš"], ru: "Как добраться до центра?", n: "Kako se ide do…? = как пройти, как добраться до…? Дословно «как идётся»." },
-  { s: 4, t: "Stanovi ___ brzo iznajmljuju u centru.", a: "se", o: YN, ru: "Квартиры в центре быстро сдаются.", n: "iznajmljivati se = сдаваться. Квартир много, поэтому форма множественного числа: iznajmljuju se." }
+  { s: 4, t: "Stanovi ___ brzo iznajmljuju u centru.", a: "se", o: YN, ru: "Квартиры в центре быстро сдаются.", n: "iznajmljivati se = сдаваться. Квартир много, поэтому форма множественного числа: iznajmljuju se." },
+
+  // --- 5: напиши сам ---
+  { s: 5, k: "type", ru: "Меня зовут Михаил.", a: ["Zovem se Mihail.", "Ja se zovem Mihail.", "Mihail se zovem."], n: "zvati se = называться. Частица se стоит на втором месте: Zovem se Mihail или Ja se zovem Mihail." },
+  { s: 5, k: "type", h: "vi", ru: "Как вас зовут?", a: ["Kako se zovete?", "Kako se vi zovete?"], n: "После вопросительного слова kako частица se сразу на втором месте: Kako se zovete?" },
+  { s: 5, k: "type", ru: "Мне нравится квартира.", a: ["Sviđa mi se stan.", "Stan mi se sviđa.", "Meni se sviđa stan.", "Meni se stan sviđa."], g: { mi: ["P", "мне"] }, n: "sviđati se = нравиться. В цепочке коротких слов сначала кому (mi), потом se: Sviđa mi se stan (или с полной формой в начале: Meni se sviđa stan)." },
+  { s: 5, k: "type", ru: "Сдаётся квартира.", a: ["Izdaje se stan.", "Stan se izdaje."], n: "Безличное и возвратное выражение в объявлениях: Izdaje se stan (или Stan se izdaje)." },
+  { s: 5, k: "type", ru: "Я не помню.", a: ["Ne sećam se.", "Ja se ne sećam."], n: "sećati se = помнить. Отрицание ne идёт прямо перед глаголом, поэтому без местоимения se встаёт после глагола: Ne sećam se (а с местоимением — вторым словом: Ja se ne sećam)." },
+  { s: 5, k: "type", ru: "Здесь не курят.", a: ["Ovde se ne puši."], n: "Безличное запрещение с se: Ovde se ne puši (se на втором месте, ne перед глаголом)." }
 ] };

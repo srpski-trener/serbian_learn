@@ -16,6 +16,7 @@ const bitiCtx = {};
 vm.runInNewContext(between(tpl, "const SHORT", "\nconst HRU") + "\nthis.r = { SHORT, WHO, ITEMS, STAGES, bitiWhy };", bitiCtx);
 const B = bitiCtx.r;
 const bitiNorm = B.ITEMS.map(q => {
+  if (q.k === "type") return { s: B.STAGES[q.s], k: "type", ru: q.ru, a: q.a, o: q.a, ai: 0, h: q.h, g: q.g, n: q.n || "" };
   if (q.k === "pick") return { s: B.STAGES[q.s], k: "pick", ru: q.ru, o: q.o, ai: q.ai, h: q.h, g: q.g,
     why: q.o.map(() => `<p>Правильно: <code>${sr(q.o[q.ai])}</code></p>${q.n ? `<p>${q.n}</p>` : ""}`) };
   const o = q.o || B.SHORT;
@@ -32,6 +33,7 @@ const gCode = between(glg, "const CLS", "\nconst HRU") +
 vm.runInNewContext(gCode, gCtx);
 const G = gCtx.r;
 const glagNorm = G.ITEMS.map(q => {
+  if (q.k === "type") return { s: G.STAGES[q.k], k: "type", ru: q.ru, a: q.a, o: q.a, ai: 0, h: q.h, g: q.g, n: q.n || "" };
   const o = G.optsOf(q);
   return { s: G.STAGES[q.k], t: q.t, ru: q.ru, o, ai: G.answerOf(q), f: G.fillOf(q), h: q.h, g: q.g, why: o.map((_, i) => G.explain(q, i)) };
 });
@@ -39,6 +41,7 @@ const glagNorm = G.ITEMS.map(q => {
 // --- se questions ---
 const SE = require("./se-items.js");
 const seNorm = SE.ITEMS.map(q => {
+  if (q.k === "type") return { s: SE.STAGES[q.s], k: "type", ru: q.ru, a: q.a, o: q.a, ai: 0, h: q.h, g: q.g, n: q.n || "" };
   if (q.k === "pick") return { s: SE.STAGES[q.s], k: "pick", ru: q.ru, o: q.o, ai: q.ai, h: q.h, g: q.g,
     why: q.o.map(() => `<p>Правильно: <code>${sr(q.o[q.ai])}</code></p>${q.n ? `<p>${q.n}</p>` : ""}`) };
   return { s: SE.STAGES[q.s], t: q.t, ru: q.ru, o: q.o, ai: q.o.indexOf(q.a), h: q.h, g: q.g,
@@ -51,6 +54,7 @@ const normS = x => x.toLowerCase().replace(/[.,?!]/g, "").replace(/\s+/g, " ").t
 function normFile(M) {
   return M.ITEMS.map(q => {
     const why = `${q.n ? `<p>${q.n}</p>` : ""}`;
+    if (q.k === "type") return { s: M.STAGES[q.s], k: "type", ru: q.ru, a: q.a, o: q.a, ai: 0, h: q.h, g: q.g, strict: q.strict, n: q.n || "" };
     if (q.k === "order") {
       const words = x => x.replace(/[.?!]$/, "").split(" ");
       const proper = new Set();
@@ -192,7 +196,7 @@ function page({ title, h1, sub, cheat, items, stageOrder, pickN, progKey, script
   rep(between(s, '  <details class="cheat" id="cheat">', '  <div class="topics noconv"'), cheat + "\n\n");
   rep(between(s, "<script>\nconst SHORT", "\nconst HRU"), "<script>\nconst ITEMS = " + JSON.stringify(items) + ";\n" +
     `const STAGE_ORDER = ${JSON.stringify(stageOrder)}, PICK_N = ${pickN};` + (pickN ? "\nconst NO_TOPICS = true;" : "") + ENGINE_JS);
-  rep("function build(list) { return [1, 2, 3, 4].flatMap(s => shuffle(list.filter(x => x.s === s))); }",
+  rep("function build(list) { return [1, 2, 3, 4, 5].flatMap(s => shuffle(list.filter(x => x.s === s))); }",
     "function build(list) {\n  if (!STAGE_ORDER.length) return shuffle(list).slice(0, list === ITEMS ? PICK_N : list.length);\n  return STAGE_ORDER.flatMap(s => shuffle(list.filter(x => x.s === s)));\n}");
   rep("${STAGES[q.s]}", "${q.s}");
   rep("const rawOpts = pick ? q.o : (q.o || SHORT);\n  const keepOrder = !pick && rawOpts.length === 6;",
@@ -219,6 +223,7 @@ function page({ title, h1, sub, cheat, items, stageOrder, pickN, progKey, script
   }
 `);
   rep(between(s, "function plain(q) {", "\nfunction finish", false), `function plain(q) {
+  if (q.k === "type") return \`<span class="s"><b>\${esc(q.a[0])}</b></span><div class="r">\${q.ru}</div>\`;
   if (q.k === "order") return \`<span class="s"><b>\${esc(q.a[0])}</b></span><div class="r">\${q.ru}</div>\`;
   if (q.k === "pick") return \`<span class="s"><b>\${esc(q.o[q.ai])}</b></span><div class="r">\${q.ru}</div>\`;
   const f = fillOf(q);
@@ -226,7 +231,7 @@ function page({ title, h1, sub, cheat, items, stageOrder, pickN, progKey, script
   return \`<span class="s">\${q.h ? \`(\${q.h}) \` : ""}\${s}</span><div class="r">\${q.ru}</div>\`;
 }
 `);
-  rep("function render() {\n  answered = false;\n  document.body.classList.toggle(\"q-active\", idx > 0);\n  const q = queue[idx];\n", "function render() {\n  answered = false;\n  document.body.classList.toggle(\"q-active\", idx > 0);\n  const q = queue[idx];\n  syncMixCheat(q);\n  if (q.k === \"order\") return renderOrder(q);\n");
+  rep("function render() {\n  answered = false;\n  document.body.classList.toggle(\"q-active\", idx > 0);\n  const q = queue[idx];\n  if (q.k === \"type\") return renderType(q);\n", "function render() {\n  answered = false;\n  document.body.classList.toggle(\"q-active\", idx > 0);\n  const q = queue[idx];\n  syncMixCheat(q);\n  if (q.k === \"type\") return renderType(q);\n  if (q.k === \"order\") return renderOrder(q);\n");
   rep('(q.h ? `<span class="hint">(${q.h} = ${HRU[q.h] || ""})</span> ` : "")', '(q.h ? `<span class="hint">(${q.h}${HRU[q.h] ? " = " + HRU[q.h] : ""})</span> ` : "")');
   rep("? `Как сказать: «${q.ru}»`", "? (q.q ? esc(q.q) : `Как сказать: «${q.ru}»`)");
   rep('${pick ? "" : `<p class="ru" id="ru" hidden>${q.ru}</p>`}', '${pick ? (q.q ? `<p class="ru">${q.ru}</p>` : "") : `<p class="ru" id="ru" hidden>${q.ru}</p>`}');

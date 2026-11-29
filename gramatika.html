@@ -223,6 +223,16 @@ header details.cheat { margin-top: 10px; }
   .topics.at-end { -webkit-mask-image: none; mask-image: none; }
   .next-bar .btn { width: 100%; }
 }
+.type-form { display: flex; flex-direction: column; gap: 10px; margin-top: 2px; }
+.type-in { font: inherit; font-family: var(--display); font-size: 1.25rem; width: 100%; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); }
+.type-in:focus { outline: 2px solid var(--accent); border-color: var(--accent); background: var(--surface); }
+.type-in.ok { border-color: var(--good); background: var(--good-soft); }
+.type-in.no { border-color: var(--bad); background: var(--bad-soft); }
+.char-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.char-bar[hidden], .actions[hidden] { display: none; }
+.ch-btn { font: inherit; font-family: var(--display); font-weight: 700; font-size: 1.05rem; min-width: 36px; height: 36px; padding: 0 9px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.ch-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+.ch-sep { width: 1px; height: 22px; background: var(--line); margin: 0 2px; }
 
 section.rule th, section.rule td { white-space: normal; padding: 5px 5px; font-size: 0.9rem; }
 section.rule td.f { font-family: inherit; font-weight: 500; }

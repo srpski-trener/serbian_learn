@@ -24,6 +24,7 @@ module.exports = { STAGES: { 1: "…", 2: "…" }, ITEMS: [
   { s: 1, t: "Fraza sa ___.", a: "otvet", o: ["otvet", "lažni 1", "lažni 2"], ru: "Перевод.", n: "Объяснение." },
   { s: 2, k: "pick", q: "Как правильно?", ru: "Перевод.", o: ["Верная фраза.", "Неверная фраза."], ai: 0, n: "…" },
   { s: 3, k: "order", ru: "Перевод.", a: ["Glavni red reči.", "Drugi mogući red."], n: "…" },
+  { s: 4, k: "type", ru: "Перевод.", a: ["Glavna rečenica.", "Druga moguća varijanta."], n: "…" },
 ]};
 ```
 Образцы: `padezi-items.js` (хелперы для однотипных вопросов), `brojevi-items.js` (простой список), `red-items.js` (тип `order`).

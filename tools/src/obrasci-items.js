@@ -108,5 +108,13 @@ const items = [
   b(13, "Žena mog strica je moja ___.", "strina", ["strina", "ujna", "tetka"], "Жена моего дяди (брата отца) — моя тётя.", "Жена stric — strina."),
   b(13, "Žena mog ujaka je moja ___.", "ujna", ["ujna", "strina", "tetka"], "Жена моего дяди (брата матери) — моя тётя.", "Жена ujak — ujna."),
   b(13, "Muž moje tetke je moj ___.", "teča", ["teča", "ujak", "stric"], "Муж моей тёти — мой дядя.", "Муж tetka — teča (или tetak)."),
+
+  // --- 14: напиши сам ---
+  { s: 14, k: "type", h: "Milanov", ru: "Это сестра Милана.", a: ["Ovo je Milanova sestra.", "To je Milanova sestra."], n: "От мужского имени Milan образуется притяжательное прилагательное Milanov, с женским родом (sestra) — Milanova sestra." },
+  { s: 14, k: "type", ru: "Банк закрыт по воскресеньям.", a: ["Banka je zatvorena nedeljom.", "Nedeljom je banka zatvorena."], n: "Регулярное действие по дням недели передаётся творительным падежом без предлога: nedeljom (по воскресеньям)." },
+  { s: 14, k: "type", ru: "Мы живём в новой квартире.", a: ["Mi živimo u novom stanu.", "Živimo u novom stanu.", "U novom stanu živimo."], n: "Где? (местный падеж) для мужского рода (novi stan) имеет окончания -om / -u: u novom stanu." },
+  { s: 14, k: "type", h: "želim / hoću", ru: "Я хочу снять квартиру.", a: ["Želim da iznajmim stan.", "Ja želim da iznajmim stan.", "Hoću da iznajmim stan.", "Ja hoću da iznajmim stan."], n: "Вместо русского инфинитива после želim / hoću используется da + настоящее время: da iznajmim stan." },
+  { s: 14, k: "type", ru: "Да, так и есть.", a: ["Da, tako je.", "Tako je."], n: "Устойчивая фраза согласия: Da, tako je." },
+  { s: 14, k: "type", ru: "Нет, это не так.", a: ["Ne, nije tako.", "Nije tako."], n: "Устойчивая фраза возражения: Ne, nije tako." }
 ];
-module.exports = { STAGES: { 1: "Чей? Milanov, Draganin", 2: "u subotu или subotom", 3: "Вопросы и краткие ответы", 4: "Куда → где", 5: "Кого → с кем, чем", 6: "Родительный: нет, к кому, откуда", 7: "Дательный: кому", 8: "Числа с прилагательными", 9: "Инфинитив → da", 10: "Прошедшее время", 11: "не …, а … (ne …, već …)", 12: "Да, так / нет, не так", 13: "Родственники" }, ITEMS: items };
+module.exports = { STAGES: { 1: "Чей? Milanov, Draganin", 2: "u subotu или subotom", 3: "Вопросы и краткие ответы", 4: "Куда → где", 5: "Кого → с кем, чем", 6: "Родительный: нет, к кому, откуда", 7: "Дательный: кому", 8: "Числа с прилагательными", 9: "Инфинитив → da", 10: "Прошедшее время", 11: "не …, а … (ne …, već …)", 12: "Да, так / нет, не так", 13: "Родственники", 14: "Напиши сам" }, ITEMS: items };

@@ -1,6 +1,6 @@
 // Source for the spelling quiz. Same item format as brojevi-items.js.
 const CAP = "Как правильно написать?";
-module.exports = { STAGES: { 1: "Буквы č ć š ž đ dž", 2: "Пишется, как слышится", 3: "Большая буква", 4: "Слитно или раздельно", 5: "Запятые" }, ITEMS: [
+module.exports = { STAGES: { 1: "Буквы č ć š ž đ dž", 2: "Пишется, как слышится", 3: "Большая буква", 4: "Слитно или раздельно", 5: "Запятые", 6: "Напиши сам" }, ITEMS: [
   // --- 1: буквы с хвостиками ---
   { s: 1, t: "Ovo je moja ___.", a: "kuća", o: ["kuća", "kuča", "kuca"], ru: "Это мой дом.", n: "ć мягкий, почти как русское «ч». č твёрже, язык чуть загнут назад. Подсказка: русское «ч» или «щ» на месте старого «т» (хотеть → хочу, помощь) в сербском обычно ć." },
   { s: 1, t: "Laku ___!", a: "noć", o: ["noć", "noč", "noc"], ru: "Спокойной ночи!", n: "noć с мягким ć. Сравни: русское «ночь», старое «нощь»." },
@@ -66,5 +66,13 @@ module.exports = { STAGES: { 1: "Буквы č ć š ž đ dž", 2: "Пишет�
   { s: 5, k: "pick", q: CAP, ru: "Когда придёшь, напиши мне (дай знать).", o: ["Kad dođeš, javi mi.", "Kad dođeš javi mi.", "Kad, dođeš javi mi."], ai: 0, n: "Если часть с kad, ako, gde стоит первой, запятая нужна: Kad dođeš, javi mi." },
   { s: 5, k: "pick", q: CAP, ru: "Квартира хорошая, но дорогая.", o: ["Stan je dobar, ali je skup.", "Stan je dobar ali je skup.", "Stan je, dobar ali je skup."], ai: 0, n: "Перед ali (но), a, nego запятая нужна, как в русском." },
   { s: 5, k: "pick", q: CAP, ru: "Привет, Марко!", o: ["Zdravo, Marko!", "Zdravo Marko!"], ai: 0, n: "Обращение отделяется запятой: Zdravo, Marko! Izvinite, gospodine." },
-  { s: 5, k: "pick", q: CAP, ru: "Я покупаю хлеб и молоко.", o: ["Kupujem hleb i mleko.", "Kupujem hleb, i mleko.", "Kupujem, hleb i mleko."], ai: 0, n: "Перед i запятую не ставят, как и в русском." }
+  { s: 5, k: "pick", q: CAP, ru: "Я покупаю хлеб и молоко.", o: ["Kupujem hleb i mleko.", "Kupujem hleb, i mleko.", "Kupujem, hleb i mleko."], ai: 0, n: "Перед i запятую не ставят, как и в русском." },
+
+  // --- 6: напиши сам ---
+  { s: 6, k: "type", strict: true, h: "kuća", ru: "Это мой дом.", a: ["Ovo je moja kuća."], n: "В слове kuća пишется мягкая буква ć: Ovo je moja kuća." },
+  { s: 6, k: "type", strict: true, ru: "Я учу сербский язык.", a: ["Ja učim srpski jezik.", "Učim srpski jezik.", "Ja učim srpski.", "Učim srpski."], n: "В слове srpski пишется p (как слышится), и названия языков пишутся с маленькой буквы." },
+  { s: 6, k: "type", strict: true, ru: "Мы живём в Нови-Саде.", a: ["Mi živimo u Novom Sadu.", "Živimo u Novom Sadu."], n: "В составных названиях городов оба слова пишутся с большой буквы и без дефиса: u Novom Sadu." },
+  { s: 6, k: "type", strict: true, ru: "Я не знаю, где банк.", a: ["Ne znam gde je banka.", "Ja ne znam gde je banka."], n: "Отрицание ne с обычными глаголами пишется раздельно (ne znam), а перед gde в придаточном предложении запятая в сербском не ставится." },
+  { s: 6, k: "type", strict: true, h: "gotovina", ru: "У меня нет наличных.", a: ["Nemam gotovinu.", "Ja nemam gotovinu.", "Nemam gotovine.", "Ja nemam gotovine."], n: "Отрицание nemam (у меня нет) всегда пишется слитно." },
+  { s: 6, k: "type", strict: true, ru: "Думаю, что квартира свободна.", a: ["Mislim da je stan slobodan.", "Ja mislim da je stan slobodan."], n: "Перед союзом da (что) в сербском запятая не ставится: Mislim da je stan slobodan." }
 ] };

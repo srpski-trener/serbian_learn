@@ -265,7 +265,7 @@ const STRESS = {
   plaćeni: 1, koliko: 1, srbije: 1,
   subotu: 1, subotom: 1, useljavamo: 2, iznajmljuju: 2, odmaram: 1, odmaraš: 1, odmara: 1, odmaramo: 1, odmarate: 1, odmaraju: 1, sećaju: 1, osećam: 1, osećaš: 1, oseća: 1, osećate: 1,
   igraju: 1, igramo: 1, počinje: 1, završava: 2, ostajem: 1, vraćamo: 1, vraćate: 1, vraćaju: 1, vidimo: 1, vidite: 1, izdaje: 1, budite: 1,
-  dvorištu: 1, selidbe: 2, nekretninama: 3, unapred: 1, vikendom: 1, stanovi: 1, tušira: 0, dešava: 0, useljavaju: 0, useljavate: 0, useljava: 0, gotovinom: 3,
+  dvorištu: 1, selidbe: 2, nekretninama: 3, unapred: 1, vikendom: 1, stanovi: 1, tušira: 0, dešava: 0, useljavaju: 0, useljavate: 0, useljava: 0, gotovinom: 3, gotovinu: 3, gotovine: 3,
   radimo: 1, učimo: 1, gledamo: 1, gledaju: 1, jedete: 1, imamo: 1, imate: 1, živimo: 1, govori: 1, govorite: 1, govore: 1,
   plaćamo: 1, plaćate: 1, plaćaju: 1, tražimo: 1, čekamo: 1, razumem: 2, razumeju: 2, pijete: 1, volimo: 1, možete: 1,
   nećemo: 1, zovete: 1, dođete: 1, iznajmim: 2, odakle: 1, veoma: 1, mesečno: 1, nedeljom: 1, previše: 1, online: 0,
@@ -384,6 +384,13 @@ document.getElementById("q").addEventListener("input", renderList);
 
 // Only words that exist in the quizzes can be imported
 const LEX = {
+  stola: ["N", "стола"],
+  gotovinu: ["N", "наличные (вин. п.)"],
+  gotovine: ["N", "наличных (род. п.)"],
+  paket: ["N", "посылку, пакет"],
+  "čeka": ["V", "ждёт"],
+  ispred: ["R", "перед"],
+  zgrade: ["N", "здания"],
   koje: ["Q", "какое"],
   dajte: ["V", "дайте"],
   meni: ["P", "мне"],

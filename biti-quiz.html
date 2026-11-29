@@ -224,6 +224,16 @@ header details.cheat { margin-top: 10px; }
   .topics.at-end { -webkit-mask-image: none; mask-image: none; }
   .next-bar .btn { width: 100%; }
 }
+.type-form { display: flex; flex-direction: column; gap: 10px; margin-top: 2px; }
+.type-in { font: inherit; font-family: var(--display); font-size: 1.25rem; width: 100%; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); }
+.type-in:focus { outline: 2px solid var(--accent); border-color: var(--accent); background: var(--surface); }
+.type-in.ok { border-color: var(--good); background: var(--good-soft); }
+.type-in.no { border-color: var(--bad); background: var(--bad-soft); }
+.char-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.char-bar[hidden], .actions[hidden] { display: none; }
+.ch-btn { font: inherit; font-family: var(--display); font-weight: 700; font-size: 1.05rem; min-width: 36px; height: 36px; padding: 0 9px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.ch-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+.ch-sep { width: 1px; height: 22px; background: var(--line); margin: 0 2px; }
 </style>
 </head>
 <body>
@@ -393,9 +403,17 @@ const ITEMS = [
   { s: 4, k: "pick", ru: "Он владелец квартиры.", o: ["On vlasnik stana.", "Je on vlasnik stana.", "On je vlasnik stana."], ai: 2, n: "Нужен глагол je, и стоит он вторым: On je vlasnik stana." },
   { s: 4, k: "pick", ru: "Мы уже здесь.", o: ["Već smo ovde.", "Smo već ovde.", "Mi već ovde."], ai: 0, n: "Короткая форма встаёт сразу после первого слова: Već smo ovde." },
   { s: 4, k: "pick", ru: "Ты устал?", o: ["Si li umoran?", "Jesi li umoran?", "Li si umoran?"], ai: 1, n: "В начале вопроса нужна долгая форма: Jesi li umoran? (или Da li si umoran?)." },
-  { s: 4, k: "pick", ru: "Мы не туристы.", o: ["Ne smo turisti.", "Nismo turisti.", "Mi ne smo turisti."], ai: 1, n: "Отрицание пишется слитно: nismo. «Ne smo» в сербском не бывает." }
+  { s: 4, k: "pick", ru: "Мы не туристы.", o: ["Ne smo turisti.", "Nismo turisti.", "Mi ne smo turisti."], ai: 1, n: "Отрицание пишется слитно: nismo. «Ne smo» в сербском не бывает." },
+
+  // --- stage 5: напиши сам ---
+  { s: 5, k: "type", ru: "Я из России.", a: ["Ja sam iz Rusije.", "Iz Rusije sam."], n: "Глагол biti нельзя пропускать: Ja sam iz Rusije (или без местоимения: Iz Rusije sam — короткая форма sam встаёт на второе место)." },
+  { s: 5, k: "type", ru: "Квартира в центре.", a: ["Stan je u centru.", "U centru je stan."], n: "Stan (квартира) = on, поэтому форма je на втором месте: Stan je u centru." },
+  { s: 5, k: "type", ru: "Мы сейчас в банке.", a: ["Mi smo sad u banci.", "Sad smo u banci.", "U banci smo sad.", "Mi smo sada u banci.", "Sada smo u banci."], n: "Для mi (мы) форма глагола biti — smo. Короткая форма стоит на втором месте: Mi smo sad u banci или Sad smo u banci." },
+  { s: 5, k: "type", ru: "Квартира не дорогая.", a: ["Stan nije skup.", "Nije skup stan."], n: "Отрицание для on/ona/ono — слитное nije: Stan nije skup." },
+  { s: 5, k: "type", ru: "Счета не оплачены.", a: ["Računi nisu plaćeni.", "Nisu plaćeni računi."], n: "Računi (счета) — множественное число (= oni), поэтому отрицательная форма nisu: Računi nisu plaćeni." },
+  { s: 5, k: "type", ru: "Квартира свободна?", a: ["Da li je stan slobodan?", "Je li stan slobodan?", "Da li je slobodan stan?"], n: "Вопрос строится через Da li je stan slobodan? или Je li stan slobodan?" }
 ];
-const STAGES = { 1: "Утверждение", 2: "Отрицание", 3: "Вопросы и ответы", 4: "Порядок слов" };
+const STAGES = { 1: "Утверждение", 2: "Отрицание", 3: "Вопросы и ответы", 4: "Порядок слов", 5: "Напиши сам" };
 
 // Explanation of a wrong biti answer: name the subject (always as a pronoun, with its Russian translation),
 // then the biti form for that pronoun. code(x) formats a Serbian word or sentence.
@@ -447,6 +465,13 @@ function clipNote(text) {
 // Word-by-word breakdown shown after each answer. P pronoun, V verb, N noun, A adjective, D adverb, R preposition, C conjunction, T particle, M numeral, Q question word
 const POS = { P: "мест.", V: "глагол", N: "сущ.", A: "прил.", D: "нареч.", R: "предлог", C: "союз", T: "частица", M: "числ.", Q: "вопр. слово" };
 const LEX = {
+  stola: ["N", "стола"],
+  gotovinu: ["N", "наличные (вин. п.)"],
+  gotovine: ["N", "наличных (род. п.)"],
+  paket: ["N", "посылку, пакет"],
+  "čeka": ["V", "ждёт"],
+  ispred: ["R", "перед"],
+  zgrade: ["N", "здания"],
   koje: ["Q", "какое"],
   dajte: ["V", "дайте"],
   meni: ["P", "мне"],
@@ -816,7 +841,7 @@ const STRESS = {
   plaćeni: 1, koliko: 1, srbije: 1,
   subotu: 1, subotom: 1, useljavamo: 2, iznajmljuju: 2, odmaram: 1, odmaraš: 1, odmara: 1, odmaramo: 1, odmarate: 1, odmaraju: 1, sećaju: 1, osećam: 1, osećaš: 1, oseća: 1, osećate: 1,
   igraju: 1, igramo: 1, počinje: 1, završava: 2, ostajem: 1, vraćamo: 1, vraćate: 1, vraćaju: 1, vidimo: 1, vidite: 1, izdaje: 1, budite: 1,
-  dvorištu: 1, selidbe: 2, nekretninama: 3, unapred: 1, vikendom: 1, stanovi: 1, tušira: 0, dešava: 0, useljavaju: 0, useljavate: 0, useljava: 0, gotovinom: 3,
+  dvorištu: 1, selidbe: 2, nekretninama: 3, unapred: 1, vikendom: 1, stanovi: 1, tušira: 0, dešava: 0, useljavaju: 0, useljavate: 0, useljava: 0, gotovinom: 3, gotovinu: 3, gotovine: 3,
   radimo: 1, učimo: 1, gledamo: 1, gledaju: 1, jedete: 1, imamo: 1, imate: 1, živimo: 1, govori: 1, govorite: 1, govore: 1,
   plaćamo: 1, plaćate: 1, plaćaju: 1, tražimo: 1, čekamo: 1, razumem: 2, razumeju: 2, pijete: 1, volimo: 1, možete: 1,
   nećemo: 1, zovete: 1, dođete: 1, iznajmim: 2, odakle: 1, veoma: 1, mesečno: 1, nedeljom: 1, previše: 1, online: 0,
@@ -915,7 +940,7 @@ document.addEventListener("click", e => {
 });
 
 function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-function build(list) { return [1, 2, 3, 4].flatMap(s => shuffle(list.filter(x => x.s === s))); }
+function build(list) { return [1, 2, 3, 4, 5].flatMap(s => shuffle(list.filter(x => x.s === s))); }
 const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 const app = document.getElementById("app");
@@ -975,10 +1000,105 @@ function resumeOffer() {
   return true;
 }
 
+const stageName = s => typeof STAGES !== "undefined" ? STAGES[s] : s;
+const EQUIV_W = { sada: "sad", kada: "kad", tada: "tad", nikada: "nikad", svuda: "svud", kuda: "kud", otkuda: "otkud", ali: "al", ili: "il" };
+function toLat(s) {
+  const c2l = { "љ": "lj", "њ": "nj", "џ": "dž", "а": "a", "б": "b", "ц": "c", "ч": "č", "ћ": "ć", "д": "d", "ђ": "đ", "е": "e", "ф": "f", "г": "g", "х": "h", "и": "i", "ј": "j", "к": "k", "л": "l", "м": "m", "н": "n", "о": "o", "п": "p", "р": "r", "с": "s", "ш": "š", "т": "t", "у": "u", "в": "v", "з": "z", "ж": "ž" };
+  return String(s).replace(/ль/gi, "lj").replace(/нь/gi, "nj").replace(/дж/gi, "dž").replace(/й/gi, "j")
+    .replace(/[а-шђјљњћџ]/gi, ch => c2l[ch.toLowerCase()] || ch);
+}
+function normType(s) {
+  return toLat(s).toLowerCase().replace(/[.,?!—–\-«»"“”'’():;…]/g, " ").trim().replace(/\s+/g, " ")
+    .split(" ").filter(Boolean).map(w => EQUIV_W[w] || w).join(" ");
+}
+const stripD = s => s.replace(/dž/g, "dz").replace(/đ/g, "dj").replace(/[čć]/g, "c").replace(/š/g, "s").replace(/ž/g, "z");
+
+function renderType(q) {
+  if (typeof syncMixCheat === "function") syncMixCheat(q);
+  const hint = q.h ? `<p class="ru"><span class="noconv">Подсказка:</span> ${esc(q.h)}${HRU[q.h] ? `<span class="noconv"> = ${HRU[q.h]}</span>` : ""}</p>` : "";
+  app.innerHTML = `
+    <div class="bar"><span>${idx + 1} / ${queue.length}</span><div class="track"><div class="fill" style="width:${idx / queue.length * 100}%"></div></div><span>✓ ${correct}</span></div>
+    <section class="card" aria-live="polite">
+      <span class="stage-tag">${stageName(q.s)}</span>
+      <p class="sentence noconv">Напиши по-сербски: «${q.ru}»</p>
+      ${hint}
+      <form class="type-form noconv" id="tform" autocomplete="off">
+        <input type="text" class="type-in noconv" id="tin" placeholder="Латиницей или кириллицей…" autocapitalize="sentences" autocomplete="off" spellcheck="false" aria-label="Ответ по-сербски">
+        <div class="char-bar noconv" id="charbar" aria-label="Сербские буквы">
+          ${["č","ć","đ","š","ž"].map(c => `<button type="button" class="ch-btn" data-ch="${c}">${c}</button>`).join("")}
+          <span class="ch-sep"></span>
+          ${["ђ","ј","љ","њ","ћ","џ"].map(c => `<button type="button" class="ch-btn" data-ch="${c}">${c}</button>`).join("")}
+        </div>
+        <div class="actions" id="tact"><button type="submit" class="btn" id="tcheck">Проверить</button></div>
+      </form>
+      <div id="fb"></div>
+      <div id="parse"></div>
+    </section>
+    <div class="next-bar" id="nextbar"></div>
+    <p class="keys tap noconv">Можно писать латиницей или кириллицей, краткой или полной формой. Enter — проверить и перейти дальше.</p>`;
+  const inp = document.getElementById("tin");
+  app.querySelectorAll(".ch-btn").forEach(b => {
+    b.addEventListener("mousedown", e => e.preventDefault());
+    b.addEventListener("click", () => {
+      if (answered) return;
+      const ch = b.dataset.ch, st = inp.selectionStart ?? inp.value.length, en = inp.selectionEnd ?? inp.value.length;
+      inp.value = inp.value.slice(0, st) + ch + inp.value.slice(en);
+      inp.focus();
+      inp.setSelectionRange(st + ch.length, st + ch.length);
+    });
+  });
+  document.getElementById("tform").addEventListener("submit", e => { e.preventDefault(); checkType(q); });
+  applyScript(app);
+  inp.focus();
+}
+
+function checkType(q) {
+  if (answered) return;
+  const inp = document.getElementById("tin"), raw = inp.value.trim(), u = normType(raw);
+  if (!u) { inp.focus(); return; }
+  answered = true;
+  let hit = q.a.findIndex(x => normType(x) === u), noDiac = false, missDiacOnly = false;
+  if (hit < 0) {
+    const dHit = q.a.findIndex(x => stripD(normType(x)) === stripD(u));
+    if (dHit >= 0) {
+      if (q.strict) missDiacOnly = true;
+      else { hit = dHit; noDiac = true; }
+    }
+  }
+  const ok = hit >= 0, shown = ok ? q.a[hit] : q.a[0];
+  inp.disabled = true;
+  inp.classList.add(ok ? "ok" : "no");
+  document.getElementById("charbar").hidden = true;
+  document.getElementById("tact").hidden = true;
+  document.getElementById("parse").innerHTML = breakdownHTML(shown, q.g);
+  const others = q.a.filter(x => x !== shown).slice(0, 3);
+  const alt = others.length ? `<p>Можно и так: ${others.map(x => `<code>${stressHTML(x, null, false)}</code>`).join(", ")}</p>` : "";
+  let html;
+  if (ok) {
+    correct++;
+    const note = noDiac ? `<p>Засчитано! С диакритикой пишется так: <code>${stressHTML(shown, null, false)}</code></p>` : `<p><code>${stressHTML(shown, null, false)}</code></p>`;
+    html = `<div class="fb ok"><h3>Верно!</h3>${note}${alt}</div>`;
+  } else {
+    misses.push(q);
+    const dNote = missDiacOnly ? `<p>Почти! В тесте на правописание важны буквы с хвостиками (č, ć, đ, dž, š, ž).</p>` : "";
+    html = `<div class="fb no"><h3>Не совсем</h3>${dNote}<p>Правильно: <code>${stressHTML(q.a[0], null, false)}</code></p>${alt}${q.n ? `<p>${q.n}</p>` : ""}${clipNote(q.a[0])}</div>`;
+  }
+  const last = idx === queue.length - 1;
+  document.getElementById("fb").innerHTML = html;
+  document.getElementById("nextbar").innerHTML = `<button class="btn" id="next">${last ? "Результат" : "Дальше"}</button>`;
+  const nb = document.getElementById("next");
+  nb.addEventListener("click", next);
+  applyScript(app);
+  if (last) { clearProg(); try { localStorage.setItem("srpski-last", JSON.stringify({ k: PROG_KEY.replace(/-progress$/, ""), i: queue.length, n: queue.length })); } catch (e) {} } else saveProg(idx + 1);
+  showVerdict();
+  nb.focus({ preventScroll: true });
+}
+
 function render() {
   answered = false;
   document.body.classList.toggle("q-active", idx > 0);
   const q = queue[idx];
+  if (q.k === "type") return renderType(q);
   const pick = q.k === "pick";
   const rawOpts = pick ? q.o : (q.o || SHORT);
   const keepOrder = !pick && rawOpts.length === 6;
@@ -1059,6 +1179,7 @@ function next() {
 }
 
 function plain(q) {
+  if (q.k === "type") return `<span class="s"><b>${esc(q.a[0])}</b></span><div class="r">${q.ru}</div>`;
   if (q.k === "pick") return `<span class="s"><b>${esc(q.o[q.ai])}</b></span><div class="r">${q.ru}</div>`;
   const s = q.t.split("___").map(esc).join(`<b>${esc(q.a)}</b>`).replace(/&lt;br&gt;/g, " ");
   return `<span class="s">${q.h ? `(${q.h}) ` : ""}${s}</span><div class="r">${q.ru}</div>`;
@@ -1125,19 +1246,20 @@ document.getElementById("sc-cyr").addEventListener("click", () => setScript("cyr
 
 document.addEventListener("keydown", e => {
   if (e.target.closest && e.target.closest("summary")) return;
-  if (!queue.length || !document.getElementById("opts")) return;
+  if (!queue.length) return;
+  if (answered && e.key === "Enter" && document.activeElement?.id !== "next") {
+    e.preventDefault(); next(); return;
+  }
+  if (!document.getElementById("opts")) return;
   const n = parseInt(e.key, 10);
   if (!answered && n >= 1) {
     const b = app.querySelectorAll(".opt")[n - 1];
     if (b) { e.preventDefault(); choose(+b.dataset.i); }
-  } else if (answered && e.key === "Enter" && document.activeElement?.id !== "next") {
-    e.preventDefault(); next();
   }
 });
 
 // Topic picker: all questions in stage order, or one stage only
 const TOPIC_KEY = PROG_KEY + "-topic";
-const stageName = s => typeof STAGES !== "undefined" ? STAGES[s] : s;
 const TOPICS = [...new Set(ITEMS.map(x => x.s))];
 let topic = "all";
 try { const v = localStorage.getItem(TOPIC_KEY); if (v && TOPICS.map(String).includes(v)) topic = v; } catch (e) {}

@@ -224,6 +224,16 @@ header details.cheat { margin-top: 10px; }
   .topics.at-end { -webkit-mask-image: none; mask-image: none; }
   .next-bar .btn { width: 100%; }
 }
+.type-form { display: flex; flex-direction: column; gap: 10px; margin-top: 2px; }
+.type-in { font: inherit; font-family: var(--display); font-size: 1.25rem; width: 100%; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); }
+.type-in:focus { outline: 2px solid var(--accent); border-color: var(--accent); background: var(--surface); }
+.type-in.ok { border-color: var(--good); background: var(--good-soft); }
+.type-in.no { border-color: var(--bad); background: var(--bad-soft); }
+.char-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.char-bar[hidden], .actions[hidden] { display: none; }
+.ch-btn { font: inherit; font-family: var(--display); font-weight: 700; font-size: 1.05rem; min-width: 36px; height: 36px; padding: 0 9px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.ch-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+.ch-sep { width: 1px; height: 22px; background: var(--line); margin: 0 2px; }
 .built { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; min-height: 52px; padding: 8px 10px; border: 1.5px dashed var(--line); border-radius: 10px; }
 .built.ok { border: 1.5px solid var(--good); background: var(--good-soft); }
 .built.no { border: 1.5px solid var(--bad); background: var(--bad-soft); }
@@ -288,8 +298,8 @@ header details.cheat { margin-top: 10px; }
 </div>
 
 <script>
-const ITEMS = [{"s":"Короткие слова вторыми","k":"order","ru":"Меня зовут Михаил.","a":["Zovem se Mihail.","Mihail se zovem."],"w":["zovem","se","Mihail"],"end":".","o":["Zovem se Mihail.","Mihail se zovem."],"ai":0,"n":"se никогда не стоит первым, его место второе: Zovem se Mihail. Если начать с ja, тоже вторым: Ja se zovem Mihail."},{"s":"Короткие слова вторыми","k":"order","ru":"Я из России.","a":["Ja sam iz Rusije.","Iz Rusije sam ja."],"w":["ja","sam","iz","Rusije"],"end":".","o":["Ja sam iz Rusije.","Iz Rusije sam ja."],"ai":0,"n":"sam (короткое «есть») всегда второе. «iz Rusije» одна группа, её не разрывают."},{"s":"Короткие слова вторыми","k":"order","ru":"Мы студенты.","a":["Mi smo studenti.","Studenti smo mi."],"w":["mi","smo","studenti"],"end":".","o":["Mi smo studenti.","Studenti smo mi."],"ai":0,"n":"smo второе слово: Mi smo studenti."},{"s":"Короткие слова вторыми","k":"order","ru":"Как тебя зовут?","a":["Kako se zoveš?"],"w":["kako","se","zoveš"],"end":"?","o":["Kako se zoveš?"],"ai":0,"n":"Вопросительное слово первое, se сразу за ним: Kako se zoveš?"},{"s":"Короткие слова вторыми","k":"order","ru":"Мне нравится квартира.","a":["Sviđa mi se stan.","Stan mi se sviđa."],"w":["sviđa","mi","se","stan"],"end":".","o":["Sviđa mi se stan.","Stan mi se sviđa."],"ai":0,"n":"Два коротких слова идут вместе и в порядке mi, потом se: Sviđa mi se stan или Stan mi se sviđa."},{"s":"Короткие слова вторыми","k":"order","ru":"Мне холодно.","a":["Hladno mi je."],"w":["hladno","mi","je"],"end":".","o":["Hladno mi je."],"ai":0,"n":"Порядок коротких слов: сначала mi, ti, mu (кому), а je всегда в самом конце цепочки: Hladno mi je."},{"s":"Короткие слова вторыми","k":"order","ru":"Сдаётся квартира.","a":["Izdaje se stan.","Stan se izdaje."],"w":["izdaje","se","stan"],"end":".","o":["Izdaje se stan.","Stan se izdaje."],"ai":0,"n":"se вторым: Izdaje se stan (так пишут в объявлениях) или Stan se izdaje."},{"s":"Короткие слова вторыми","k":"order","ru":"Я звоню ему завтра.","a":["Zovem ga sutra.","Sutra ga zovem."],"w":["zovem","ga","sutra"],"end":".","o":["Zovem ga sutra.","Sutra ga zovem."],"ai":0,"n":"ga (его) тоже короткое и стоит вторым: Zovem ga sutra, Sutra ga zovem. Начинать с ga нельзя."},{"s":"Короткие слова вторыми","k":"pick","ru":"Он мне его даёт.","o":["Daje mi ga.","Daje ga mi.","Mi ga daje."],"ai":0,"why":["<p>Правильно: <code>{{sr:Daje mi ga.}}</code></p><p>Сначала кому (mi, ti, mu), потом кого (ga, je, ih): Daje mi ga. И короткие слова не могут стоять первыми.</p>","<p>Правильно: <code>{{sr:Daje mi ga.}}</code></p><p>Сначала кому (mi, ti, mu), потом кого (ga, je, ih): Daje mi ga. И короткие слова не могут стоять первыми.</p>","<p>Правильно: <code>{{sr:Daje mi ga.}}</code></p><p>Сначала кому (mi, ti, mu), потом кого (ga, je, ih): Daje mi ga. И короткие слова не могут стоять первыми.</p>"]},{"s":"Короткие слова вторыми","k":"pick","ru":"Мне это нравится.","o":["To mi se sviđa.","To se mi sviđa.","Mi se to sviđa."],"ai":0,"why":["<p>Правильно: <code>{{sr:To mi se sviđa.}}</code></p><p>Цепочка коротких слов идёт второй и всегда в порядке mi, потом se.</p>","<p>Правильно: <code>{{sr:To mi se sviđa.}}</code></p><p>Цепочка коротких слов идёт второй и всегда в порядке mi, потом se.</p>","<p>Правильно: <code>{{sr:To mi se sviđa.}}</code></p><p>Цепочка коротких слов идёт второй и всегда в порядке mi, потом se.</p>"]},{"s":"Вопросы","k":"order","ru":"Ты из России?","a":["Da li si iz Rusije?"],"w":["da","li","si","iz","Rusije"],"end":"?","o":["Da li si iz Rusije?"],"ai":0,"n":"Da li первым, короткое si сразу после него: Da li si…?"},{"s":"Вопросы","k":"order","ru":"Вы говорите по-английски?","a":["Govorite li engleski?"],"w":["govorite","li","engleski"],"end":"?","o":["Govorite li engleski?"],"ai":0,"n":"Второй способ спросить: глагол + li. li тоже короткое и идёт вторым: Govorite li engleski?"},{"s":"Вопросы","k":"order","ru":"Где банк?","a":["Gde je banka?"],"w":["gde","je","banka"],"end":"?","o":["Gde je banka?"],"ai":0,"n":"Gde первым, je вторым: Gde je banka?"},{"s":"Вопросы","k":"order","ru":"Сколько стоит квартира?","a":["Koliko košta stan?","Koliko stan košta?"],"w":["koliko","košta","stan"],"end":"?","o":["Koliko košta stan?","Koliko stan košta?"],"ai":0,"n":"Вопросительное слово первым, дальше свободно: Koliko košta stan?"},{"s":"Вопросы","k":"order","ru":"Квартира ещё свободна?","a":["Da li je stan još slobodan?"],"w":["da","li","je","stan","još","slobodan"],"end":"?","o":["Da li je stan još slobodan?"],"ai":0,"n":"Da li, сразу je, потом остальное: Da li je stan još slobodan?"},{"s":"Вопросы","k":"order","ru":"Тебе нравится Белград?","a":["Da li ti se sviđa Beograd?","Da li ti se Beograd sviđa?"],"w":["da","li","ti","se","sviđa","Beograd"],"end":"?","o":["Da li ti se sviđa Beograd?","Da li ti se Beograd sviđa?"],"ai":0,"n":"После da li вся цепочка коротких слов: ti, потом se. Da li ti se sviđa Beograd?"},{"s":"Вопросы","k":"order","ru":"Когда ты просыпаешься?","a":["Kada se budiš?"],"w":["kada","se","budiš"],"end":"?","o":["Kada se budiš?"],"ai":0,"n":"Kada первым, se вторым: Kada se budiš?"},{"s":"Вопросы","k":"order","ru":"Можно заплатить картой?","a":["Mogu li da platim karticom?","Mogu li karticom da platim?"],"w":["mogu","li","da","platim","karticom"],"end":"?","o":["Mogu li da platim karticom?","Mogu li karticom da platim?"],"ai":0,"n":"Mogu li первым делом, дальше da + глагол: Mogu li da platim karticom?"},{"s":"Вопросы","k":"pick","ru":"Ты устал?","o":["Da li si umoran?","Da li umoran si?","Si li umoran?"],"ai":0,"why":["<p>Правильно: <code>{{sr:Da li si umoran?}}</code></p><p>si сразу после da li. А если начинать с глагола biti, говорят полную форму: Jesi li umoran?</p>","<p>Правильно: <code>{{sr:Da li si umoran?}}</code></p><p>si сразу после da li. А если начинать с глагола biti, говорят полную форму: Jesi li umoran?</p>","<p>Правильно: <code>{{sr:Da li si umoran?}}</code></p><p>si сразу после da li. А если начинать с глагола biti, говорят полную форму: Jesi li umoran?</p>"]},{"s":"Отрицание","k":"order","ru":"Я не понимаю по-сербски.","a":["Ja ne razumem srpski."],"w":["ja","ne","razumem","srpski"],"end":".","o":["Ja ne razumem srpski."],"ai":0,"n":"ne прямо перед глаголом: ne razumem."},{"s":"Отрицание","k":"order","ru":"Я не помню.","a":["Ne sećam se."],"w":["ne","sećam","se"],"end":".","o":["Ne sećam se."],"ai":0,"n":"ne перед глаголом, se после него: Ne sećam se. «Ne se sećam» нельзя."},{"s":"Отрицание","k":"order","ru":"Мне не нравится квартира.","a":["Ne sviđa mi se stan.","Stan mi se ne sviđa."],"w":["ne","sviđa","mi","se","stan"],"end":".","o":["Ne sviđa mi se stan.","Stan mi se ne sviđa."],"ai":0,"n":"Если начать с ne + глагол, короткие слова идут после глагола: Ne sviđa mi se. Если начать со stan, они вторые, а ne перед глаголом: Stan mi se ne sviđa."},{"s":"Отрицание","k":"order","ru":"Меня нет дома.","a":["Nisam kod kuće.","Kod kuće nisam."],"w":["nisam","kod","kuće"],"end":".","o":["Nisam kod kuće.","Kod kuće nisam."],"ai":0,"n":"nisam может стоять и первым: это полная форма, не короткая."},{"s":"Отрицание","k":"order","ru":"Я не плачу аренду наличными.","a":["Ne plaćam kiriju gotovinom.","Kiriju ne plaćam gotovinom."],"w":["ne","plaćam","kiriju","gotovinom"],"end":".","o":["Ne plaćam kiriju gotovinom.","Kiriju ne plaćam gotovinom."],"ai":0,"n":"ne прямо перед глаголом: ne plaćam."},{"s":"Отрицание","k":"order","ru":"У меня нет денег.","a":["Nemam para.","Para nemam."],"w":["nemam","para"],"end":".","o":["Nemam para.","Para nemam."],"ai":0,"n":"nemam одним словом и может быть первым: Nemam para."},{"s":"Отрицание","k":"order","ru":"Здесь не курят.","a":["Ovde se ne puši."],"w":["ovde","se","ne","puši"],"end":".","o":["Ovde se ne puši."],"ai":0,"n":"se вторым, ne прямо перед глаголом: Ovde se ne puši."},{"s":"Отрицание","k":"pick","ru":"Он не дома.","o":["On nije kod kuće.","On ne je kod kuće.","On je ne kod kuće."],"ai":0,"why":["<p>Правильно: <code>{{sr:On nije kod kuće.}}</code></p><p>«не есть» = nije, одно слово. «ne je» не бывает.</p>","<p>Правильно: <code>{{sr:On nije kod kuće.}}</code></p><p>«не есть» = nije, одно слово. «ne je» не бывает.</p>","<p>Правильно: <code>{{sr:On nije kod kuće.}}</code></p><p>«не есть» = nije, одно слово. «ne je» не бывает.</p>"]},{"s":"Целое предложение","k":"order","ru":"Завтра я иду в банк.","a":["Sutra idem u banku.","Idem u banku sutra.","U banku idem sutra."],"w":["sutra","idem","u","banku"],"end":".","o":["Sutra idem u banku.","Idem u banku sutra.","U banku idem sutra."],"ai":0,"n":"Здесь порядок свободный, как в русском. Чаще всего время в начале: Sutra idem u banku."},{"s":"Целое предложение","k":"order","ru":"Я думаю, что квартира свободна.","a":["Mislim da je stan slobodan."],"w":["mislim","da","je","stan","slobodan"],"end":".","o":["Mislim da je stan slobodan."],"ai":0,"n":"После da начинается новая часть, и je встаёт сразу за da: da je stan slobodan. И запятой перед da нет."},{"s":"Целое предложение","k":"order","ru":"Надеюсь, что ты в порядке.","a":["Nadam se da si dobro."],"w":["nadam","se","da","si","dobro"],"end":".","o":["Nadam se da si dobro."],"ai":0,"n":"Nadam se, потом da si: короткое si сразу после da."},{"s":"Целое предложение","k":"order","ru":"Мне нужно оплатить счёт.","a":["Treba da platim račun."],"w":["treba","da","platim","račun"],"end":".","o":["Treba da platim račun."],"ai":0,"n":"Treba da + глагол в настоящем: Treba da platim račun."},{"s":"Целое предложение","k":"order","ru":"Я хочу снять квартиру в центре.","a":["Hoću da iznajmim stan u centru."],"w":["hoću","da","iznajmim","stan","u","centru"],"end":".","o":["Hoću da iznajmim stan u centru."],"ai":0,"n":"Hoću da + глагол, потом что и где."},{"s":"Целое предложение","k":"order","ru":"Моя сестра живёт в Нови-Саде.","a":["Moja sestra živi u Novom Sadu.","U Novom Sadu živi moja sestra."],"w":["moja","sestra","živi","u","Novom","Sadu"],"end":".","o":["Moja sestra živi u Novom Sadu.","U Novom Sadu živi moja sestra."],"ai":0,"n":"moja sestra и u Novom Sadu — целые группы, внутри них порядок не меняют."},{"s":"Целое предложение","k":"order","ru":"Я плачу аренду каждый месяц.","a":["Plaćam kiriju svakog meseca.","Svakog meseca plaćam kiriju.","Kiriju plaćam svakog meseca."],"w":["plaćam","kiriju","svakog","meseca"],"end":".","o":["Plaćam kiriju svakog meseca.","Svakog meseca plaćam kiriju.","Kiriju plaćam svakog meseca."],"ai":0,"n":"Порядок свободный, но svakog meseca (каждый месяц) не разрывают."},{"s":"Целое предложение","k":"order","ru":"Деньги уже на счёте.","a":["Novac je već na računu."],"w":["novac","je","već","na","računu"],"end":".","o":["Novac je već na računu."],"ai":0,"n":"je вторым, за ним već и где: Novac je već na računu."},{"s":"Целое предложение","k":"order","ru":"Заявление отправлено двадцать первого октября.","a":["Zahtev je poslat dvadeset prvog oktobra.","Dvadeset prvog oktobra je poslat zahtev."],"w":["zahtev","je","poslat","dvadeset","prvog","oktobra"],"end":".","o":["Zahtev je poslat dvadeset prvog oktobra.","Dvadeset prvog oktobra je poslat zahtev."],"ai":0,"n":"je вторым после первой группы. Дата dvadeset prvog oktobra — одна группа."},{"s":"Целое предложение","k":"order","ru":"У нас большая квартира.","a":["Imamo veliki stan.","Veliki stan imamo."],"w":["imamo","veliki","stan"],"end":".","o":["Imamo veliki stan.","Veliki stan imamo."],"ai":0,"n":"Прилагательное перед существительным, как в русском: veliki stan."}];
-const STAGE_ORDER = ["Короткие слова вторыми","Вопросы","Отрицание","Целое предложение"], PICK_N = 0;
+const ITEMS = [{"s":"Короткие слова вторыми","k":"order","ru":"Меня зовут Михаил.","a":["Zovem se Mihail.","Mihail se zovem."],"w":["zovem","se","Mihail"],"end":".","o":["Zovem se Mihail.","Mihail se zovem."],"ai":0,"n":"se никогда не стоит первым, его место второе: Zovem se Mihail. Если начать с ja, тоже вторым: Ja se zovem Mihail."},{"s":"Короткие слова вторыми","k":"order","ru":"Я из России.","a":["Ja sam iz Rusije.","Iz Rusije sam ja."],"w":["ja","sam","iz","Rusije"],"end":".","o":["Ja sam iz Rusije.","Iz Rusije sam ja."],"ai":0,"n":"sam (короткое «есть») всегда второе. «iz Rusije» одна группа, её не разрывают."},{"s":"Короткие слова вторыми","k":"order","ru":"Мы студенты.","a":["Mi smo studenti.","Studenti smo mi."],"w":["mi","smo","studenti"],"end":".","o":["Mi smo studenti.","Studenti smo mi."],"ai":0,"n":"smo второе слово: Mi smo studenti."},{"s":"Короткие слова вторыми","k":"order","ru":"Как тебя зовут?","a":["Kako se zoveš?"],"w":["kako","se","zoveš"],"end":"?","o":["Kako se zoveš?"],"ai":0,"n":"Вопросительное слово первое, se сразу за ним: Kako se zoveš?"},{"s":"Короткие слова вторыми","k":"order","ru":"Мне нравится квартира.","a":["Sviđa mi se stan.","Stan mi se sviđa."],"w":["sviđa","mi","se","stan"],"end":".","o":["Sviđa mi se stan.","Stan mi se sviđa."],"ai":0,"n":"Два коротких слова идут вместе и в порядке mi, потом se: Sviđa mi se stan или Stan mi se sviđa."},{"s":"Короткие слова вторыми","k":"order","ru":"Мне холодно.","a":["Hladno mi je."],"w":["hladno","mi","je"],"end":".","o":["Hladno mi je."],"ai":0,"n":"Порядок коротких слов: сначала mi, ti, mu (кому), а je всегда в самом конце цепочки: Hladno mi je."},{"s":"Короткие слова вторыми","k":"order","ru":"Сдаётся квартира.","a":["Izdaje se stan.","Stan se izdaje."],"w":["izdaje","se","stan"],"end":".","o":["Izdaje se stan.","Stan se izdaje."],"ai":0,"n":"se вторым: Izdaje se stan (так пишут в объявлениях) или Stan se izdaje."},{"s":"Короткие слова вторыми","k":"order","ru":"Я звоню ему завтра.","a":["Zovem ga sutra.","Sutra ga zovem."],"w":["zovem","ga","sutra"],"end":".","o":["Zovem ga sutra.","Sutra ga zovem."],"ai":0,"n":"ga (его) тоже короткое и стоит вторым: Zovem ga sutra, Sutra ga zovem. Начинать с ga нельзя."},{"s":"Короткие слова вторыми","k":"pick","ru":"Он мне его даёт.","o":["Daje mi ga.","Daje ga mi.","Mi ga daje."],"ai":0,"why":["<p>Правильно: <code>{{sr:Daje mi ga.}}</code></p><p>Сначала кому (mi, ti, mu), потом кого (ga, je, ih): Daje mi ga. И короткие слова не могут стоять первыми.</p>","<p>Правильно: <code>{{sr:Daje mi ga.}}</code></p><p>Сначала кому (mi, ti, mu), потом кого (ga, je, ih): Daje mi ga. И короткие слова не могут стоять первыми.</p>","<p>Правильно: <code>{{sr:Daje mi ga.}}</code></p><p>Сначала кому (mi, ti, mu), потом кого (ga, je, ih): Daje mi ga. И короткие слова не могут стоять первыми.</p>"]},{"s":"Короткие слова вторыми","k":"pick","ru":"Мне это нравится.","o":["To mi se sviđa.","To se mi sviđa.","Mi se to sviđa."],"ai":0,"why":["<p>Правильно: <code>{{sr:To mi se sviđa.}}</code></p><p>Цепочка коротких слов идёт второй и всегда в порядке mi, потом se.</p>","<p>Правильно: <code>{{sr:To mi se sviđa.}}</code></p><p>Цепочка коротких слов идёт второй и всегда в порядке mi, потом se.</p>","<p>Правильно: <code>{{sr:To mi se sviđa.}}</code></p><p>Цепочка коротких слов идёт второй и всегда в порядке mi, потом se.</p>"]},{"s":"Вопросы","k":"order","ru":"Ты из России?","a":["Da li si iz Rusije?"],"w":["da","li","si","iz","Rusije"],"end":"?","o":["Da li si iz Rusije?"],"ai":0,"n":"Da li первым, короткое si сразу после него: Da li si…?"},{"s":"Вопросы","k":"order","ru":"Вы говорите по-английски?","a":["Govorite li engleski?"],"w":["govorite","li","engleski"],"end":"?","o":["Govorite li engleski?"],"ai":0,"n":"Второй способ спросить: глагол + li. li тоже короткое и идёт вторым: Govorite li engleski?"},{"s":"Вопросы","k":"order","ru":"Где банк?","a":["Gde je banka?"],"w":["gde","je","banka"],"end":"?","o":["Gde je banka?"],"ai":0,"n":"Gde первым, je вторым: Gde je banka?"},{"s":"Вопросы","k":"order","ru":"Сколько стоит квартира?","a":["Koliko košta stan?","Koliko stan košta?"],"w":["koliko","košta","stan"],"end":"?","o":["Koliko košta stan?","Koliko stan košta?"],"ai":0,"n":"Вопросительное слово первым, дальше свободно: Koliko košta stan?"},{"s":"Вопросы","k":"order","ru":"Квартира ещё свободна?","a":["Da li je stan još slobodan?"],"w":["da","li","je","stan","još","slobodan"],"end":"?","o":["Da li je stan još slobodan?"],"ai":0,"n":"Da li, сразу je, потом остальное: Da li je stan još slobodan?"},{"s":"Вопросы","k":"order","ru":"Тебе нравится Белград?","a":["Da li ti se sviđa Beograd?","Da li ti se Beograd sviđa?"],"w":["da","li","ti","se","sviđa","Beograd"],"end":"?","o":["Da li ti se sviđa Beograd?","Da li ti se Beograd sviđa?"],"ai":0,"n":"После da li вся цепочка коротких слов: ti, потом se. Da li ti se sviđa Beograd?"},{"s":"Вопросы","k":"order","ru":"Когда ты просыпаешься?","a":["Kada se budiš?"],"w":["kada","se","budiš"],"end":"?","o":["Kada se budiš?"],"ai":0,"n":"Kada первым, se вторым: Kada se budiš?"},{"s":"Вопросы","k":"order","ru":"Можно заплатить картой?","a":["Mogu li da platim karticom?","Mogu li karticom da platim?"],"w":["mogu","li","da","platim","karticom"],"end":"?","o":["Mogu li da platim karticom?","Mogu li karticom da platim?"],"ai":0,"n":"Mogu li первым делом, дальше da + глагол: Mogu li da platim karticom?"},{"s":"Вопросы","k":"pick","ru":"Ты устал?","o":["Da li si umoran?","Da li umoran si?","Si li umoran?"],"ai":0,"why":["<p>Правильно: <code>{{sr:Da li si umoran?}}</code></p><p>si сразу после da li. А если начинать с глагола biti, говорят полную форму: Jesi li umoran?</p>","<p>Правильно: <code>{{sr:Da li si umoran?}}</code></p><p>si сразу после da li. А если начинать с глагола biti, говорят полную форму: Jesi li umoran?</p>","<p>Правильно: <code>{{sr:Da li si umoran?}}</code></p><p>si сразу после da li. А если начинать с глагола biti, говорят полную форму: Jesi li umoran?</p>"]},{"s":"Отрицание","k":"order","ru":"Я не понимаю по-сербски.","a":["Ja ne razumem srpski."],"w":["ja","ne","razumem","srpski"],"end":".","o":["Ja ne razumem srpski."],"ai":0,"n":"ne прямо перед глаголом: ne razumem."},{"s":"Отрицание","k":"order","ru":"Я не помню.","a":["Ne sećam se."],"w":["ne","sećam","se"],"end":".","o":["Ne sećam se."],"ai":0,"n":"ne перед глаголом, se после него: Ne sećam se. «Ne se sećam» нельзя."},{"s":"Отрицание","k":"order","ru":"Мне не нравится квартира.","a":["Ne sviđa mi se stan.","Stan mi se ne sviđa."],"w":["ne","sviđa","mi","se","stan"],"end":".","o":["Ne sviđa mi se stan.","Stan mi se ne sviđa."],"ai":0,"n":"Если начать с ne + глагол, короткие слова идут после глагола: Ne sviđa mi se. Если начать со stan, они вторые, а ne перед глаголом: Stan mi se ne sviđa."},{"s":"Отрицание","k":"order","ru":"Меня нет дома.","a":["Nisam kod kuće.","Kod kuće nisam."],"w":["nisam","kod","kuće"],"end":".","o":["Nisam kod kuće.","Kod kuće nisam."],"ai":0,"n":"nisam может стоять и первым: это полная форма, не короткая."},{"s":"Отрицание","k":"order","ru":"Я не плачу аренду наличными.","a":["Ne plaćam kiriju gotovinom.","Kiriju ne plaćam gotovinom."],"w":["ne","plaćam","kiriju","gotovinom"],"end":".","o":["Ne plaćam kiriju gotovinom.","Kiriju ne plaćam gotovinom."],"ai":0,"n":"ne прямо перед глаголом: ne plaćam."},{"s":"Отрицание","k":"order","ru":"У меня нет денег.","a":["Nemam para.","Para nemam."],"w":["nemam","para"],"end":".","o":["Nemam para.","Para nemam."],"ai":0,"n":"nemam одним словом и может быть первым: Nemam para."},{"s":"Отрицание","k":"order","ru":"Здесь не курят.","a":["Ovde se ne puši."],"w":["ovde","se","ne","puši"],"end":".","o":["Ovde se ne puši."],"ai":0,"n":"se вторым, ne прямо перед глаголом: Ovde se ne puši."},{"s":"Отрицание","k":"pick","ru":"Он не дома.","o":["On nije kod kuće.","On ne je kod kuće.","On je ne kod kuće."],"ai":0,"why":["<p>Правильно: <code>{{sr:On nije kod kuće.}}</code></p><p>«не есть» = nije, одно слово. «ne je» не бывает.</p>","<p>Правильно: <code>{{sr:On nije kod kuće.}}</code></p><p>«не есть» = nije, одно слово. «ne je» не бывает.</p>","<p>Правильно: <code>{{sr:On nije kod kuće.}}</code></p><p>«не есть» = nije, одно слово. «ne je» не бывает.</p>"]},{"s":"Целое предложение","k":"order","ru":"Завтра я иду в банк.","a":["Sutra idem u banku.","Idem u banku sutra.","U banku idem sutra."],"w":["sutra","idem","u","banku"],"end":".","o":["Sutra idem u banku.","Idem u banku sutra.","U banku idem sutra."],"ai":0,"n":"Здесь порядок свободный, как в русском. Чаще всего время в начале: Sutra idem u banku."},{"s":"Целое предложение","k":"order","ru":"Я думаю, что квартира свободна.","a":["Mislim da je stan slobodan."],"w":["mislim","da","je","stan","slobodan"],"end":".","o":["Mislim da je stan slobodan."],"ai":0,"n":"После da начинается новая часть, и je встаёт сразу за da: da je stan slobodan. И запятой перед da нет."},{"s":"Целое предложение","k":"order","ru":"Надеюсь, что ты в порядке.","a":["Nadam se da si dobro."],"w":["nadam","se","da","si","dobro"],"end":".","o":["Nadam se da si dobro."],"ai":0,"n":"Nadam se, потом da si: короткое si сразу после da."},{"s":"Целое предложение","k":"order","ru":"Мне нужно оплатить счёт.","a":["Treba da platim račun."],"w":["treba","da","platim","račun"],"end":".","o":["Treba da platim račun."],"ai":0,"n":"Treba da + глагол в настоящем: Treba da platim račun."},{"s":"Целое предложение","k":"order","ru":"Я хочу снять квартиру в центре.","a":["Hoću da iznajmim stan u centru."],"w":["hoću","da","iznajmim","stan","u","centru"],"end":".","o":["Hoću da iznajmim stan u centru."],"ai":0,"n":"Hoću da + глагол, потом что и где."},{"s":"Целое предложение","k":"order","ru":"Моя сестра живёт в Нови-Саде.","a":["Moja sestra živi u Novom Sadu.","U Novom Sadu živi moja sestra."],"w":["moja","sestra","živi","u","Novom","Sadu"],"end":".","o":["Moja sestra živi u Novom Sadu.","U Novom Sadu živi moja sestra."],"ai":0,"n":"moja sestra и u Novom Sadu — целые группы, внутри них порядок не меняют."},{"s":"Целое предложение","k":"order","ru":"Я плачу аренду каждый месяц.","a":["Plaćam kiriju svakog meseca.","Svakog meseca plaćam kiriju.","Kiriju plaćam svakog meseca."],"w":["plaćam","kiriju","svakog","meseca"],"end":".","o":["Plaćam kiriju svakog meseca.","Svakog meseca plaćam kiriju.","Kiriju plaćam svakog meseca."],"ai":0,"n":"Порядок свободный, но svakog meseca (каждый месяц) не разрывают."},{"s":"Целое предложение","k":"order","ru":"Деньги уже на счёте.","a":["Novac je već na računu."],"w":["novac","je","već","na","računu"],"end":".","o":["Novac je već na računu."],"ai":0,"n":"je вторым, за ним već и где: Novac je već na računu."},{"s":"Целое предложение","k":"order","ru":"Заявление отправлено двадцать первого октября.","a":["Zahtev je poslat dvadeset prvog oktobra.","Dvadeset prvog oktobra je poslat zahtev."],"w":["zahtev","je","poslat","dvadeset","prvog","oktobra"],"end":".","o":["Zahtev je poslat dvadeset prvog oktobra.","Dvadeset prvog oktobra je poslat zahtev."],"ai":0,"n":"je вторым после первой группы. Дата dvadeset prvog oktobra — одна группа."},{"s":"Целое предложение","k":"order","ru":"У нас большая квартира.","a":["Imamo veliki stan.","Veliki stan imamo."],"w":["imamo","veliki","stan"],"end":".","o":["Imamo veliki stan.","Veliki stan imamo."],"ai":0,"n":"Прилагательное перед существительным, как в русском: veliki stan."},{"s":"Напиши сам","k":"type","ru":"Мне холодно.","a":["Hladno mi je.","Meni je hladno."],"o":["Hladno mi je.","Meni je hladno."],"ai":0,"g":{"mi":["P","мне"]},"n":"В цепочке коротких слов сначала дательный падеж (mi), а форма je замыкает цепочку: Hladno mi je (или с полной формой: Meni je hladno)."},{"s":"Напиши сам","k":"type","ru":"Завтра я ему позвоню.","a":["Sutra ga zovem.","Zovem ga sutra."],"o":["Sutra ga zovem.","Zovem ga sutra."],"ai":0,"h":"zvati → zovem","n":"В сербском «звонить кому-то» требует винительного падежа (кого? — ga). Короткое слово ga стоит на втором месте: Sutra ga zovem."},{"s":"Напиши сам","k":"type","ru":"Мы уже в квартире.","a":["Već smo u stanu.","Mi smo već u stanu.","U stanu smo već."],"o":["Već smo u stanu.","Mi smo već u stanu.","U stanu smo već."],"ai":0,"n":"Короткая форма smo всегда занимает второе место: Već smo u stanu или Mi smo već u stanu."},{"s":"Напиши сам","k":"type","ru":"Мне не нравится этот договор.","a":["Ne sviđa mi se ovaj ugovor.","Ovaj ugovor mi se ne sviđa.","Meni se ne sviđa ovaj ugovor."],"o":["Ne sviđa mi se ovaj ugovor.","Ovaj ugovor mi se ne sviđa.","Meni se ne sviđa ovaj ugovor."],"ai":0,"h":"ovaj ugovor","g":{"mi":["P","мне"]},"n":"Отрицание ne идёт слитно в одну группу с глаголом (Ne sviđa), а цепочка mi se встаёт сразу после неё: Ne sviđa mi se ovaj ugovor."},{"s":"Напиши сам","k":"type","ru":"Тебе нравится квартира?","a":["Da li ti se sviđa stan?","Sviđa li ti se stan?","Da li se tebi sviđa stan?"],"o":["Da li ti se sviđa stan?","Sviđa li ti se stan?","Da li se tebi sviđa stan?"],"ai":0,"g":{"ti":["P","тебе"]},"n":"После Da li идут короткие слова по порядку — сначала кому (ti), потом se: Da li ti se sviđa stan?"},{"s":"Напиши сам","k":"type","ru":"Где ключи?","a":["Gde su ključevi?"],"o":["Gde su ključevi?"],"ai":0,"n":"Короткая форма su встаёт на второе место сразу после вопросительного слова: Gde su ključevi?"}];
+const STAGE_ORDER = ["Короткие слова вторыми","Вопросы","Отрицание","Целое предложение","Напиши сам"], PICK_N = 0;
 const NONE = "без se";
 function fillOf(q) { const f = q.f !== undefined ? q.f : q.o[q.ai]; return f === NONE ? "" : f; }
 const whyHTML = (q, i) => q.why[i].replace(/\{\{sr:(.*?)\}\}/g, (_, t) => stressHTML(t, null, false));
@@ -408,6 +418,13 @@ function clipNote(text) {
 // Word-by-word breakdown shown after each answer. P pronoun, V verb, N noun, A adjective, D adverb, R preposition, C conjunction, T particle, M numeral, Q question word
 const POS = { P: "мест.", V: "глагол", N: "сущ.", A: "прил.", D: "нареч.", R: "предлог", C: "союз", T: "частица", M: "числ.", Q: "вопр. слово" };
 const LEX = {
+  stola: ["N", "стола"],
+  gotovinu: ["N", "наличные (вин. п.)"],
+  gotovine: ["N", "наличных (род. п.)"],
+  paket: ["N", "посылку, пакет"],
+  "čeka": ["V", "ждёт"],
+  ispred: ["R", "перед"],
+  zgrade: ["N", "здания"],
   koje: ["Q", "какое"],
   dajte: ["V", "дайте"],
   meni: ["P", "мне"],
@@ -777,7 +794,7 @@ const STRESS = {
   plaćeni: 1, koliko: 1, srbije: 1,
   subotu: 1, subotom: 1, useljavamo: 2, iznajmljuju: 2, odmaram: 1, odmaraš: 1, odmara: 1, odmaramo: 1, odmarate: 1, odmaraju: 1, sećaju: 1, osećam: 1, osećaš: 1, oseća: 1, osećate: 1,
   igraju: 1, igramo: 1, počinje: 1, završava: 2, ostajem: 1, vraćamo: 1, vraćate: 1, vraćaju: 1, vidimo: 1, vidite: 1, izdaje: 1, budite: 1,
-  dvorištu: 1, selidbe: 2, nekretninama: 3, unapred: 1, vikendom: 1, stanovi: 1, tušira: 0, dešava: 0, useljavaju: 0, useljavate: 0, useljava: 0, gotovinom: 3,
+  dvorištu: 1, selidbe: 2, nekretninama: 3, unapred: 1, vikendom: 1, stanovi: 1, tušira: 0, dešava: 0, useljavaju: 0, useljavate: 0, useljava: 0, gotovinom: 3, gotovinu: 3, gotovine: 3,
   radimo: 1, učimo: 1, gledamo: 1, gledaju: 1, jedete: 1, imamo: 1, imate: 1, živimo: 1, govori: 1, govorite: 1, govore: 1,
   plaćamo: 1, plaćate: 1, plaćaju: 1, tražimo: 1, čekamo: 1, razumem: 2, razumeju: 2, pijete: 1, volimo: 1, možete: 1,
   nećemo: 1, zovete: 1, dođete: 1, iznajmim: 2, odakle: 1, veoma: 1, mesečno: 1, nedeljom: 1, previše: 1, online: 0,
@@ -939,11 +956,106 @@ function resumeOffer() {
   return true;
 }
 
+const stageName = s => typeof STAGES !== "undefined" ? STAGES[s] : s;
+const EQUIV_W = { sada: "sad", kada: "kad", tada: "tad", nikada: "nikad", svuda: "svud", kuda: "kud", otkuda: "otkud", ali: "al", ili: "il" };
+function toLat(s) {
+  const c2l = { "љ": "lj", "њ": "nj", "џ": "dž", "а": "a", "б": "b", "ц": "c", "ч": "č", "ћ": "ć", "д": "d", "ђ": "đ", "е": "e", "ф": "f", "г": "g", "х": "h", "и": "i", "ј": "j", "к": "k", "л": "l", "м": "m", "н": "n", "о": "o", "п": "p", "р": "r", "с": "s", "ш": "š", "т": "t", "у": "u", "в": "v", "з": "z", "ж": "ž" };
+  return String(s).replace(/ль/gi, "lj").replace(/нь/gi, "nj").replace(/дж/gi, "dž").replace(/й/gi, "j")
+    .replace(/[а-шђјљњћџ]/gi, ch => c2l[ch.toLowerCase()] || ch);
+}
+function normType(s) {
+  return toLat(s).toLowerCase().replace(/[.,?!—–\-«»"“”'’():;…]/g, " ").trim().replace(/\s+/g, " ")
+    .split(" ").filter(Boolean).map(w => EQUIV_W[w] || w).join(" ");
+}
+const stripD = s => s.replace(/dž/g, "dz").replace(/đ/g, "dj").replace(/[čć]/g, "c").replace(/š/g, "s").replace(/ž/g, "z");
+
+function renderType(q) {
+  if (typeof syncMixCheat === "function") syncMixCheat(q);
+  const hint = q.h ? `<p class="ru"><span class="noconv">Подсказка:</span> ${esc(q.h)}${HRU[q.h] ? `<span class="noconv"> = ${HRU[q.h]}</span>` : ""}</p>` : "";
+  app.innerHTML = `
+    <div class="bar"><span>${idx + 1} / ${queue.length}</span><div class="track"><div class="fill" style="width:${idx / queue.length * 100}%"></div></div><span>✓ ${correct}</span></div>
+    <section class="card" aria-live="polite">
+      <span class="stage-tag">${stageName(q.s)}</span>
+      <p class="sentence noconv">Напиши по-сербски: «${q.ru}»</p>
+      ${hint}
+      <form class="type-form noconv" id="tform" autocomplete="off">
+        <input type="text" class="type-in noconv" id="tin" placeholder="Латиницей или кириллицей…" autocapitalize="sentences" autocomplete="off" spellcheck="false" aria-label="Ответ по-сербски">
+        <div class="char-bar noconv" id="charbar" aria-label="Сербские буквы">
+          ${["č","ć","đ","š","ž"].map(c => `<button type="button" class="ch-btn" data-ch="${c}">${c}</button>`).join("")}
+          <span class="ch-sep"></span>
+          ${["ђ","ј","љ","њ","ћ","џ"].map(c => `<button type="button" class="ch-btn" data-ch="${c}">${c}</button>`).join("")}
+        </div>
+        <div class="actions" id="tact"><button type="submit" class="btn" id="tcheck">Проверить</button></div>
+      </form>
+      <div id="fb"></div>
+      <div id="parse"></div>
+    </section>
+    <div class="next-bar" id="nextbar"></div>
+    <p class="keys tap noconv">Можно писать латиницей или кириллицей, краткой или полной формой. Enter — проверить и перейти дальше.</p>`;
+  const inp = document.getElementById("tin");
+  app.querySelectorAll(".ch-btn").forEach(b => {
+    b.addEventListener("mousedown", e => e.preventDefault());
+    b.addEventListener("click", () => {
+      if (answered) return;
+      const ch = b.dataset.ch, st = inp.selectionStart ?? inp.value.length, en = inp.selectionEnd ?? inp.value.length;
+      inp.value = inp.value.slice(0, st) + ch + inp.value.slice(en);
+      inp.focus();
+      inp.setSelectionRange(st + ch.length, st + ch.length);
+    });
+  });
+  document.getElementById("tform").addEventListener("submit", e => { e.preventDefault(); checkType(q); });
+  applyScript(app);
+  inp.focus();
+}
+
+function checkType(q) {
+  if (answered) return;
+  const inp = document.getElementById("tin"), raw = inp.value.trim(), u = normType(raw);
+  if (!u) { inp.focus(); return; }
+  answered = true;
+  let hit = q.a.findIndex(x => normType(x) === u), noDiac = false, missDiacOnly = false;
+  if (hit < 0) {
+    const dHit = q.a.findIndex(x => stripD(normType(x)) === stripD(u));
+    if (dHit >= 0) {
+      if (q.strict) missDiacOnly = true;
+      else { hit = dHit; noDiac = true; }
+    }
+  }
+  const ok = hit >= 0, shown = ok ? q.a[hit] : q.a[0];
+  inp.disabled = true;
+  inp.classList.add(ok ? "ok" : "no");
+  document.getElementById("charbar").hidden = true;
+  document.getElementById("tact").hidden = true;
+  document.getElementById("parse").innerHTML = breakdownHTML(shown, q.g);
+  const others = q.a.filter(x => x !== shown).slice(0, 3);
+  const alt = others.length ? `<p>Можно и так: ${others.map(x => `<code>${stressHTML(x, null, false)}</code>`).join(", ")}</p>` : "";
+  let html;
+  if (ok) {
+    correct++;
+    const note = noDiac ? `<p>Засчитано! С диакритикой пишется так: <code>${stressHTML(shown, null, false)}</code></p>` : `<p><code>${stressHTML(shown, null, false)}</code></p>`;
+    html = `<div class="fb ok"><h3>Верно!</h3>${note}${alt}</div>`;
+  } else {
+    misses.push(q);
+    const dNote = missDiacOnly ? `<p>Почти! В тесте на правописание важны буквы с хвостиками (č, ć, đ, dž, š, ž).</p>` : "";
+    html = `<div class="fb no"><h3>Не совсем</h3>${dNote}<p>Правильно: <code>${stressHTML(q.a[0], null, false)}</code></p>${alt}${q.n ? `<p>${q.n}</p>` : ""}${clipNote(q.a[0])}</div>`;
+  }
+  const last = idx === queue.length - 1;
+  document.getElementById("fb").innerHTML = html;
+  document.getElementById("nextbar").innerHTML = `<button class="btn" id="next">${last ? "Результат" : "Дальше"}</button>`;
+  const nb = document.getElementById("next");
+  nb.addEventListener("click", next);
+  applyScript(app);
+  if (last) { clearProg(); try { localStorage.setItem("srpski-last", JSON.stringify({ k: PROG_KEY.replace(/-progress$/, ""), i: queue.length, n: queue.length })); } catch (e) {} } else saveProg(idx + 1);
+  showVerdict();
+  nb.focus({ preventScroll: true });
+}
+
 function render() {
   answered = false;
   document.body.classList.toggle("q-active", idx > 0);
   const q = queue[idx];
   syncMixCheat(q);
+  if (q.k === "type") return renderType(q);
   if (q.k === "order") return renderOrder(q);
   const pick = q.k === "pick";
   const rawOpts = q.o;
@@ -1018,6 +1130,7 @@ function next() {
 }
 
 function plain(q) {
+  if (q.k === "type") return `<span class="s"><b>${esc(q.a[0])}</b></span><div class="r">${q.ru}</div>`;
   if (q.k === "order") return `<span class="s"><b>${esc(q.a[0])}</b></span><div class="r">${q.ru}</div>`;
   if (q.k === "pick") return `<span class="s"><b>${esc(q.o[q.ai])}</b></span><div class="r">${q.ru}</div>`;
   const f = fillOf(q);
@@ -1086,19 +1199,20 @@ document.getElementById("sc-cyr").addEventListener("click", () => setScript("cyr
 
 document.addEventListener("keydown", e => {
   if (e.target.closest && e.target.closest("summary")) return;
-  if (!queue.length || !document.getElementById("opts")) return;
+  if (!queue.length) return;
+  if (answered && e.key === "Enter" && document.activeElement?.id !== "next") {
+    e.preventDefault(); next(); return;
+  }
+  if (!document.getElementById("opts")) return;
   const n = parseInt(e.key, 10);
   if (!answered && n >= 1) {
     const b = app.querySelectorAll(".opt")[n - 1];
     if (b) { e.preventDefault(); choose(+b.dataset.i); }
-  } else if (answered && e.key === "Enter" && document.activeElement?.id !== "next") {
-    e.preventDefault(); next();
   }
 });
 
 // Topic picker: all questions in stage order, or one stage only
 const TOPIC_KEY = PROG_KEY + "-topic";
-const stageName = s => typeof STAGES !== "undefined" ? STAGES[s] : s;
 const TOPICS = [...new Set(ITEMS.map(x => x.s))];
 let topic = "all";
 try { const v = localStorage.getItem(TOPIC_KEY); if (v && TOPICS.map(String).includes(v)) topic = v; } catch (e) {}

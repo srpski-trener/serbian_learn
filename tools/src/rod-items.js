@@ -177,8 +177,14 @@ items.push(
   sg("kolege", "kolega", ["kolega", "koleg", "kolege"], "Это коллеги, а это коллега.", "Мужской род на -a: kolege → kolega."),
   sg("ljudi", "čovek", ["čovek", "ljud", "ljudin"], "Это люди, а это человек.", "Особое слово, как в русском: čovek → ljudi."),
   sg("ulice", "ulica", ["ulica", "ulic", "ulico"], "Это улицы, а это улица.", "Женский род: -e → -a."),
-  sg("imena", "ime", ["ime", "imen", "imeno"], "Это имена, а это имя.", "imena → ime, как имена → имя.")
+  sg("imena", "ime", ["ime", "imen", "imeno"], "Это имена, а это имя.", "imena → ime, как имена → имя."),
+  { s: 8, k: "type", ru: "Это мой ключ.", a: ["Ovo je moj ključ.", "To je moj ključ."], n: "ključ мужского рода (оканчивается на согласный), поэтому moj ključ." },
+  { s: 8, k: "type", h: "kola", ru: "Моя машина новая.", a: ["Moja kola su nova."], n: "Слово kola (машина) в сербском — средний род множественного числа, поэтому Moja kola su nova." },
+  { s: 8, k: "type", ru: "Чей это телефон?", a: ["Čiji je ovo telefon?", "Čiji je to telefon?"], n: "telefon мужского рода, поэтому вопросительное слово čiji (чей): Čiji je ovo telefon?" },
+  { s: 8, k: "type", ru: "Марко и его сестра.", a: ["Marko i njegova sestra."], n: "«Его» = njegov, но окончание согласуется со словом sestra (жен. род): njegova sestra." },
+  { s: 8, k: "type", ru: "Ана и её брат.", a: ["Ana i njen brat."], n: "«Её» = njen, и так как brat мужского рода, форма остаётся без окончания: njen brat." },
+  { s: 8, k: "type", h: "učiteljica", ru: "Она учительница.", a: ["Ona je učiteljica.", "Učiteljica je."], n: "Женская форма от učitelj образуется с суффиксом -ica: Ona je učiteljica." }
 );
-const RENUM = { 1: 1, 2: 2, P: 3, 3: 4, 4: 5, S: 6, 5: 7 };
+const RENUM = { 1: 1, 2: 2, P: 3, 3: 4, 4: 5, S: 6, 5: 7, 8: 8 };
 for (const q of items) q.s = RENUM[q.s];
-module.exports = { STAGES: { 1: "Какого рода?", 2: "moj, tvoj, naš, vaš", 3: "Чей? njegov, njen, njihov, čiji", 4: "Мн. число: мужской род", 5: "Мн. число: женский и средний", 6: "Из мн. числа в ед.", 7: "Профессии: он и она" }, ITEMS: items };
+module.exports = { STAGES: { 1: "Какого рода?", 2: "moj, tvoj, naš, vaš", 3: "Чей? njegov, njen, njihov, čiji", 4: "Мн. число: мужской род", 5: "Мн. число: женский и средний", 6: "Из мн. числа в ед.", 7: "Профессии: он и она", 8: "Напиши сам" }, ITEMS: items };

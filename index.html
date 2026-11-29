@@ -152,25 +152,25 @@ h1 { font-family: var(--display); font-size: 2rem; margin: 0; line-height: 1.15;
 <script>
 // k = quiz progress key prefix; n = questions in a full run; sh = cheat sheet page shown in the overlay
 const TOPICS = [
-  { f: "mix-quiz.html", k: "mix", t: "🎲 Все темы вперемешку", d: "50 случайных вопросов из всех тем (всего 672)", n: 50, mix: true,
+  { f: "mix-quiz.html", k: "mix", t: "🎲 Все темы вперемешку", d: "50 случайных вопросов из всех тем (всего 726)", n: 50, mix: true,
     sh: "pravila.html", sht: "Все шпаргалки" },
-  { f: "biti-quiz.html", k: "biti", g: "verbs", t: "Глагол biti", d: "sam, si, je, smo, ste, su · 87 вопросов", n: 87, sh: "pravila.html?only=biti",
+  { f: "biti-quiz.html", k: "biti", g: "verbs", t: "Глагол biti", d: "sam, si, je, smo, ste, su · 93 вопроса", n: 93, sh: "pravila.html?only=biti",
     m: "Настоящее время глагола «быть»: утверждение (Ja sam student), отрицание (nisam, nisi), вопросы и краткие ответы (Da li si…? Jesi li…? Jesam.), куда ставить sam и je. Можно выбрать одну тему." },
-  { f: "glagoli-quiz.html", k: "glagoli", g: "verbs", t: "Глаголы по лицам", d: "radim, radiš, radi… · 55 вопросов", n: 55, sh: "pravila.html?only=glagoli",
+  { f: "glagoli-quiz.html", k: "glagoli", g: "verbs", t: "Глаголы по лицам", d: "radim, radiš, radi… · 61 вопрос", n: 61, sh: "pravila.html?only=glagoli",
     m: "19 частых глаголов в настоящем времени: три типа окончаний (gledam, radim, jedem), пропуск окончания или местоимения, неправильные глаголы (moći, hteti, ići, jesti)." },
-  { f: "se-quiz.html", k: "se", g: "verbs", t: "Возвратные глаголы с se", d: "zovem se, sviđa mi se · 53 вопроса", n: 53, sh: "pravila.html?only=se",
+  { f: "se-quiz.html", k: "se", g: "verbs", t: "Возвратные глаголы с se", d: "zovem se, sviđa mi se · 59 вопросов", n: 59, sh: "pravila.html?only=se",
     m: "Когда нужен se, а когда нет; форма глагола; где стоит se в предложении; безличное «izdaje se stan» (сдаётся квартира)." },
-  { f: "rod-quiz.html", k: "rod", g: "cases", t: "Род и окончания", d: "moj / moja / moje, множественное число · 144 вопроса", n: 144, sh: "pravila.html?only=rod",
+  { f: "rod-quiz.html", k: "rod", g: "cases", t: "Род и окончания", d: "moj / moja / moje, множественное число · 150 вопросов", n: 150, sh: "pravila.html?only=rod",
     m: "Какого рода слово, moj / tvoj / naš, чей? (njegov, njen, njihov, čiji), множественное число (studenti, gradovi, ulice), из множественного в единственное, профессии для женщин (lekarka, učiteljica)." },
-  { f: "padezi-quiz.html", k: "padezi", g: "cases", t: "Падежи местоимений", d: "кому? кого? с кем? о ком? · 76 вопросов", n: 76, sh: "padezi-tablica.html?embed", sht: "Таблица падежей",
+  { f: "padezi-quiz.html", k: "padezi", g: "cases", t: "Падежи местоимений", d: "кому? кого? с кем? о ком? · 82 вопроса", n: 82, sh: "padezi-tablica.html?embed", sht: "Таблица падежей",
     m: "Местоимения в падежах: meni / mi, mene / me, sa mnom, o njoj. Полная или краткая форма. Какой вопрос задать: kome? koga? s kim? o čemu?" },
-  { f: "obrasci-quiz.html", k: "obrasci", g: "phrase", t: "По образцу", d: "куда → где, кого → с кем · 79 упражнений", n: 79, sh: "pravila.html?only=obrasci",
+  { f: "obrasci-quiz.html", k: "obrasci", g: "phrase", t: "По образцу", d: "куда → где, кого → с кем · 85 упражнений", n: 85, sh: "pravila.html?only=obrasci",
     m: "Упражнения как в классических учебниках: замени форму по образцу (куда → где, кого → с кем, инфинитив → da, прошедшее время), чей это (Milanov, Draganin), u subotu / subotom, подтверди или возрази, родственники." },
-  { f: "red-quiz.html", k: "red", g: "phrase", t: "Порядок слов", d: "собери предложение из слов · 37 заданий", n: 37, sh: "pravila.html?only=red",
+  { f: "red-quiz.html", k: "red", g: "phrase", t: "Порядок слов", d: "собери предложение из слов · 43 задания", n: 43, sh: "pravila.html?only=red",
     m: "Собираешь предложение, нажимая на слова по порядку. Главное правило: короткие слова (sam, je, se, mi, ga, li) стоят на втором месте." },
-  { f: "brojevi-quiz.html", k: "brojevi", g: "life", t: "Числа, даты и деньги", d: "jedan, dva, dvadeset prvog · 84 вопроса", n: 84, sh: "pravila.html?only=brojevi",
+  { f: "brojevi-quiz.html", k: "brojevi", g: "life", t: "Числа, даты и деньги", d: "jedan, dva, dvadeset prvog · 90 вопросов", n: 90, sh: "pravila.html?only=brojevi",
     m: "Как читать числа (jedan, dva, dvadeset jedan, petsto, hiljadu), какое слово идёт после числа (dva stana, pet stanova), даты (dvadeset prvog oktobra), слова про деньги и платежи." },
-  { f: "pisanje-quiz.html", k: "pisanje", g: "life", t: "Как правильно писать", d: "č и ć, đ и dž, запятые · 57 вопросов", n: 57, sh: "pravila.html?only=pisanje",
+  { f: "pisanje-quiz.html", k: "pisanje", g: "life", t: "Как правильно писать", d: "č и ć, đ и dž, запятые · 63 вопроса", n: 63, sh: "pravila.html?only=pisanje",
     m: "č или ć, đ или dž, «пишется как слышится» (sladak → slatka), большая буква, слитно или раздельно, запятые." }
 ];
 const GROUPS = [
