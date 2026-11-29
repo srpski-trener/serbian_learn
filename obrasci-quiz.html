@@ -1036,6 +1036,12 @@ function checkType(q) {
     }
   }
   const ok = hit >= 0, shown = ok ? q.a[hit] : q.a[0];
+  const isCyr = /[а-шђјљњћџ]/i.test(raw);
+  const typedScr = isCyr ? "cyr" : "lat";
+  qScript[idx] = typedScr;
+  const dualHTML = x => isCyr
+    ? `<code class="noconv">${stressHTML(x, toCyr, false)}</code> <span class="muted noconv">/</span> <code class="noconv">${stressHTML(x, null, false)}</code>`
+    : `<code class="noconv">${stressHTML(x, null, false)}</code> <span class="muted noconv">/</span> <code class="noconv">${stressHTML(x, toCyr, false)}</code>`;
   inp.disabled = true;
   inp.classList.add(ok ? "ok" : "no");
   document.getElementById("charbar").hidden = true;
@@ -1046,19 +1052,19 @@ function checkType(q) {
   let html;
   if (ok) {
     correct++;
-    const note = noDiac ? `<p>Засчитано! С диакритикой пишется так: <code>${stressHTML(shown, null, false)}</code></p>` : `<p><code>${stressHTML(shown, null, false)}</code></p>`;
+    const note = noDiac ? `<p>Засчитано! С диакритикой пишется так: ${dualHTML(shown)}</p>` : `<p>${dualHTML(shown)}</p>`;
     html = `<div class="fb ok"><h3>Верно!</h3>${note}${alt}</div>`;
   } else {
     misses.push(q);
     const dNote = missDiacOnly ? `<p>Почти! В тесте на правописание важны буквы с хвостиками (č, ć, đ, dž, š, ž).</p>` : "";
-    html = `<div class="fb no"><h3>Не совсем</h3>${dNote}<p>Правильно: <code>${stressHTML(q.a[0], null, false)}</code></p>${alt}${q.n ? `<p>${q.n}</p>` : ""}${clipNote(q.a[0])}</div>`;
+    html = `<div class="fb no"><h3>Не совсем</h3>${dNote}<p>Правильно: ${dualHTML(q.a[0])}</p>${alt}${q.n ? `<p>${q.n}</p>` : ""}${clipNote(q.a[0])}</div>`;
   }
   const last = idx === queue.length - 1;
   document.getElementById("fb").innerHTML = html;
   document.getElementById("nextbar").innerHTML = `<button class="btn" id="next">${last ? "Результат" : "Дальше"}</button>`;
   const nb = document.getElementById("next");
   nb.addEventListener("click", next);
-  applyScript(app);
+  applyScript(app, typedScr);
   if (last) { clearProg(); try { localStorage.setItem("srpski-last", JSON.stringify({ k: PROG_KEY.replace(/-progress$/, ""), i: queue.length, n: queue.length })); } catch (e) {} } else saveProg(idx + 1);
   showVerdict();
   nb.focus({ preventScroll: true });
