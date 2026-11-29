@@ -534,7 +534,8 @@ const CLIP = {
   al: ["ali", "а́ли", "но"], il: ["ili", "и́ли", "или"],
   me: ["mene", "ме́не", "меня"], te: ["tebe", "те́бе", "тебя"], ga: ["njega", "нье́га", "его"], mu: ["njemu", "нье́му", "ему"],
   ju: ["nju", "нью", "её"], joj: ["njoj", "ньой", "ей"], ih: ["njih", "ньих", "их"], im: ["njima", "ньи́ма", "им"],
-  nam: ["nama", "на́ма", "нам"], vam: ["vama", "ва́ма", "вам"]
+  nam: ["nama", "на́ма", "нам"], vam: ["vama", "ва́ма", "вам"],
+  "ću": ["hoću", "хо́чу", "буду"], "ćeš": ["hoćeš", "хо́чешь", "будешь"], "će": ["hoće", "хо́че", "будет, будут"], "ćemo": ["hoćemo", "хо́чемо", "будем"], "ćete": ["hoćete", "хо́чете", "будете"]
 };
 function clipNote(text) {
   const seen = new Set(), out = [];
@@ -549,6 +550,7 @@ function clipNote(text) {
 // Word-by-word breakdown shown after each answer. P pronoun, V verb, N noun, A adjective, D adverb, R preposition, C conjunction, T particle, M numeral, Q question word
 const POS = { P: "мест.", V: "глагол", N: "сущ.", A: "прил.", D: "нареч.", R: "предлог", C: "союз", T: "частица", M: "числ.", Q: "вопр. слово" };
 const LEX = {
+  ako: ["C", "если"], bake: ["N", "бабушки (род. п.)"], "biću": ["V", "буду"], blizu: ["R", "рядом с, близко"], bojler: ["N", "бойлер"], budemo: ["V", "будем (после kad / ako)"], "budeš": ["V", "будешь (после kad / ako)"], dobiti: ["V", "получить"], "dođemo": ["V", "придём (после da)"], "dođu": ["V", "придут (после da)"], "frižider": ["N", "холодильник"], "hoće": ["V", "будет (полная форма); хочет"], "hoćemo": ["V", "будем (полная форма); хотим"], "hoćete": ["V", "будете (полная форма); хотите"], imala: ["V", "имела"], imao: ["V", "имел"], "javićemo": ["V", "сообщим"], "javiću": ["V", "сообщу, дам знать"], kasnije: ["D", "позже"], "kiša": ["N", "дождь"], klimu: ["N", "кондиционер (вин. п.)"], "ključeve": ["N", "ключи (вин. п.)"], kupiti: ["V", "купить"], "kupiću": ["V", "куплю"], majstor: ["N", "мастер"], menjati: ["V", "менять"], "moći": ["V", "мочь"], nedelju: ["N", "воскресенье (вин. п.)"], "neće": ["V", "не будет, не будут"], "obećavam": ["V", "обещаю"], oko: ["R", "насчёт, вокруг"], "ostaćemo": ["V", "останемся"], ove: ["P", "этой, этого (род. п.)"], padala: ["V", "шла, падала (о дожде)"], pitati: ["V", "спросить"], "platiću": ["V", "заплачу"], "platiš": ["V", "заплатишь"], popraviti: ["V", "починить"], posla: ["N", "работы (род. п.)"], pozovemo: ["V", "вызовем, позовём"], "pozvaćemo": ["V", "пригласим, позовём"], "pozvaću": ["V", "позову, позвоню"], raditi: ["V", "работать"], "radiću": ["V", "буду работать"], stanodavca: ["N", "хозяина квартиры (вин. п.)"], stigli: ["V", "приехали, прибыли"], "stići": ["V", "прибыть, приехать"], useliti: ["V", "въехать"], "uveče": ["D", "вечером"], uzeti: ["V", "взять"], "večeras": ["D", "сегодня вечером"], "večeru": ["N", "ужин (вин. п.)"], "videćemo": ["V", "увидим"], vozom: ["N", "поездом"], zakasniti: ["V", "опоздать"], "završila": ["V", "закончила"], "završio": ["V", "закончил"], zovi: ["V", "позвони"], zvati: ["V", "звать, звонить"], "zvaćeš": ["V", "позвонишь"], "zvaću": ["V", "позвоню"], "će": ["V", "будет, будут (вспом.)"], "ćemo": ["V", "будем (вспом.)"], "ćete": ["V", "будете (вспом.)"], "ćeš": ["V", "будешь (вспом.)"], "čekati": ["V", "ждать"], "čekaću": ["V", "буду ждать"], "živećemo": ["V", "будем жить"],
   stola: ["N", "стола"],
   gotovinu: ["N", "наличные (вин. п.)"],
   gotovine: ["N", "наличных (род. п.)"],
@@ -909,6 +911,7 @@ function analyze(text, over) {
 // Stress: which syllable carries it (1 = first). Serbian never stresses the last syllable of native words,
 // so one- and two-syllable words are stressed on the first; longer words are listed here. 0 = do not mark.
 const STRESS = {
+  budemo: 1, dobiti: 1, "dođemo": 1, "frižider": 1, "hoćemo": 1, "hoćete": 1, imala: 1, imao: 1, "javićemo": 1, "javiću": 1, kasnije: 1, "ključeve": 1, kupiti: 1, "kupiću": 1, menjati: 1, nedelju: 1, "obećavam": 3, "ostaćemo": 1, padala: 1, pitati: 1, "platiću": 1, popraviti: 1, pozovemo: 1, "pozvaćemo": 1, "pozvaću": 1, raditi: 1, "radiću": 1, stanodavca: 2, useliti: 1, "uveče": 2, uzeti: 1, "večeras": 2, "večeru": 1, "videćemo": 1, zakasniti: 2, "završila": 2, "završio": 2, "čekati": 1, "čekaću": 1, "živećemo": 1, "ćemo": 0, "ćete": 0,
   stanodavac: 2, "pomoći": 1, "čujete": 1, "čekaju": 1, mislite: 1, "pričamo": 1, "pričate": 1, "komšiji": 1, "frižideru": 1, olovkom: 1, "raduješ": 1, odmoru: 1, lekara: 1,
   milanova: 1, milanovi: 1, milanovog: 1, draganin: 1, draganinom: 1, markovo: 1, bakina: 1, ponedeljkom: 2, piceriju: 0, piceriji: 0, terasu: 1, terasi: 1, "rođendanu": 1, prijatelja: 1, prijateljem: 1, prijateljicu: 3, prijatelje: 1, prijateljice: 3, susedom: 1, putujemo: 1, autobusom: 2, karticu: 1, prodavnici: 1, prodavnica: 1, prodavnicu: 1, kuhinju: 1, notesa: 1, veseloj: 1, stanodavcu: 2, kuhinje: 1, haljine: 1, bioskopa: 1, slobodna: 1, gledati: 1, pozvati: 1, pozove: 1, "možemo": 1, platiti: 1, dosadno: 1, sladoled: 1, istinu: 1, periferiji: 3, prizemlju: 1, velikoj: 1, veliku: 1,
   njegove: 1, igračke: 1, studentkinje: 2, adresa: 1, rusija: 1, italija: 1, država: 1,
@@ -1655,13 +1658,15 @@ const CTX_SHEETS = {
   pron: { own: "padezi", btn: "местоимения по падежам", title: "Местоимения по падежам", url: "padezi-tablica.html?embed" },
   biti: { own: "biti", btn: "глагол biti", title: "Глагол biti", url: "pravila.html?only=biti" },
   glagoli: { own: "glagoli", btn: "окончания глаголов", title: "Глаголы по лицам", url: "pravila.html?only=glagoli" },
-  se: { own: "se", btn: "глаголы с se", title: "Возвратные глаголы с se", url: "pravila.html?only=se" }
+  se: { own: "se", btn: "глаголы с se", title: "Возвратные глаголы с se", url: "pravila.html?only=se" },
+  futur: { own: "futur", btn: "будущее время", title: "Будущее время", url: "pravila.html?only=futur" }
 };
-const CTX_MIX = { biti: "biti", "Глаголы": "glagoli", se: "se", "Числа": "brojevi", "Правописание": "pisanje", "Порядок слов": "red", "Род": "rod", "Образцы": "obrasci", "Падежи": "padezi" };
+const CTX_MIX = { biti: "biti", "Глаголы": "glagoli", se: "se", "Числа": "brojevi", "Правописание": "pisanje", "Порядок слов": "red", "Род": "rod", "Образцы": "obrasci", "Падежи": "padezi", "Будущее": "futur" };
 // слова после u / na / o / pri / po, которые стоят в местном падеже (где? о чём?); новое слово из нового вопроса добавляй сюда
 const CTX_LOK = "banci centru beogradu školi stanu sadu računu kuhinji mesecu prodavnici stolu torbi parku dvorištu sobi grupi spratu kartici pošti džepu kasi srbiji knjizi gradu razredu periferiji prizemlju frižideru filmu komšiji rođendanu piceriji terasi kući apoteci ruci selu moru zgradi ulici hotelu poslu restoranu autobusu vozu".split(" ");
 const CTX_PRON = "mene meni mnom tebe tebi te tobom njega ga njemu mu njim nju joj njoj njom nas nama vas vama njih ih njima im".split(" ");
 const CTX_BITI = "sam si je smo ste su nisam nisi nije nismo niste nisu jesam jesi jeste jesmo jesu".split(" ");
+const CTX_FUT = "ću ćeš će ćemo ćete neću nećeš neće nećemo nećete hoću hoćeš hoće hoćemo hoćete".split(" ");
 // -> [[тег, слово-повод], ...] по готовой фразе и вариантам ответа
 function ctxTags(q, full) {
   const out = [], add = (t, w) => { if (!out.some(x => x[0] === t)) out.push([t, w]); };
@@ -1688,7 +1693,9 @@ function ctxTags(q, full) {
       ((x === "mi" || x === "ti") && lw[i + 1] === "se" && /^(sviđa|dopada)$/.test(lw[i + 2] || ""))) add("pron", w[i]);
   });
   if (one && CTX_BITI.includes(opts[ai]) && opts.filter(x => CTX_BITI.includes(x)).length > 1) add("biti", q.o[ai]);
-  if (one && !CTX_BITI.includes(opts[ai]) && opts.filter(x => /(m|š|mo|te|ju)$/.test(x)).length >= 2) {
+  const fw = lw.find(x => CTX_FUT.includes(x) || /^(bi|radi|plati|zva|vide|kupi|javi|pozva|čeka|žive)(ću|ćeš|će|ćemo|ćete)$/.test(x));
+  if (fw) add("futur", w[lw.indexOf(fw)]);
+  if (one && !CTX_BITI.includes(opts[ai]) && !CTX_FUT.includes(opts[ai]) && opts.filter(x => /(m|š|mo|te|ju)$/.test(x)).length >= 2) {
     const st = x => x.replace(/(mo|te|ju|m|š|e|u|i|a)$/, "");
     if (opts.filter(x => st(x) === st(opts[ai])).length >= 2) add("glagoli", q.o[ai]);
   }

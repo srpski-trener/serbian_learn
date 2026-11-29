@@ -69,9 +69,9 @@ function normFile(M) {
       why: q.o.map(() => `<p>Правильно: <code>${sr(q.a)}</code></p>` + why) };
   });
 }
-const BR = require("./brojevi-items.js"), PI = require("./pisanje-items.js"), RED = require("./red-items.js"), ROD = require("./rod-items.js"), OB = require("./obrasci-items.js"), PD = require("./padezi-items.js");
-const brNorm = normFile(BR), piNorm = normFile(PI), redNorm = normFile(RED), rodNorm = normFile(ROD), obNorm = normFile(OB), pdNorm = normFile(PD);
-for (const q of [...brNorm, ...piNorm, ...redNorm, ...rodNorm, ...obNorm, ...pdNorm]) if (q.ai < 0) throw new Error("no answer: " + JSON.stringify(q));
+const BR = require("./brojevi-items.js"), PI = require("./pisanje-items.js"), RED = require("./red-items.js"), ROD = require("./rod-items.js"), OB = require("./obrasci-items.js"), PD = require("./padezi-items.js"), FU = require("./futur-items.js");
+const brNorm = normFile(BR), piNorm = normFile(PI), redNorm = normFile(RED), rodNorm = normFile(ROD), obNorm = normFile(OB), pdNorm = normFile(PD), fuNorm = normFile(FU);
+for (const q of [...brNorm, ...piNorm, ...redNorm, ...rodNorm, ...obNorm, ...pdNorm, ...fuNorm]) if (q.ai < 0) throw new Error("no answer: " + JSON.stringify(q));
 
 
 const ORDER_CSS = `.built { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; min-height: 52px; padding: 8px 10px; border: 1.5px dashed var(--line); border-radius: 10px; }
@@ -550,6 +550,7 @@ const OB_CHEAT = `  <details class="cheat" id="cheat">
     </div>
   </details>`;
 const PD_CHEAT = fs.readFileSync(D + "pd_cheat.html", "utf8");
+const FU_CHEAT = fs.readFileSync(D + "futur_cheat.html", "utf8");
 const innerBody = c => {
   const a = c.indexOf('<div class="cheat-body">');
   const b = c.lastIndexOf("</details>");
@@ -564,10 +565,11 @@ const MIX_PANES = [
   ["Порядок слов", "Порядок слов", RED_CHEAT],
   ["Род", "Род", ROD_CHEAT],
   ["Образцы", "Образцы", OB_CHEAT],
-  ["Падежи", "Падежи", PD_CHEAT]
+  ["Падежи", "Падежи", PD_CHEAT],
+  ["Будущее", "Будущее", FU_CHEAT]
 ];
 const mixCheat = `  <details class="cheat" id="cheat">
-    <summary>Шпаргалки<span class="hide-m"> по темам (9)</span></summary>
+    <summary>Шпаргалки<span class="hide-m"> по темам (10)</span></summary>
     <div class="cheat-body">
       <div class="mix-tabs noconv" role="tablist" aria-label="Шпаргалка по теме">${MIX_PANES.map(([k, lbl], i) => `<button type="button" role="tab" data-mkey="${k}" aria-selected="${i === 0}">${lbl}</button>`).join("")}</div>
 ${MIX_PANES.map(([k, , src], i) => `      <div class="mix-pane" data-mkey="${k}"${i === 0 ? "" : " hidden"}>\n        ${innerBody(src)}\n      </div>`).join("\n")}
@@ -582,11 +584,12 @@ const mixItems = [
   ...redNorm.map(q => ({ ...q, s: "Порядок слов · " + q.s })),
   ...rodNorm.map(q => ({ ...q, s: "Род · " + q.s })),
   ...obNorm.map(q => ({ ...q, s: "Образцы · " + q.s })),
-  ...pdNorm.map(q => ({ ...q, s: "Падежи · " + q.s }))
+  ...pdNorm.map(q => ({ ...q, s: "Падежи · " + q.s })),
+  ...fuNorm.map(q => ({ ...q, s: "Будущее · " + q.s }))
 ];
 const mixPage = page({
   title: "Тренажёр: всё вперемешку", h1: "Все темы <em>вперемешку</em>",
-  sub: `Каждый раз 50 случайных вопросов из всех тестов: biti, глаголы, se, числа и деньги, правописание, порядок слов, род и окончания, образцы, падежи (всего ${mixItems.length}).`,
+  sub: `Каждый раз 50 случайных вопросов из всех тестов: biti, глаголы, se, числа и деньги, правописание, порядок слов, род и окончания, образцы, падежи, будущее время (всего ${mixItems.length}).`,
   cheat: mixCheat, items: mixItems, stageOrder: [], pickN: 50, progKey: "mix-progress", scriptKey: "mix-script"
 });
 const brPage = page({
@@ -622,11 +625,17 @@ const pdPage = page({
   cheat: PD_CHEAT, items: pdNorm, stageOrder: Object.values(PD.STAGES), pickN: 0, progKey: "padezi-progress", scriptKey: "padezi-script"
 });
 fs.writeFileSync(D + "padezi-quiz.html", pdPage);
+const fuPage = page({
+  title: "Тренажёр: будущее время", h1: "Будущее время: <em>ću, radiću</em>",
+  sub: "Буду работать: ja ću raditi, radiću, ja ću da radim. Не буду (neću), вопрос (Hoćeš li?), его / её / их (ga, je, ih) и «когда буду» (kad budem). Если ошибёшься, будет объяснение.",
+  cheat: FU_CHEAT, items: fuNorm, stageOrder: Object.values(FU.STAGES), pickN: 0, progKey: "futur-progress", scriptKey: "futur-script"
+});
+fs.writeFileSync(D + "futur-quiz.html", fuPage);
 fs.writeFileSync(D + "brojevi-quiz.html", brPage);
 fs.writeFileSync(D + "pisanje-quiz.html", piPage);
 fs.writeFileSync(D + "red-quiz.html", redPage);
 fs.writeFileSync(D + "se-quiz.html", sePage);
 fs.writeFileSync(D + "mix-quiz.html", mixPage);
-console.log("se:", seNorm.length, "brojevi:", brNorm.length, "pisanje:", piNorm.length, "red:", redNorm.length, "rod:", rodNorm.length, "obrasci:", obNorm.length, "padezi:", pdNorm.length, "mix:", mixItems.length);
+console.log("se:", seNorm.length, "brojevi:", brNorm.length, "pisanje:", piNorm.length, "red:", redNorm.length, "rod:", rodNorm.length, "obrasci:", obNorm.length, "padezi:", pdNorm.length, "futur:", fuNorm.length, "mix:", mixItems.length);
 // Question counts per quiz, read by tools/check.py to compare with the numbers on index.html and README.md
-fs.writeFileSync(D + "counts.json", JSON.stringify({ biti: bitiNorm.length, glagoli: glagNorm.length, se: seNorm.length, brojevi: brNorm.length, pisanje: piNorm.length, red: redNorm.length, rod: rodNorm.length, obrasci: obNorm.length, padezi: pdNorm.length, mix: mixItems.length }));
+fs.writeFileSync(D + "counts.json", JSON.stringify({ biti: bitiNorm.length, glagoli: glagNorm.length, se: seNorm.length, brojevi: brNorm.length, pisanje: piNorm.length, red: redNorm.length, rod: rodNorm.length, obrasci: obNorm.length, padezi: pdNorm.length, futur: fuNorm.length, mix: mixItems.length }));

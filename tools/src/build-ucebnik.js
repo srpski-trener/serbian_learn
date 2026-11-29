@@ -2,7 +2,7 @@
 const fs = require("fs");
 const D = __dirname + "/";
 const css = fs.readFileSync(D + "biti-quiz.html", "utf8").match(/<style>([\s\S]*?)<\/style>/)[1];
-const Q = { padezi: ["padezi-quiz.html", "Падежи"], padeziT: ["padezi.html", "Таблица падежей"], biti: ["biti-quiz.html", "biti"], glagoli: ["glagoli-quiz.html", "Глаголы по лицам"], se: ["se-quiz.html", "se"], brojevi: ["brojevi-quiz.html", "Числа и деньги"], pisanje: ["pisanje-quiz.html", "Правописание"], red: ["red-quiz.html", "Порядок слов"], rod: ["rod-quiz.html", "Род и окончания"], obrasci: ["obrasci-quiz.html", "По образцу"], gram: ["gramatika.html", "Справочник"], gramLeks: ["gramatika.html#leksika", "Справочник: слова"], gramPadezi: ["gramatika.html#padezi", "Справочник: падежи"] };
+const Q = { padezi: ["padezi-quiz.html", "Падежи"], padeziT: ["padezi.html", "Таблица падежей"], biti: ["biti-quiz.html", "biti"], glagoli: ["glagoli-quiz.html", "Глаголы по лицам"], se: ["se-quiz.html", "se"], brojevi: ["brojevi-quiz.html", "Числа и деньги"], pisanje: ["pisanje-quiz.html", "Правописание"], red: ["red-quiz.html", "Порядок слов"], rod: ["rod-quiz.html", "Род и окончания"], obrasci: ["obrasci-quiz.html", "По образцу"], futur: ["futur-quiz.html", "Будущее время"], gram: ["gramatika.html", "Справочник"], gramLeks: ["gramatika.html#leksika", "Справочник: слова"], gramPadezi: ["gramatika.html#padezi", "Справочник: падежи"] };
 // [lesson, topic (Russian), grammar (as in the book), quizzes, coverage: 2 есть, 1 частично, 0 пока нет]
 const GS = [
   ["Вводный урок", "Алфавит, произношение", "Азбука и абецеда, правила произношения", ["pisanje"], 1],
@@ -17,7 +17,7 @@ const GS = [
   ["9. Rođendan", "День рождения, подарки", "Дательный падеж, порядок слов, sviđati se, slati, dolaziti / doći", ["se", "red", "padezi"], 1],
   ["10. Ime moje", "Имена и фамилии", "Прошедшее время (perfekat), svoj", ["obrasci"], 1],
   ["11. Muzej", "Искусство", "Прошедшее время у imati, hteti, moći, treba; глаголы на -ći", [], 0],
-  ["12. Hajdemo u planine", "Поход, география", "Будущее время (futur)", [], 0],
+  ["12. Hajdemo u planine", "Поход, география", "Будущее время (futur)", ["futur"], 2],
   ["13. Vreme danas", "Погода, прогноз", "Сравнительная и превосходная степень", [], 0],
   ["14. Svakog gosta tri dana dosta", "Планы, желания", "Потенциал (bih…), volela bih", [], 0],
   ["15. Kupovina", "Покупки, одежда, цвета", "Сравнение наречий, koštati во всех временах", ["brojevi"], 1],
@@ -39,7 +39,7 @@ const NS = [
   ["5. Porodica, telo, odeća", "Семья, внешность, одежда", "Притяжательные местоимения и прилагательные (njegov, njen, njihov, čiji), локатив множественного, сравнение прилагательных", ["rod"], 1],
   ["6. Stanovanje, nameštaj", "Квартира, мебель, техника", "Предлоги места + родительный, порядковые числа, cvet / cveće", ["brojevi"], 1],
   ["7. Putovanja", "Поездки, таможня", "Творительный падеж, глаголы движения, прошедшее время, u / na + место", ["obrasci"], 1],
-  ["8. Putovanja", "Вокзал, аэропорт, такси", "Потенциал, preko + родительный, дательный падеж, будущее время", ["padezi"], 1],
+  ["8. Putovanja", "Вокзал, аэропорт, такси", "Потенциал, preko + родительный, дательный падеж, будущее время", ["padezi", "futur"], 1],
   ["9. Ljubimci, lekar, grad", "Врач, рецепты, город, объявления", "da + цель, повелительное наклонение, звательный падеж", ["padeziT"], 1],
   ["10. Saveti, mali oglasi", "Советы, объявления, книжный", "do / kod + родительный, условные предложения (ako…)", [], 0]
 ];

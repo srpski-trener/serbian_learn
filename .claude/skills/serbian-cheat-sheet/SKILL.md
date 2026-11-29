@@ -9,7 +9,7 @@ description: Написать или поправить шпаргалку те�
 
 - Шпаргалка теста — блок `<details class="cheat" id="cheat"><summary>Шпаргалка<span class="hide-m">: …</span></summary><div class="cheat-body">…</div></details>`:
   - `biti`, `glagoli` — в самих HTML-файлах;
-  - сгенерированные тесты — константы `SE_CHEAT`, `BR_CHEAT`, `PI_CHEAT`, `RED_CHEAT`, `ROD_CHEAT`, `OB_CHEAT` в `tools/src/build-quizzes.js` и файл `tools/src/pd_cheat.html` (падежи).
+  - сгенерированные тесты — константы `SE_CHEAT`, `BR_CHEAT`, `PI_CHEAT`, `RED_CHEAT`, `ROD_CHEAT`, `OB_CHEAT` в `tools/src/build-quizzes.js` и файлы `tools/src/pd_cheat.html` (падежи) и `tools/src/futur_cheat.html` (будущее время).
   - на телефоне в свёрнутом виде `#abc` и `#cheat` стоят рядом 50/50 (часть после `Шпаргалка` в `<span class="hide-m">` скрывается на `≤ 600 px`);
   - в `mix-quiz.html` используется один блок `#cheat` с вкладками по всем темам (`MIX_PANES` в `build-quizzes.js`), активная вкладка переключается автоматически под тему вопроса;
   - на широком экране (`≥ 1080 px` в тестах и `≥ 1100 px` в `pravila.html` / `gramatika.html`) открытая шпаргалка становится правой липкой колонкой рядом с вопросом (`max-width: 1280px`, шпаргалка `480–600px`), в `pravila.html` оглавление `.toc` становится левой боковой колонкой, а в режиме `pravila.html?only=<key>` и в оверлее на главной шпаргалка расширяется до `1080px`.
