@@ -1387,15 +1387,38 @@ setScript(script);
   });
 })();
 // === AI-PANEL JS: «Спросить ИИ» после ответа (одинаковый блок в biti-quiz.html и glagoli-quiz.html) ===
-// Google Gemini по личному ключу ученика. Ключ лежит только в localStorage этого браузера
-// и уходит только в Google (generativelanguage.googleapis.com). Сайт ключ не видит и никуда не отправляет.
+// Google Gemini или OpenRouter по личному ключу ученика. Ключ лежит только в localStorage этого браузера
+// и уходит только своему сервису (generativelanguage.googleapis.com / openrouter.ai). Сайт ключ не видит и никуда не отправляет.
 const AI_KEY = "srpski-ai-key", AI_MODEL = "srpski-ai-model";
 const AI_DEFAULT_MODEL = "gemini-flash-latest";
+// provider, set on ai.html: "free" (default, no key: free public services LLM7 / Pollinations),
+// "gemini" (own Google key) or "openrouter" (own OpenRouter key, incl. free DeepSeek / Qwen models)
+const AI_PROV = "srpski-ai-provider", AI_OR_KEY = "srpski-ai-or-key", AI_OR_MODEL = "srpski-ai-or-model";
+const AI_OR_DEFAULT = "deepseek/deepseek-v4-flash-0731:free";
+const AI_FREE_SVC = "srpski-ai-free", AI_FREE_MODEL = "srpski-ai-free-model";
+const AI_FREE = {
+  llm7: { name: "LLM7", chat: "https://api.llm7.io/v1/chat/completions", models: "https://api.llm7.io/v1/models", auth: "Bearer unused", model: "" },
+  pollinations: { name: "Pollinations", chat: "https://text.pollinations.ai/openai", models: "https://text.pollinations.ai/models", auth: "", model: "openai" }
+};
+// model ids from a public list (OpenAI {data:[{id}]} or Pollinations [{name}]), text chat models only
+const aiModelIds = d => (Array.isArray(d) ? d : (d && (d.data || d.models)) || []).map(x => typeof x === "string" ? x : x.id || x.name || "")
+  .filter(id => id && !/image|tts|audio|embed|whisper|flux|midjourney|dall|moderation|realtime|transcri|speech/i.test(id));
 const AI_ASKS = ["Почему именно так?", "Объясни правило проще", "Дай ещё 3 примера", "Как это сказать иначе?"];
 const aiGet = k => { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } };
 // keys are plain ASCII (AIza…); a phone paste can bring spaces, line breaks or invisible characters,
 // and fetch() refuses a header with non-Latin-1 characters before sending anything
 const aiCleanKey = k => String(k || "").replace(/[^A-Za-z0-9_-]/g, "");
+const aiCleanModel = m => String(m || "").trim().replace(/^models\//, "").replace(/[^A-Za-z0-9._:\/-]/g, "");
+function aiConf() {
+  const p = aiGet(AI_PROV);
+  if (p !== "gemini" && p !== "openrouter") {
+    const svc = AI_FREE[aiGet(AI_FREE_SVC)] ? aiGet(AI_FREE_SVC) : "llm7";
+    return { p: "free", svc, key: "free", model: aiCleanModel(aiGet(AI_FREE_MODEL)) || AI_FREE[svc].model };
+  }
+  return p === "openrouter"
+    ? { p: "openrouter", key: aiCleanKey(aiGet(AI_OR_KEY)), model: aiCleanModel(aiGet(AI_OR_MODEL)) || AI_OR_DEFAULT }
+    : { p: "gemini", key: aiCleanKey(aiGet(AI_KEY)), model: aiCleanModel(aiGet(AI_MODEL)) || AI_DEFAULT_MODEL };
+}
 const aiPut = (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) {} };
 const aiEsc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 let aiState = null; // { ctx, hist: [{ role: "user" | "model", text }], busy }
@@ -1486,17 +1509,17 @@ function aiDraw() {
     });
     return;
   }
-  if (!aiCleanKey(aiGet(AI_KEY))) {
+  if (!aiConf().key) { // only with a provider that needs the learner's own key
     box.innerHTML = `
       <div class="ai-head"><span class="ai-h">✨ Спросить ИИ</span></div>
-      <p class="ai-txt">ИИ (Google Gemini) ответит на вопрос про это задание: почему так, другие примеры, как сказать иначе. Для этого один раз вставь свой бесплатный ключ Gemini на странице настройки. Прогресс теста сохранится.</p>
+      <p class="ai-txt">ИИ ответит на вопрос про это задание: почему так, другие примеры, как сказать иначе. Для этого один раз вставь свой бесплатный ключ (Google Gemini или OpenRouter) на странице настройки. Прогресс теста сохранится.</p>
       <div class="ai-row"><a class="btn" href="${aiSetupUrl()}">Настроить ИИ</a><button type="button" class="ai-link" id="ai-cancel">Не сейчас</button></div>`;
     document.getElementById("ai-cancel").addEventListener("click", () => { aiState = null; aiDraw(); });
     return;
   }
   const st = aiState;
   box.innerHTML = `
-    <div class="ai-head"><span class="ai-h">✨ Спросить ИИ</span><a class="ai-link" href="${aiSetupUrl()}">⚙ настройки ИИ</a></div>
+    <div class="ai-head"><span class="ai-h">✨ Спросить ИИ</span><a class="ai-link" href="${aiSetupUrl()}">⚙ ${aiConf().p === "free" ? aiEsc(AI_FREE[aiConf().svc].name + (aiConf().model ? " · " + aiConf().model : "")) : "настройки ИИ"}</a></div>
     <div class="ai-log" id="ai-log" aria-live="polite">${st.hist.map(m => `<div class="ai-msg ${m.role === "user" ? "me" : m.err ? "err" : "bot"}">${m.role === "user" ? `<p>${aiEsc(m.text)}</p>` : aiMd(m.text)}${m.err ? `<p><a class="ai-link" href="${aiSetupUrl()}">Проверить подключение на странице настроек</a></p>` : ""}</div>`).join("")}${st.busy ? `<div class="ai-msg bot wait">ИИ думает…</div>` : ""}</div>
     ${st.hist.length || st.busy ? "" : `<div class="ai-chips">${AI_ASKS.map(a => `<button type="button" class="ai-chip">${a}</button>`).join("")}</div>`}
     <form class="ai-form" id="ai-form" autocomplete="off">
@@ -1514,38 +1537,67 @@ async function aiAsk(text) {
   const st = aiState, box = document.getElementById("ai");
   text = String(text || "").trim();
   if (!st || st.busy || !text || !box) return;
-  const key = aiCleanKey(aiGet(AI_KEY)), model = (aiGet(AI_MODEL) || AI_DEFAULT_MODEL).replace(/[^A-Za-z0-9._-]/g, "");
-  if (!key) { aiDraw(); return; }
+  const c = aiConf();
+  if (!c.key) { aiDraw(); return; }
+  let who = c.p === "openrouter" ? "OpenRouter" : c.p === "free" ? AI_FREE[c.svc].name : "Google";
   st.hist.push({ role: "user", text });
   st.busy = true; aiDraw();
-  const msgs = st.hist.filter(m => !m.err);
-  const contents = msgs.map((m, i) => ({ role: m.role, parts: [{ text: i === 0 ? `Данные вопроса:\n${st.ctx}\n\nМой вопрос: ${m.text}` : m.text }] }));
+  const msgs = st.hist.filter(m => !m.err).map((m, i) => ({ role: m.role, text: i === 0 ? `Данные вопроса:\n${st.ctx}\n\nМой вопрос: ${m.text}` : m.text }));
   let reply, err = false;
+  const oaMsgs = () => [{ role: "system", content: aiSystem() }, ...msgs.map(m => ({ role: m.role === "model" ? "assistant" : "user", content: m.text }))];
+  const freeCall = async svc => {
+    const S = AI_FREE[svc];
+    let model = svc === c.svc ? c.model : S.model;
+    if (!model) { // no model chosen yet: take the first one from the service's public list
+      const d = await (await fetch(S.models, { headers: S.auth ? { "Authorization": S.auth } : {} })).json().catch(() => null);
+      model = aiModelIds(d)[0] || "";
+      if (model && svc === c.svc) aiPut(AI_FREE_MODEL, model);
+    }
+    return fetch(S.chat, { method: "POST", headers: Object.assign({ "Content-Type": "application/json" }, S.auth ? { "Authorization": S.auth } : {}),
+      body: JSON.stringify(Object.assign({ messages: oaMsgs(), temperature: 0.4 }, model ? { model } : {})) });
+  };
   try {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-      body: JSON.stringify({ systemInstruction: { parts: [{ text: aiSystem() }] }, contents, generationConfig: { temperature: 0.4 } })
-    });
+    let r;
+    if (c.p === "free") {
+      try { r = await freeCall(c.svc); }
+      catch (e) { // the service is unreachable from this browser: try the other free one once
+        const other = c.svc === "llm7" ? "pollinations" : "llm7";
+        r = await freeCall(other); who = AI_FREE[other].name;
+      }
+    } else r = c.p === "openrouter"
+      ? await fetch("https://openrouter.ai/api/v1/chat/completions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Authorization": "Bearer " + c.key, "X-Title": "Srpski trener" },
+          body: JSON.stringify({ model: c.model, temperature: 0.4, messages: [{ role: "system", content: aiSystem() }, ...msgs.map(m => ({ role: m.role === "model" ? "assistant" : "user", content: m.text }))] })
+        })
+      : await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(c.model)}:generateContent`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": c.key },
+          body: JSON.stringify({ systemInstruction: { parts: [{ text: aiSystem() }] }, contents: msgs.map(m => ({ role: m.role, parts: [{ text: m.text }] })), generationConfig: { temperature: 0.4 } })
+        });
     const data = await r.json().catch(() => ({}));
-    if (!r.ok) {
-      const m = (data.error && data.error.message) || "";
+    const m = (data.error && (data.error.message || data.error.status)) || "";
+    if (!r.ok || data.error) {
       err = true;
-      reply = r.status === 400 && /key/i.test(m) ? "Google не принял ключ. Вставь его заново на странице настроек ИИ."
-        : r.status === 403 ? "Google не принял ключ (403). Проверь, что ключ скопирован целиком и Gemini API для него включён."
-        : r.status === 404 ? `Модель «${model}» не найдена. Выбери другую на странице настроек ИИ.`
-        : r.status === 429 ? "Лимит бесплатных запросов на сейчас исчерпан. Подожди минуту и спроси снова."
-        : `Google ответил ошибкой ${r.status}. ${m}`;
+      reply = c.p !== "free" && (r.status === 401 || (r.status === 400 && /key/i.test(m))) ? `${who} не принял ключ. Вставь его заново на странице настроек ИИ.`
+        : c.p === "free" && (r.status === 402 || r.status === 429) ? `Бесплатный сервис ${who} просит подождать: у него лимит на число вопросов. Подожди минуту и спроси снова или выбери другой сервис на странице настроек ИИ.`
+        : r.status === 402 ? "На OpenRouter нужен положительный баланс для этой модели. Выбери бесплатную модель (с «:free») на странице настроек ИИ."
+        : r.status === 404 ? `Модель «${c.model}» сейчас недоступна. Выбери другую на странице настроек ИИ.`
+        : r.status === 429 ? "Лимит бесплатных запросов на сейчас исчерпан. Подожди минуту и спроси снова (или выбери другую модель в настройках)."
+        : `${who} ответил ошибкой ${r.status}. ${m}`;
+    } else if (c.p !== "gemini") {
+      const ch = data.choices && data.choices[0];
+      reply = String((ch && ch.message && ch.message.content) || "").replace(/<think>[\s\S]*?<\/think>/g, "").trim();
     } else {
       const cand = data.candidates && data.candidates[0];
       reply = ((cand && cand.content && cand.content.parts) || []).filter(p => !p.thought).map(p => p.text || "").join("").trim();
-      if (!reply) { err = true; reply = "ИИ не дал ответа. Попробуй переформулировать вопрос."; }
     }
+    if (!err && !reply) { err = true; reply = "ИИ не дал ответа. Попробуй переформулировать вопрос или выбери другую модель в настройках."; }
   } catch (e) {
     err = true;
     const why = `${(e && e.name) || "Error"}: ${(e && e.message) || e}`;
     reply = /ISO-8859-1|header/i.test(why) ? `В ключе лишние символы, браузер не может его отправить. Открой страницу настроек ИИ и вставь ключ заново.\n\nТекст ошибки: \`${why}\``
-      : `Запрос не дошёл до Google. Обычно это блокировщик рекламы, VPN или «экономия трафика» в браузере, либо пропал интернет. Попробуй ещё раз или в другом браузере.\n\nТекст ошибки: \`${why}\``;
+      : `Запрос не дошёл до ${who}. Обычно это блокировщик рекламы, VPN или «экономия трафика» в браузере, либо пропал интернет. Попробуй ещё раз или в другом браузере.\n\nТекст ошибки: \`${why}\``;
   }
   if (aiState !== st) return; // the learner already moved on to the next question
   st.hist.push(err ? { role: "model", text: reply, err: true } : { role: "model", text: reply });
