@@ -21,7 +21,7 @@ const QA_RADE = `<div class="qa"><h4>Почему «oni rade», а не «radju�
 <tr><td>на -em</td><td class="f">jedem<span class="trn">ем</span></td><td class="f">jede<span class="trn">ест</span></td><td class="f">jed<b>u</b><span class="trn">едят</span></td></tr>
 </tbody></table></div>
 <p>raditi<span class="trn in"> (работать)</span>: ja radim<span class="trn in"> (я работаю)</span>, on radi<span class="trn in"> (он работает)</span>, значит тип на -im, и «oni» кончается на <b>-e</b>: oni rade<span class="trn in"> (они работают)</span>, govore<span class="trn in"> (говорят)</span>, uče<span class="trn in"> (учат)</span>. «-ju» в -aju бывает только у глаголов на -am: gledaju<span class="trn in"> (смотрят)</span>, znaju<span class="trn in"> (знают)</span>, imaju<span class="trn in"> (имеют)</span>. Русское «работают» тут сбивает: окончание «-ют» в сербский не переносится.</p></div>`;
-const QA_LOK = `<div class="qa"><h4>Почему «u školi», а не «u škole»? И почему «u banci»?</h4>
+const QA_LOK = `<div class="qa" data-part="lok"><h4>Почему «u školi», а не «u škole»? И почему «u banci»?</h4>
 <p>Вопрос «где?» после <b>u</b><span class="trn in"> (в)</span> и <b>na</b><span class="trn in"> (на)</span> требует местного падежа. У женского рода на -a он кончается на <b>-i</b>: <b>škola → u školi</b><span class="trn in"> (в школе)</span>, <b>prodavnica → u prodavnici</b><span class="trn in"> (в магазине)</span>, <b>kuhinja → u kuhinji</b><span class="trn in"> (на кухне)</span>. А <b>škole</b> — это «школы» или «из школы» (<b>iz škole</b>), поэтому «u škole» не бывает.</p>
 <p>Род смотрим по сербскому слову: <b>prodavnica</b><span class="trn in"> (магазин)</span> на -a, значит женский род, хотя русский «магазин» мужской. Так же <b>banka</b><span class="trn in"> (банк)</span>, <b>pijaca</b><span class="trn in"> (рынок)</span>.</p>
 <p>В <b>u banci</b><span class="trn in"> (в банке)</span> есть ещё одна замена: перед -i звук k становится c, иначе трудно выговорить. Так же g → z, h → s: <b>ruka → u ruci</b><span class="trn in"> (в руке)</span>, <b>knjiga → u knjizi</b><span class="trn in"> (в книге)</span>, <b>apoteka → u apoteci</b><span class="trn in"> (в аптеке)</span>.</p></div>`;
@@ -86,6 +86,15 @@ if (only && document.getElementById(only)) {
   document.querySelector(".toc").remove();
   document.querySelectorAll("section.rule .go").forEach(x => x.remove());
   document.body.style.paddingTop = "8px";
+  // &part=<name>: only one piece of the sheet (elements with data-part), opened from the button under a quiz question
+  const part = new URLSearchParams(location.search).get("part"), sec = document.getElementById(only);
+  if (part && sec.querySelector('[data-part="' + part + '"]')) {
+    [...sec.children].forEach(x => { if (!x.matches('h2, .trn-tg, [data-part="' + part + '"]')) x.remove(); });
+    sec.querySelector("h2").remove();
+    const all = document.createElement("a");
+    all.className = "go"; all.href = "pravila.html?only=" + only; all.textContent = "Вся шпаргалка этой темы →";
+    sec.append(all);
+  }
 }
 (() => {
   const th = document.getElementById("theme-tg");

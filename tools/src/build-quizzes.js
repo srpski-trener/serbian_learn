@@ -16,11 +16,11 @@ const bitiCtx = {};
 vm.runInNewContext(between(tpl, "const SHORT", "\nconst HRU") + "\nthis.r = { SHORT, WHO, ITEMS, STAGES, bitiWhy };", bitiCtx);
 const B = bitiCtx.r;
 const bitiNorm = B.ITEMS.map(q => {
-  if (q.k === "type") return { s: B.STAGES[q.s], k: "type", ru: q.ru, a: q.a, o: q.a, ai: 0, h: q.h, g: q.g, n: q.n || "" };
-  if (q.k === "pick") return { s: B.STAGES[q.s], k: "pick", ru: q.ru, o: q.o, ai: q.ai, h: q.h, g: q.g,
+  if (q.k === "type") return { s: B.STAGES[q.s], k: "type", ru: q.ru, a: q.a, o: q.a, ai: 0, h: q.h, g: q.g, cs: q.cs, n: q.n || "" };
+  if (q.k === "pick") return { s: B.STAGES[q.s], k: "pick", ru: q.ru, o: q.o, ai: q.ai, h: q.h, g: q.g, cs: q.cs,
     why: q.o.map(() => `<p>Правильно: <code>${sr(q.o[q.ai])}</code></p>${q.n ? `<p>${q.n}</p>` : ""}`) };
   const o = q.o || B.SHORT;
-  return { s: B.STAGES[q.s], t: q.t, ru: q.ru, o, ai: o.indexOf(q.a), h: q.h, g: q.g,
+  return { s: B.STAGES[q.s], t: q.t, ru: q.ru, o, ai: o.indexOf(q.a), h: q.h, g: q.g, cs: q.cs, p: q.p,
     why: o.map(c => B.bitiWhy(q, c, x => `<code>${sr(x)}</code>`)) };
 });
 
@@ -33,18 +33,18 @@ const gCode = between(glg, "const CLS", "\nconst HRU") +
 vm.runInNewContext(gCode, gCtx);
 const G = gCtx.r;
 const glagNorm = G.ITEMS.map(q => {
-  if (q.k === "type") return { s: G.STAGES[q.k], k: "type", ru: q.ru, a: q.a, o: q.a, ai: 0, h: q.h, g: q.g, n: q.n || "" };
+  if (q.k === "type") return { s: G.STAGES[q.k], k: "type", ru: q.ru, a: q.a, o: q.a, ai: 0, h: q.h, g: q.g, cs: q.cs, n: q.n || "" };
   const o = G.optsOf(q);
-  return { s: G.STAGES[q.k], t: q.t, ru: q.ru, o, ai: G.answerOf(q), f: G.fillOf(q), h: q.h, g: q.g, why: o.map((_, i) => G.explain(q, i)) };
+  return { s: G.STAGES[q.k], t: q.t, ru: q.ru, o, ai: G.answerOf(q), f: G.fillOf(q), h: q.h, g: q.g, cs: q.cs, why: o.map((_, i) => G.explain(q, i)) };
 });
 
 // --- se questions ---
 const SE = require("./se-items.js");
 const seNorm = SE.ITEMS.map(q => {
-  if (q.k === "type") return { s: SE.STAGES[q.s], k: "type", ru: q.ru, a: q.a, o: q.a, ai: 0, h: q.h, g: q.g, n: q.n || "" };
-  if (q.k === "pick") return { s: SE.STAGES[q.s], k: "pick", ru: q.ru, o: q.o, ai: q.ai, h: q.h, g: q.g,
+  if (q.k === "type") return { s: SE.STAGES[q.s], k: "type", ru: q.ru, a: q.a, o: q.a, ai: 0, h: q.h, g: q.g, cs: q.cs, n: q.n || "" };
+  if (q.k === "pick") return { s: SE.STAGES[q.s], k: "pick", ru: q.ru, o: q.o, ai: q.ai, h: q.h, g: q.g, cs: q.cs,
     why: q.o.map(() => `<p>Правильно: <code>${sr(q.o[q.ai])}</code></p>${q.n ? `<p>${q.n}</p>` : ""}`) };
-  return { s: SE.STAGES[q.s], t: q.t, ru: q.ru, o: q.o, ai: q.o.indexOf(q.a), h: q.h, g: q.g,
+  return { s: SE.STAGES[q.s], t: q.t, ru: q.ru, o: q.o, ai: q.o.indexOf(q.a), h: q.h, g: q.g, cs: q.cs,
     why: q.o.map(() => `<p>Правильно: <code>${q.a === SE.NONE ? "без se" : sr(q.a)}</code>.</p>${q.n ? `<p>${q.n}</p>` : ""}`) };
 });
 for (const q of [...bitiNorm, ...glagNorm, ...seNorm]) if (q.ai < 0) throw new Error("no answer: " + JSON.stringify(q));
@@ -54,18 +54,18 @@ const normS = x => x.toLowerCase().replace(/[.,?!]/g, "").replace(/\s+/g, " ").t
 function normFile(M) {
   return M.ITEMS.map(q => {
     const why = `${q.n ? `<p>${q.n}</p>` : ""}`;
-    if (q.k === "type") return { s: M.STAGES[q.s], k: "type", ru: q.ru, a: q.a, o: q.a, ai: 0, h: q.h, g: q.g, strict: q.strict, n: q.n || "" };
+    if (q.k === "type") return { s: M.STAGES[q.s], k: "type", ru: q.ru, a: q.a, o: q.a, ai: 0, h: q.h, g: q.g, cs: q.cs, strict: q.strict, n: q.n || "" };
     if (q.k === "order") {
       const words = x => x.replace(/[.?!]$/, "").split(" ");
       const proper = new Set();
       for (const x of q.a) words(x).forEach((w, i) => { if (i > 0 && w[0] !== w[0].toLowerCase()) proper.add(w); });
       const w = words(q.a[0]).map(x => proper.has(x) ? x : x.toLowerCase());
       for (const x of q.a) if (normS(x).split(" ").sort().join(" ") !== w.map(normS).sort().join(" ")) throw new Error("order answer uses other words: " + x);
-      return { s: M.STAGES[q.s], k: "order", ru: q.ru, a: q.a, w, end: q.a[0].slice(-1), o: q.a, ai: 0, g: q.g, n: q.n || "" };
+      return { s: M.STAGES[q.s], k: "order", ru: q.ru, a: q.a, w, end: q.a[0].slice(-1), o: q.a, ai: 0, g: q.g, cs: q.cs, n: q.n || "" };
     }
-    if (q.k === "pick") return { s: M.STAGES[q.s], k: "pick", q: q.q, ru: q.ru, o: q.o, ai: q.ai, h: q.h, g: q.g,
+    if (q.k === "pick") return { s: M.STAGES[q.s], k: "pick", q: q.q, ru: q.ru, o: q.o, ai: q.ai, h: q.h, g: q.g, cs: q.cs,
       why: q.o.map(() => `<p>Правильно: <code>${sr(q.o[q.ai])}</code></p>` + why) };
-    return { s: M.STAGES[q.s], t: q.t, ru: q.ru, o: q.o, ai: q.o.indexOf(q.a), h: q.h, g: q.g,
+    return { s: M.STAGES[q.s], t: q.t, ru: q.ru, o: q.o, ai: q.o.indexOf(q.a), h: q.h, g: q.g, cs: q.cs,
       why: q.o.map(() => `<p>Правильно: <code>${sr(q.a)}</code></p>` + why) };
   });
 }

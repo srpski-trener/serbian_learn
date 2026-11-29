@@ -295,6 +295,28 @@ header details.cheat { margin-top: 10px; }
 .ai a.btn { text-decoration: none; display: inline-flex; align-items: center; }
 .ai-txt { margin: 0; }
 /* === /AI-PANEL CSS === */
+/* === CTX-SHEET CSS: шпаргалка соседней темы у вопроса (одинаковый блок в biti-quiz.html и glagoli-quiz.html) === */
+.ctx-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.ctx-btn { font: inherit; font-size: 0.92rem; font-weight: 600; min-height: 40px; padding: 6px 14px; border-radius: 999px; border: 1.5px solid var(--accent); background: var(--surface); color: var(--accent); cursor: pointer; text-align: left; }
+.ctx-btn:hover { background: var(--accent-soft); }
+.ctx-btn:focus-visible, .ctx-x:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ctx-btn .ctx-w { font-family: var(--mono); font-weight: 500; }
+.ctx-ov { position: fixed; inset: 0; z-index: 40; background: rgba(10, 16, 26, 0.55); display: flex; justify-content: center; align-items: center; padding: 24px; }
+.ctx-ov[hidden] { display: none; }
+.ctx-sheet { background: var(--bg); width: 100%; max-width: 1120px; height: 100%; max-height: 900px; border-radius: 14px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,0.3); }
+.ctx-h { display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 16px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.ctx-h b { flex: 1; font-family: var(--display); font-size: 1.15rem; }
+.ctx-h a { font-weight: 700; font-size: 0.88rem; color: var(--accent); }
+.ctx-x { font: inherit; font-size: 1.4rem; line-height: 1; width: 40px; height: 40px; flex: none; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
+.ctx-sheet iframe { flex: 1; border: 0; width: 100%; background: var(--bg); }
+body.ctx-lock { overflow: hidden; }
+.part { display: flex; flex-direction: column; gap: 12px; }
+@media (max-width: 600px) {
+  .ctx-ov { padding: 0; align-items: flex-end; }
+  .ctx-sheet { max-height: none; height: 94%; border-radius: 14px 14px 0 0; }
+  .ctx-h b { font-size: 1.02rem; }
+}
+/* === /CTX-SHEET CSS === */
 
 section.rule th, section.rule td { white-space: normal; padding: 6px 8px; }
 .toc { display: flex; flex-wrap: wrap; gap: 8px; position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 10px 0; margin: -10px 0; border-bottom: 1px solid var(--line); }
@@ -603,25 +625,27 @@ body.only-mode .wrap { max-width: 1080px; }
         <li>Предлоги: <b>kod, od, bez</b> + родительный<span class="trn in"> (у, от, без)</span>; <b>ka</b> + дательный<span class="trn in"> (к)</span>; <b>za</b> + винительный<span class="trn in"> (для)</span>; <b>sa</b> + творительный<span class="trn in"> (с)</span>; <b>o</b> + местный<span class="trn in"> (о)</span>.</li>
         <li>Таблица со всеми падежами и примерами: <a href="padezi.html">«Падежи с вопросами»</a>.</li>
       </ul>
-      <div class="tbl">
-        <table class="rod-subtbl stack">
-          <thead><tr><th>Где? Местный падеж слов</th><th>Примеры</th></tr></thead>
-          <tbody>
-            <tr><td><span class="end-tag">муж. + -u</span></td><td><span class="ex"><span class="w">stan → u stanu</span><span class="trn in"> (в квартире)</span></span> <span class="ex"><span class="w">grad → u gradu</span><span class="trn in"> (в городе)</span></span> <span class="ex"><span class="w">posao → na poslu</span><span class="trn in"> (на работе)</span></span></td></tr>
-            <tr><td><span class="end-tag">жен. -i</span> <span class="end-note">(вместо -a)</span></td><td><span class="ex"><span class="w">škola → u školi</span><span class="trn in"> (в школе)</span></span> <span class="ex"><span class="w">prodavnica → u prodavnici</span><span class="trn in"> (в магазине)</span></span> <span class="ex"><span class="w">kuhinja → u kuhinji</span><span class="trn in"> (на кухне)</span></span></td></tr>
-            <tr><td><span class="end-tag">жен. на согл. + -i</span></td><td><span class="ex"><span class="w">stvar → o stvari</span><span class="trn in"> (о вещи)</span></span> <span class="ex"><span class="w">reč → u reči</span><span class="trn in"> (в слове)</span></span></td></tr>
-            <tr><td><span class="end-tag">ср. -u</span> <span class="end-note">(вместо -o/-e)</span></td><td><span class="ex"><span class="w">selo → u selu</span><span class="trn in"> (в деревне)</span></span> <span class="ex"><span class="w">more → na moru</span><span class="trn in"> (на море)</span></span> <span class="ex"><span class="w">pismo → u pismu</span><span class="trn in"> (в письме)</span></span></td></tr>
-            <tr><td><span class="end-tag">k → c, g → z, h → s</span> <span class="end-note">(перед -i)</span></td><td><span class="ex"><span class="w">banka → u banci</span><span class="trn in"> (в банке)</span></span> <span class="ex"><span class="w">apoteka → u apoteci</span><span class="trn in"> (в аптеке)</span></span> <span class="ex"><span class="w">ruka → u ruci</span><span class="trn in"> (в руке)</span></span> <span class="ex"><span class="w">knjiga → u knjizi</span><span class="trn in"> (в книге)</span></span> <span class="ex"><span class="w">Amerika → u Americi</span><span class="trn in"> (в Америке)</span></span></td></tr>
-          </tbody>
-        </table>
-      </div>
-      <ul class="rules">
-        <li><strong>Сначала род слова</strong> (по сербскому окончанию, а не по русскому переводу): <b>prodavnica</b><span class="trn in"> (магазин)</span> на -a, значит женский род, и где? — <b>u prodavnici</b><span class="trn in"> (в магазине)</span>.</li>
-        <li><strong>Куда? и где?</strong> Куда — винительный, где — местный: <b>Idem u školu.</b><span class="trn in"> (Иду в школу.)</span> <b>Ja sam u školi.</b><span class="trn in"> (Я в школе.)</span> Как в русском «в школу / в школе». <b>škole</b> — это «школы» или «из школы» (<b>iz škole</b>), поэтому «u škole» не говорят.</li>
-        <li><strong>k, g, h перед -i меняются</strong> на c, z, s, иначе трудно произносить: <b>banka → u banci</b><span class="trn in"> (в банке)</span>, <b>knjiga → u knjizi</b><span class="trn in"> (в книге)</span>. Так же во мн. числе: <b>učenik → učenici</b><span class="trn in"> (ученики)</span>. У ласковых семейных слов замены нет: <b>baka → o baki</b><span class="trn in"> (о бабушке)</span>, <b>tetka → o tetki</b><span class="trn in"> (о тёте)</span>.</li>
-        <li><strong>u</strong><span class="trn in"> (в)</span> — внутри, <strong>na</strong><span class="trn in"> (на)</span> — на поверхности и на работе, на почте, на рынке: <b>na stolu</b><span class="trn in"> (на столе)</span>, <b>na pošti</b><span class="trn in"> (на почте)</span>, <b>na pijaci</b><span class="trn in"> (на рынке)</span>. Запомнить: <b>na fakultetu</b><span class="trn in"> (в университете)</span>.</li>
-        <li>Прилагательное тоже меняется: <b>u novom stanu</b><span class="trn in"> (в новой квартире)</span>, <b>u velikoj prodavnici</b><span class="trn in"> (в большом магазине)</span>. Подробно: <a href="gramatika.html#lok">«Грамматика» → местный падеж</a>.</li>
-      </ul><div class="qa"><h4>Почему «u školi», а не «u škole»? И почему «u banci»?</h4>
+      <div class="part" data-part="lok">
+        <div class="tbl">
+          <table class="rod-subtbl stack">
+            <thead><tr><th>Где? Местный падеж слов</th><th>Примеры</th></tr></thead>
+            <tbody>
+              <tr><td><span class="end-tag">муж. + -u</span></td><td><span class="ex"><span class="w">stan → u stanu</span><span class="trn in"> (в квартире)</span></span> <span class="ex"><span class="w">grad → u gradu</span><span class="trn in"> (в городе)</span></span> <span class="ex"><span class="w">posao → na poslu</span><span class="trn in"> (на работе)</span></span></td></tr>
+              <tr><td><span class="end-tag">жен. -i</span> <span class="end-note">(вместо -a)</span></td><td><span class="ex"><span class="w">škola → u školi</span><span class="trn in"> (в школе)</span></span> <span class="ex"><span class="w">prodavnica → u prodavnici</span><span class="trn in"> (в магазине)</span></span> <span class="ex"><span class="w">kuhinja → u kuhinji</span><span class="trn in"> (на кухне)</span></span></td></tr>
+              <tr><td><span class="end-tag">жен. на согл. + -i</span></td><td><span class="ex"><span class="w">stvar → o stvari</span><span class="trn in"> (о вещи)</span></span> <span class="ex"><span class="w">reč → u reči</span><span class="trn in"> (в слове)</span></span></td></tr>
+              <tr><td><span class="end-tag">ср. -u</span> <span class="end-note">(вместо -o/-e)</span></td><td><span class="ex"><span class="w">selo → u selu</span><span class="trn in"> (в деревне)</span></span> <span class="ex"><span class="w">more → na moru</span><span class="trn in"> (на море)</span></span> <span class="ex"><span class="w">pismo → u pismu</span><span class="trn in"> (в письме)</span></span></td></tr>
+              <tr><td><span class="end-tag">k → c, g → z, h → s</span> <span class="end-note">(перед -i)</span></td><td><span class="ex"><span class="w">banka → u banci</span><span class="trn in"> (в банке)</span></span> <span class="ex"><span class="w">apoteka → u apoteci</span><span class="trn in"> (в аптеке)</span></span> <span class="ex"><span class="w">ruka → u ruci</span><span class="trn in"> (в руке)</span></span> <span class="ex"><span class="w">knjiga → u knjizi</span><span class="trn in"> (в книге)</span></span> <span class="ex"><span class="w">Amerika → u Americi</span><span class="trn in"> (в Америке)</span></span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <ul class="rules">
+          <li><strong>Сначала род слова</strong> (по сербскому окончанию, а не по русскому переводу): <b>prodavnica</b><span class="trn in"> (магазин)</span> на -a, значит женский род, и где? — <b>u prodavnici</b><span class="trn in"> (в магазине)</span>.</li>
+          <li><strong>Куда? и где?</strong> Куда — винительный, где — местный: <b>Idem u školu.</b><span class="trn in"> (Иду в школу.)</span> <b>Ja sam u školi.</b><span class="trn in"> (Я в школе.)</span> Как в русском «в школу / в школе». <b>škole</b> — это «школы» или «из школы» (<b>iz škole</b>), поэтому «u škole» не говорят.</li>
+          <li><strong>k, g, h перед -i меняются</strong> на c, z, s, иначе трудно произносить: <b>banka → u banci</b><span class="trn in"> (в банке)</span>, <b>knjiga → u knjizi</b><span class="trn in"> (в книге)</span>. Так же во мн. числе: <b>učenik → učenici</b><span class="trn in"> (ученики)</span>. У ласковых семейных слов замены нет: <b>baka → o baki</b><span class="trn in"> (о бабушке)</span>, <b>tetka → o tetki</b><span class="trn in"> (о тёте)</span>.</li>
+          <li><strong>u</strong><span class="trn in"> (в)</span> — внутри, <strong>na</strong><span class="trn in"> (на)</span> — на поверхности и на работе, на почте, на рынке: <b>na stolu</b><span class="trn in"> (на столе)</span>, <b>na pošti</b><span class="trn in"> (на почте)</span>, <b>na pijaci</b><span class="trn in"> (на рынке)</span>. Запомнить: <b>na fakultetu</b><span class="trn in"> (в университете)</span>.</li>
+          <li>Прилагательное тоже меняется: <b>u novom stanu</b><span class="trn in"> (в новой квартире)</span>, <b>u velikoj prodavnici</b><span class="trn in"> (в большом магазине)</span>. Подробно: <a href="gramatika.html#lok">«Грамматика» → местный падеж</a>.</li>
+        </ul>
+      </div><div class="qa" data-part="lok"><h4>Почему «u školi», а не «u škole»? И почему «u banci»?</h4>
 <p>Вопрос «где?» после <b>u</b><span class="trn in"> (в)</span> и <b>na</b><span class="trn in"> (на)</span> требует местного падежа. У женского рода на -a он кончается на <b>-i</b>: <b>škola → u školi</b><span class="trn in"> (в школе)</span>, <b>prodavnica → u prodavnici</b><span class="trn in"> (в магазине)</span>, <b>kuhinja → u kuhinji</b><span class="trn in"> (на кухне)</span>. А <b>škole</b> — это «школы» или «из школы» (<b>iz škole</b>), поэтому «u škole» не бывает.</p>
 <p>Род смотрим по сербскому слову: <b>prodavnica</b><span class="trn in"> (магазин)</span> на -a, значит женский род, хотя русский «магазин» мужской. Так же <b>banka</b><span class="trn in"> (банк)</span>, <b>pijaca</b><span class="trn in"> (рынок)</span>.</p>
 <p>В <b>u banci</b><span class="trn in"> (в банке)</span> есть ещё одна замена: перед -i звук k становится c, иначе трудно выговорить. Так же g → z, h → s: <b>ruka → u ruci</b><span class="trn in"> (в руке)</span>, <b>knjiga → u knjizi</b><span class="trn in"> (в книге)</span>, <b>apoteka → u apoteci</b><span class="trn in"> (в аптеке)</span>.</p></div>
@@ -758,6 +782,15 @@ if (only && document.getElementById(only)) {
   document.querySelector(".toc").remove();
   document.querySelectorAll("section.rule .go").forEach(x => x.remove());
   document.body.style.paddingTop = "8px";
+  // &part=<name>: only one piece of the sheet (elements with data-part), opened from the button under a quiz question
+  const part = new URLSearchParams(location.search).get("part"), sec = document.getElementById(only);
+  if (part && sec.querySelector('[data-part="' + part + '"]')) {
+    [...sec.children].forEach(x => { if (!x.matches('h2, .trn-tg, [data-part="' + part + '"]')) x.remove(); });
+    sec.querySelector("h2").remove();
+    const all = document.createElement("a");
+    all.className = "go"; all.href = "pravila.html?only=" + only; all.textContent = "Вся шпаргалка этой темы →";
+    sec.append(all);
+  }
 }
 (() => {
   const th = document.getElementById("theme-tg");
