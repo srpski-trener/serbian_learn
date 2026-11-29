@@ -84,7 +84,10 @@ td a { display: block; font-weight: 700; color: var(--accent); }
 </style>
 <div class="wrap">
   <header>
-    <a class="back" href="index.html">← Все тесты</a>
+    <div class="top-row">
+      <a class="back" href="index.html">← Все тесты</a>
+      <button type="button" class="theme-tg" id="theme-tg" aria-label="Переключить тему" title="Светлая / тёмная тема">🌙</button>
+    </div>
     <h1>По <em>учебникам</em></h1>
     <p class="sub">Уроки трёх учебников и тренажёры, где можно закрепить их грамматику. «Частично» значит, что тест есть, но не на всё из урока.</p>
   </header>
@@ -103,6 +106,22 @@ td a { display: block; font-weight: 700; color: var(--accent); }
     <p>И. Е. Иванова, учебник для русскоязычных, Москва 2003. Правила и упражнения по образцу из него вошли в <a href="gramatika.html">справочник</a> и в тренажёр <a href="obrasci-quiz.html">«По образцу»</a>.</p>
     ${table(IV)}
   </section>
-</div>`;
+</div>
+<script>
+(() => {
+  const th = document.getElementById("theme-tg");
+  if (!th) return;
+  const isDark = () => document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+  const sync = () => { const d = isDark(); th.textContent = d ? "☀️" : "🌙"; th.setAttribute("aria-pressed", d); };
+  try { const t = localStorage.getItem("srpski-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+  sync();
+  th.addEventListener("click", () => {
+    const next = isDark() ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("srpski-theme", next); } catch (e) {}
+    sync();
+  });
+})();
+</script>`;
 fs.writeFileSync(D + "ucebnik.html", page);
 console.log(page.length);

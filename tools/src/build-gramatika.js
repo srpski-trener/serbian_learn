@@ -1279,10 +1279,20 @@ ul.ex li .ru { color: var(--muted, #666); font-size: 0.95rem; }
 .note { border: 1px dashed var(--accent); border-radius: 8px; padding: 10px 12px; line-height: 1.5; }
 section.rule b { font-weight: 700; font-family: inherit; }
 td u { text-decoration: none; color: var(--accent); font-weight: 700; }
+@media (min-width: 1100px) {
+  .wrap { max-width: 1080px; display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 16px 24px; align-items: start; }
+  .wrap > header { grid-column: 1 / -1; }
+  .toc { grid-column: 1; grid-row: 2 / span 40; position: sticky; top: 16px; flex-direction: column; border-bottom: none; margin: 0; padding: 0 4px 0 0; max-height: calc(100vh - 32px); overflow-y: auto; }
+  .toc a { border-radius: 10px; font-size: 0.86rem; padding: 6px 11px; white-space: normal; }
+  section.rule { grid-column: 2; scroll-margin-top: 20px; }
+}
 </style>
 <div class="wrap">
   <header>
-    <a class="back" href="index.html">← Все тесты</a>
+    <div class="top-row">
+      <a class="back" href="index.html">← Все тесты</a>
+      <button type="button" class="theme-tg" id="theme-tg" aria-label="Переключить тему" title="Светлая / тёмная тема">🌙</button>
+    </div>
     <h1>Грамматика <em>сербского</em></h1>
     <p class="sub">Подробно и с примерами: как читать, падежи и их окончания, прилагательные, местоимения, все основные времена. Короткие шпаргалки к тестам — на странице <a href="pravila.html">«Правила»</a>.</p>
     <div class="bar"><button class="stress-tg" id="scr" type="button">Кириллица</button></div>
@@ -1303,9 +1313,23 @@ function mark() {
   let cur = null;
   for (const a of links) { const s = document.querySelector(a.getAttribute("href")); if (s.getBoundingClientRect().top <= y) cur = a; }
   links.forEach(a => a.classList.toggle("on", a === cur));
-  if (cur && cur !== curLink) { curLink = cur; toc.scrollTo({ left: cur.offsetLeft - toc.offsetWidth / 2 + cur.offsetWidth / 2, behavior: "smooth" }); }
+  if (cur && cur !== curLink) { curLink = cur; if (innerWidth < 1100) toc.scrollTo({ left: cur.offsetLeft - toc.offsetWidth / 2 + cur.offsetWidth / 2, behavior: "smooth" }); }
 }
 addEventListener("scroll", mark, { passive: true }); mark();
+(() => {
+  const th = document.getElementById("theme-tg");
+  if (!th) return;
+  const isDark = () => document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+  const sync = () => { const d = isDark(); th.textContent = d ? "☀️" : "🌙"; th.setAttribute("aria-pressed", d); };
+  try { const t = localStorage.getItem("srpski-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+  sync();
+  th.addEventListener("click", () => {
+    const next = isDark() ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("srpski-theme", next); } catch (e) {}
+    sync();
+  });
+})();
 
 const L2C = { "lj": "љ", "nj": "њ", "dž": "џ", "Lj": "Љ", "LJ": "Љ", "Nj": "Њ", "NJ": "Њ", "Dž": "Џ", "DŽ": "Џ" };
 const ONE = "abvgdđežzijklmnoprstćufhcčšABVGDĐEŽZIJKLMNOPRSTĆUFHCČŠ", ONEC = "абвгдђежзијклмнопрстћуфхцчшАБВГДЂЕЖЗИЈКЛМНОПРСТЋУФХЦЧШ";

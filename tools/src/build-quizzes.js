@@ -90,11 +90,24 @@ const ENGINE_JS = `
 const NONE = "без se";
 function fillOf(q) { const f = q.f !== undefined ? q.f : q.o[q.ai]; return f === NONE ? "" : f; }
 const whyHTML = (q, i) => q.why[i].replace(/\\{\\{sr:(.*?)\\}\\}/g, (_, t) => stressHTML(t, null, false));
+function setMixPane(k) {
+  const box = document.getElementById("cheat");
+  if (!box || !box.querySelector(".mix-tabs")) return;
+  box.querySelectorAll(".mix-tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.mkey === k));
+  box.querySelectorAll(".mix-pane").forEach(p => { p.hidden = p.dataset.mkey !== k; });
+}
+function syncMixCheat(q) { if (q && q.s && q.s.includes(" · ")) setMixPane(q.s.split(" · ")[0]); }
+document.getElementById("cheat")?.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest(".mix-tabs button");
+  if (b) setMixPane(b.dataset.mkey);
+});
 // Word-order items: tap the words in order, then check against every accepted order
 const capFirst = x => x.charAt(0).toUpperCase() + x.slice(1);
 const normS = x => x.toLowerCase().replace(/[.,?!]/g, "").replace(/\\s+/g, " ").trim();
 let built = [];
 function renderOrder(q) {
+  document.body.classList.toggle("q-active", idx > 0);
+  syncMixCheat(q);
   built = [];
   let order = shuffle(q.w.map((_, i) => i));
   if (q.w.length > 1 && q.a.some(x => normS(x) === normS(order.map(i => q.w[i]).join(" ")))) order = order.slice(1).concat(order[0]);
@@ -213,7 +226,7 @@ function page({ title, h1, sub, cheat, items, stageOrder, pickN, progKey, script
   return \`<span class="s">\${q.h ? \`(\${q.h}) \` : ""}\${s}</span><div class="r">\${q.ru}</div>\`;
 }
 `);
-  rep("function render() {\n  answered = false;\n  const q = queue[idx];\n", "function render() {\n  answered = false;\n  const q = queue[idx];\n  if (q.k === \"order\") return renderOrder(q);\n");
+  rep("function render() {\n  answered = false;\n  document.body.classList.toggle(\"q-active\", idx > 0);\n  const q = queue[idx];\n", "function render() {\n  answered = false;\n  document.body.classList.toggle(\"q-active\", idx > 0);\n  const q = queue[idx];\n  syncMixCheat(q);\n  if (q.k === \"order\") return renderOrder(q);\n");
   rep('(q.h ? `<span class="hint">(${q.h} = ${HRU[q.h] || ""})</span> ` : "")', '(q.h ? `<span class="hint">(${q.h}${HRU[q.h] ? " = " + HRU[q.h] : ""})</span> ` : "")');
   rep("? `Как сказать: «${q.ru}»`", "? (q.q ? esc(q.q) : `Как сказать: «${q.ru}»`)");
   rep('${pick ? "" : `<p class="ru" id="ru" hidden>${q.ru}</p>`}', '${pick ? (q.q ? `<p class="ru">${q.ru}</p>` : "") : `<p class="ru" id="ru" hidden>${q.ru}</p>`}');
@@ -226,7 +239,7 @@ function page({ title, h1, sub, cheat, items, stageOrder, pickN, progKey, script
 
 const cheatBody = (src) => between(src, '  <details class="cheat" id="cheat">', src.includes('<div class="topics noconv"') ? '  <div class="topics noconv"' : '  <main id="app"></main>').trim();
 const SE_CHEAT = `  <details class="cheat" id="cheat">
-    <summary>Шпаргалка: se и порядок слов</summary>
+    <summary>Шпаргалка<span class="hide-m">: se и порядок слов</span></summary>
     <div class="cheat-body">
       <label class="trn-tg"><input type="checkbox" checked> Показывать перевод</label>
       <div class="tbl">
@@ -260,7 +273,7 @@ const sePage = page({
   cheat: SE_CHEAT, items: seNorm, stageOrder: Object.values(SE.STAGES), pickN: 0, progKey: "se-progress", scriptKey: "se-script"
 });
 const BR_CHEAT = `  <details class="cheat" id="cheat">
-    <summary>Шпаргалка: числа, даты, деньги</summary>
+    <summary>Шпаргалка<span class="hide-m">: числа, даты, деньги</span></summary>
     <div class="cheat-body">
       <label class="trn-tg"><input type="checkbox" checked> Показывать перевод</label>
       <div class="tbl">
@@ -298,7 +311,7 @@ const BR_CHEAT = `  <details class="cheat" id="cheat">
     </div>
   </details>`;
 const PI_CHEAT = `  <details class="cheat" id="cheat">
-    <summary>Шпаргалка: правописание</summary>
+    <summary>Шпаргалка<span class="hide-m">: правописание</span></summary>
     <div class="cheat-body">
       <label class="trn-tg"><input type="checkbox" checked> Показывать перевод</label>
       <ul class="rules">
@@ -313,7 +326,7 @@ const PI_CHEAT = `  <details class="cheat" id="cheat">
     </div>
   </details>`;
 const RED_CHEAT = `  <details class="cheat" id="cheat">
-    <summary>Шпаргалка: порядок слов</summary>
+    <summary>Шпаргалка<span class="hide-m">: порядок слов</span></summary>
     <div class="cheat-body">
       <label class="trn-tg"><input type="checkbox" checked> Показывать перевод</label>
       <ul class="rules">
@@ -328,7 +341,7 @@ const RED_CHEAT = `  <details class="cheat" id="cheat">
     </div>
   </details>`;
 const ROD_CHEAT = `  <details class="cheat" id="cheat">
-    <summary>Шпаргалка: род, множественное число, чей?</summary>
+    <summary>Шпаргалка<span class="hide-m">: род, множественное число, чей?</span></summary>
     <div class="cheat-body">
       <label class="trn-tg"><input type="checkbox" checked> Показывать перевод</label>
       <div class="tbl">
@@ -374,7 +387,7 @@ const ROD_CHEAT = `  <details class="cheat" id="cheat">
     </div>
   </details>`;
 const OB_CHEAT = `  <details class="cheat" id="cheat">
-    <summary>Шпаргалка: образцы</summary>
+    <summary>Шпаргалка<span class="hide-m">: образцы</span></summary>
     <div class="cheat-body">
       <label class="trn-tg"><input type="checkbox" checked> Показывать перевод</label>
       <div class="tbl">
@@ -403,8 +416,29 @@ const OB_CHEAT = `  <details class="cheat" id="cheat">
     </div>
   </details>`;
 const PD_CHEAT = fs.readFileSync(D + "pd_cheat.html", "utf8");
-const retitle = (c, id, label) => c.replace('<details class="cheat" id="cheat">', `<details class="cheat" id="${id}">`).replace(/<summary>[^<]*<\/summary>/, `<summary>${label}</summary>`);
-const mixCheat = [retitle(cheatBody(tpl), "cheat", "Шпаргалка: biti"), retitle(cheatBody(glg), "cheat2", "Шпаргалка: глаголы по лицам"), retitle(SE_CHEAT, "cheat3", "Шпаргалка: se"), retitle(BR_CHEAT, "cheat4", "Шпаргалка: числа и деньги"), retitle(PI_CHEAT, "cheat5", "Шпаргалка: правописание"), retitle(RED_CHEAT, "cheat6", "Шпаргалка: порядок слов"), retitle(ROD_CHEAT, "cheat7", "Шпаргалка: род и окончания"), retitle(OB_CHEAT, "cheat8", "Шпаргалка: образцы"), retitle(PD_CHEAT, "cheat9", "Шпаргалка: падежи")].map(x => x.startsWith("  ") ? x : "  " + x).join("\n");
+const innerBody = c => {
+  const a = c.indexOf('<div class="cheat-body">');
+  const b = c.lastIndexOf("</details>");
+  return c.slice(a, b).trim();
+};
+const MIX_PANES = [
+  ["biti", "biti", cheatBody(tpl)],
+  ["Глаголы", "Глаголы", cheatBody(glg)],
+  ["se", "se", SE_CHEAT],
+  ["Числа", "Числа", BR_CHEAT],
+  ["Правописание", "Правописание", PI_CHEAT],
+  ["Порядок слов", "Порядок слов", RED_CHEAT],
+  ["Род", "Род", ROD_CHEAT],
+  ["Образцы", "Образцы", OB_CHEAT],
+  ["Падежи", "Падежи", PD_CHEAT]
+];
+const mixCheat = `  <details class="cheat" id="cheat">
+    <summary>Шпаргалки<span class="hide-m"> по темам (9)</span></summary>
+    <div class="cheat-body">
+      <div class="mix-tabs noconv" role="tablist" aria-label="Шпаргалка по теме">${MIX_PANES.map(([k, lbl], i) => `<button type="button" role="tab" data-mkey="${k}" aria-selected="${i === 0}">${lbl}</button>`).join("")}</div>
+${MIX_PANES.map(([k, , src], i) => `      <div class="mix-pane" data-mkey="${k}"${i === 0 ? "" : " hidden"}>\n        ${innerBody(src)}\n      </div>`).join("\n")}
+    </div>
+  </details>`;
 const mixItems = [
   ...bitiNorm.map(q => ({ ...q, s: "biti · " + q.s })),
   ...glagNorm.map(q => ({ ...q, s: "Глаголы · " + q.s })),

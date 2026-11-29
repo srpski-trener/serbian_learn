@@ -30,6 +30,16 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--b
 body.lock { overflow: hidden; }
 .wrap { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
 h1 { font-family: var(--display); font-size: 2rem; margin: 0; line-height: 1.15; }
+.top-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.theme-tg { font: inherit; font-size: 1rem; line-height: 1; width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.theme-tg:hover { border-color: var(--accent); }
+.theme-tg:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.grp { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 14px; border: 1px solid var(--line); background: rgba(31, 78, 140, 0.03); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .grp { background: rgba(127, 168, 230, 0.04); } }
+:root[data-theme="dark"] .grp { background: rgba(127, 168, 230, 0.04); }
+.grp-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 4px; font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); }
+.grp-p { font-size: 0.8rem; text-transform: none; letter-spacing: 0; color: var(--muted); }
+.grp-p.done { color: var(--good); }
 .tabs { display: flex; border-bottom: 2px solid var(--line); overflow-x: auto; scrollbar-width: none; position: sticky; top: 0; background: var(--bg); z-index: 5; }
 .tabs button { font: inherit; font-weight: 700; background: none; border: none; padding: 10px 14px; color: var(--muted); cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px; white-space: nowrap; }
 .tabs button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
@@ -103,7 +113,10 @@ h1 { font-family: var(--display); font-size: 2rem; margin: 0; line-height: 1.15;
 </head>
 <body>
 <div class="wrap">
-  <h1>Сербский: тренажёры</h1>
+  <div class="top-row">
+    <h1>Сербский: тренажёры</h1>
+    <button type="button" class="theme-tg" id="theme-tg" aria-label="Переключить тему" title="Светлая / тёмная тема">🌙</button>
+  </div>
   <nav class="tabs" role="tablist" aria-label="Разделы">
     <button type="button" role="tab" aria-selected="true" aria-controls="p-teme" id="t-teme"><span class="ic" aria-hidden="true">✏️</span> Темы</button>
     <button type="button" role="tab" aria-selected="false" aria-controls="p-ref" id="t-ref"><span class="ic" aria-hidden="true">📖</span> Справочник</button>
@@ -141,24 +154,30 @@ h1 { font-family: var(--display); font-size: 2rem; margin: 0; line-height: 1.15;
 const TOPICS = [
   { f: "mix-quiz.html", k: "mix", t: "🎲 Все темы вперемешку", d: "50 случайных вопросов из всех тем (всего 672)", n: 50, mix: true,
     sh: "pravila.html", sht: "Все шпаргалки" },
-  { f: "biti-quiz.html", k: "biti", t: "Глагол biti", d: "sam, si, je, smo, ste, su · 87 вопросов", n: 87, sh: "pravila.html?only=biti",
+  { f: "biti-quiz.html", k: "biti", g: "verbs", t: "Глагол biti", d: "sam, si, je, smo, ste, su · 87 вопросов", n: 87, sh: "pravila.html?only=biti",
     m: "Настоящее время глагола «быть»: утверждение (Ja sam student), отрицание (nisam, nisi), вопросы и краткие ответы (Da li si…? Jesi li…? Jesam.), куда ставить sam и je. Можно выбрать одну тему." },
-  { f: "glagoli-quiz.html", k: "glagoli", t: "Глаголы по лицам", d: "radim, radiš, radi… · 55 вопросов", n: 55, sh: "pravila.html?only=glagoli",
+  { f: "glagoli-quiz.html", k: "glagoli", g: "verbs", t: "Глаголы по лицам", d: "radim, radiš, radi… · 55 вопросов", n: 55, sh: "pravila.html?only=glagoli",
     m: "19 частых глаголов в настоящем времени: три типа окончаний (gledam, radim, jedem), пропуск окончания или местоимения, неправильные глаголы (moći, hteti, ići, jesti)." },
-  { f: "se-quiz.html", k: "se", t: "Возвратные глаголы с se", d: "zovem se, sviđa mi se · 53 вопроса", n: 53, sh: "pravila.html?only=se",
+  { f: "se-quiz.html", k: "se", g: "verbs", t: "Возвратные глаголы с se", d: "zovem se, sviđa mi se · 53 вопроса", n: 53, sh: "pravila.html?only=se",
     m: "Когда нужен se, а когда нет; форма глагола; где стоит se в предложении; безличное «izdaje se stan» (сдаётся квартира)." },
-  { f: "padezi-quiz.html", k: "padezi", t: "Падежи местоимений", d: "кому? кого? с кем? о ком? · 76 вопросов", n: 76, sh: "padezi-tablica.html?embed", sht: "Таблица падежей",
-    m: "Местоимения в падежах: meni / mi, mene / me, sa mnom, o njoj. Полная или краткая форма. Какой вопрос задать: kome? koga? s kim? o čemu?" },
-  { f: "rod-quiz.html", k: "rod", t: "Род и окончания", d: "moj / moja / moje, множественное число · 144 вопроса", n: 144, sh: "pravila.html?only=rod",
+  { f: "rod-quiz.html", k: "rod", g: "cases", t: "Род и окончания", d: "moj / moja / moje, множественное число · 144 вопроса", n: 144, sh: "pravila.html?only=rod",
     m: "Какого рода слово, moj / tvoj / naš, чей? (njegov, njen, njihov, čiji), множественное число (studenti, gradovi, ulice), из множественного в единственное, профессии для женщин (lekarka, učiteljica)." },
-  { f: "obrasci-quiz.html", k: "obrasci", t: "По образцу", d: "куда → где, кого → с кем · 79 упражнений", n: 79, sh: "pravila.html?only=obrasci",
+  { f: "padezi-quiz.html", k: "padezi", g: "cases", t: "Падежи местоимений", d: "кому? кого? с кем? о ком? · 76 вопросов", n: 76, sh: "padezi-tablica.html?embed", sht: "Таблица падежей",
+    m: "Местоимения в падежах: meni / mi, mene / me, sa mnom, o njoj. Полная или краткая форма. Какой вопрос задать: kome? koga? s kim? o čemu?" },
+  { f: "obrasci-quiz.html", k: "obrasci", g: "phrase", t: "По образцу", d: "куда → где, кого → с кем · 79 упражнений", n: 79, sh: "pravila.html?only=obrasci",
     m: "Упражнения как в классических учебниках: замени форму по образцу (куда → где, кого → с кем, инфинитив → da, прошедшее время), чей это (Milanov, Draganin), u subotu / subotom, подтверди или возрази, родственники." },
-  { f: "red-quiz.html", k: "red", t: "Порядок слов", d: "собери предложение из слов · 37 заданий", n: 37, sh: "pravila.html?only=red",
+  { f: "red-quiz.html", k: "red", g: "phrase", t: "Порядок слов", d: "собери предложение из слов · 37 заданий", n: 37, sh: "pravila.html?only=red",
     m: "Собираешь предложение, нажимая на слова по порядку. Главное правило: короткие слова (sam, je, se, mi, ga, li) стоят на втором месте." },
-  { f: "pisanje-quiz.html", k: "pisanje", t: "Как правильно писать", d: "č и ć, đ и dž, запятые · 57 вопросов", n: 57, sh: "pravila.html?only=pisanje",
-    m: "č или ć, đ или dž, «пишется как слышится» (sladak → slatka), большая буква, слитно или раздельно, запятые." },
-  { f: "brojevi-quiz.html", k: "brojevi", t: "Числа, даты и деньги", d: "jedan, dva, dvadeset prvog · 84 вопроса", n: 84, sh: "pravila.html?only=brojevi",
-    m: "Как читать числа (jedan, dva, dvadeset jedan, petsto, hiljadu), какое слово идёт после числа (dva stana, pet stanova), даты (dvadeset prvog oktobra), слова про деньги и платежи." }
+  { f: "brojevi-quiz.html", k: "brojevi", g: "life", t: "Числа, даты и деньги", d: "jedan, dva, dvadeset prvog · 84 вопроса", n: 84, sh: "pravila.html?only=brojevi",
+    m: "Как читать числа (jedan, dva, dvadeset jedan, petsto, hiljadu), какое слово идёт после числа (dva stana, pet stanova), даты (dvadeset prvog oktobra), слова про деньги и платежи." },
+  { f: "pisanje-quiz.html", k: "pisanje", g: "life", t: "Как правильно писать", d: "č и ć, đ и dž, запятые · 57 вопросов", n: 57, sh: "pravila.html?only=pisanje",
+    m: "č или ć, đ или dž, «пишется как слышится» (sladak → slatka), большая буква, слитно или раздельно, запятые." }
+];
+const GROUPS = [
+  ["verbs", "⚡ Глаголы"],
+  ["cases", "🧩 Род и падежи"],
+  ["phrase", "💬 Построение фразы"],
+  ["life", "🔢 Числа, деньги и письмо"]
 ];
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const read = k => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
@@ -187,14 +206,24 @@ function resumeHTML() {
 }
 // first visit (nothing started or finished yet): show where to begin
 const fresh = () => !TOPICS.some(t => read(t.k + "-progress") || read(t.k + "-progress:done"));
-function renderTopics() {
-  const isNew = fresh();
-  document.getElementById("p-teme").innerHTML = resumeHTML() + TOPICS.map((x, i) => `
+function rowHTML(x, i, isNew) {
+  return `
     <div class="trow${x.mix ? " mix" : ""}">
       <div class="tl"><a class="tt" href="${x.f}">${esc(x.t)}${isNew && x.k === "biti" ? `<span class="start">начни отсюда</span>` : ""}</a><span class="d">${esc(x.d)}</span>${progHTML(x)}
         ${x.m ? `<details class="more"><summary>Подробнее</summary><p>${esc(x.m)}</p></details>` : ""}</div>
       <button type="button" class="shb" data-i="${i}">📋 ${esc(x.sht || "Шпаргалка")}</button>
-    </div>`).join("") + `<p class="hint">Шпаргалка открывается поверх страницы. Закрыть: крестик, клавиша Esc или нажатие на тёмный фон.</p>`;
+    </div>`;
+}
+function renderTopics() {
+  const isNew = fresh();
+  const mix = TOPICS.map((x, i) => [x, i]).filter(([x]) => x.mix).map(([x, i]) => rowHTML(x, i, isNew)).join("");
+  const groups = GROUPS.map(([gk, title]) => {
+    const items = TOPICS.map((x, i) => [x, i]).filter(([x]) => x.g === gk);
+    const done = items.filter(([x]) => { const d = read(x.k + "-progress:done"); return d && d.n; }).length;
+    const allDone = done === items.length;
+    return `<section class="grp"><div class="grp-h"><span>${title}</span><span class="grp-p${allDone ? " done" : ""}">${allDone ? "✓ " : ""}${done} из ${items.length} пройдено</span></div>${items.map(([x, i]) => rowHTML(x, i, isNew)).join("")}</section>`;
+  }).join("");
+  document.getElementById("p-teme").innerHTML = resumeHTML() + mix + groups + `<p class="hint">Шпаргалка открывается поверх страницы. Закрыть: крестик, клавиша Esc или нажатие на тёмный фон.</p>`;
 }
 renderTopics();
 addEventListener("pageshow", renderTopics);
@@ -234,6 +263,20 @@ document.getElementById("p-teme").addEventListener("click", e => { const b = e.t
 document.getElementById("ov-x").addEventListener("click", closeSheet);
 ov.addEventListener("click", e => { if (e.target === ov) closeSheet(); });
 addEventListener("keydown", e => { if (e.key === "Escape" && !ov.hidden) closeSheet(); });
+(() => {
+  const th = document.getElementById("theme-tg");
+  if (!th) return;
+  const isDark = () => document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+  const sync = () => { const d = isDark(); th.textContent = d ? "☀️" : "🌙"; th.setAttribute("aria-pressed", d); };
+  try { const t = localStorage.getItem("srpski-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+  sync();
+  th.addEventListener("click", () => {
+    const next = isDark() ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("srpski-theme", next); } catch (e) {}
+    sync();
+  });
+})();
 </script>
 </body>
 </html>

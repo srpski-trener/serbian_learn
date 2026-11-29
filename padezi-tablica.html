@@ -16,6 +16,10 @@
 body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.45 "Alegreya Sans", "Segoe UI", system-ui, sans-serif; padding: 24px 16px 48px; }
 .back { align-self: flex-start; font-weight: 700; color: var(--accent); text-decoration: none; font-size: 0.95rem; margin: -10px 0 -10px -8px; padding: 10px 8px; }
 .back:hover { text-decoration: underline; }
+.top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.theme-tg { font: inherit; font-size: 1rem; line-height: 1; width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.theme-tg:hover { border-color: var(--accent); }
+.theme-tg:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .wrap { max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
 h1 { margin: 0; font-family: "Alegreya", Georgia, serif; font-size: 2rem; line-height: 1.15; color: var(--ink); }
 p { margin: 0; color: var(--muted); }
@@ -86,7 +90,10 @@ ul { margin: 0; padding-left: 20px; color: var(--ink); display: flex; flex-direc
 </head>
 <body>
 <div class="wrap">
-  <a class="back" href="index.html">← Все тесты</a>
+  <div class="top-row">
+    <a class="back" href="index.html">← Все тесты</a>
+    <button type="button" class="theme-tg" id="theme-tg" aria-label="Переключить тему" title="Светлая / тёмная тема">🌙</button>
+  </div>
   <h1>Склонение местоимений: все падежи</h1>
   <p>Форма — перевод. Если форм две, первая полная, а <span class="s">зелёная</span> после «/» краткая. Бежевая строка «Предлоги»: с какими предлогами идёт каждый падеж. Синяя строка внизу: что запомнить. Таблицу можно прокручивать вбок, первая колонка остаётся на месте.</p>
   <div class="bar"><a class="lnk" href="padezi.html">Подробно с примерами →</a><button type="button" data-s="lat" aria-pressed="true">Latinica</button><button type="button" data-s="cyr" aria-pressed="false">Ћирилица</button></div>
@@ -194,6 +201,19 @@ document.querySelectorAll(".bar button").forEach(b => b.addEventListener("click"
   document.querySelectorAll(".bar button").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
   curScript = b.dataset.s; render(b.dataset.s); renderEx();
 }));
+(() => {
+  const th = document.getElementById("theme-tg");
+  const isDark = () => document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+  const sync = () => { if (th) { const d = isDark(); th.textContent = d ? "☀️" : "🌙"; th.setAttribute("aria-pressed", d); } };
+  try { const t = localStorage.getItem("srpski-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+  sync();
+  if (th) th.addEventListener("click", () => {
+    const next = isDark() ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("srpski-theme", next); } catch (e) {}
+    sync();
+  });
+})();
 </script>
 </body>
 </html>

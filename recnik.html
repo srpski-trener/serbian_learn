@@ -149,13 +149,23 @@ details.tools[open] summary { margin-bottom: 10px; }
 .stress-tg[aria-pressed="true"]::before { background: var(--stress); box-shadow: none; }
 .stress-tg:not([aria-pressed]) { border-color: var(--accent); color: var(--accent); }
 .stress-tg:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.theme-tg { font: inherit; font-size: 1rem; line-height: 1; width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.theme-tg:hover { border-color: var(--accent); }
+.theme-tg:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.next-bar { position: sticky; bottom: 0; z-index: 5; padding: 14px 0 max(12px, env(safe-area-inset-bottom, 0px)); background: linear-gradient(to bottom, transparent, var(--bg) 40%); }
+.next-bar:empty { display: none; }
+@media (max-width: 600px) { .next-bar .btn { width: 100%; } }
 @media (prefers-reduced-motion: reduce) { .fill { transition: none; } }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <a class="back noconv" href="index.html">← Все тесты</a>
+    <div class="top-row noconv">
+      <a class="back noconv" href="index.html">← Все тесты</a>
+      <button type="button" class="theme-tg noconv" id="theme-tg" aria-label="Переключить тему" title="Светлая / тёмная тема">🌙</button>
+    </div>
     <h1>Мой <em>словарь</em></h1>
     <p class="sub">Собирай слова из тестов и тренируй их. <span class="st-note">Красный знак стоит над ударной гласной.</span> Слова, на которых ошибаешься, попадаются чаще.</p>
     <div class="row" style="margin-top:8px">
@@ -810,18 +820,18 @@ function renderQ() {
   let body;
   if (q.m === "sr2ru") {
     q.opts = q.opts || optionsFor(q);
-    body = `<div class="card"><span class="tag">Что это значит?</span><p class="prompt">${stressHTML(q.w.sr, S)}</p></div>
+    body = `<div class="card"><span class="tag">Что это значит?</span><p class="prompt">${stressHTML(q.w.sr, S)}</p><div id="t-fb"></div></div>
       <div class="opts">${q.opts.map((o, k) => `<button class="opt" data-k="${k}"><span class="k">${k + 1}</span>${esc(o.ru)}</button>`).join("")}</div>`;
   } else if (q.m === "ru2sr") {
     q.opts = q.opts || optionsFor(q);
-    body = `<div class="card"><span class="tag">Как это по-сербски?</span><p class="prompt">${esc(q.w.ru)}</p></div>
+    body = `<div class="card"><span class="tag">Как это по-сербски?</span><p class="prompt">${esc(q.w.ru)}</p><div id="t-fb"></div></div>
       <div class="opts">${q.opts.map((o, k) => `<button class="opt" data-k="${k}"><span class="k">${k + 1}</span>${stressHTML(o.sr, S)}</button>`).join("")}</div>`;
   } else {
     body = `<form class="card" id="tf" autocomplete="off"><span class="tag">Напиши по-сербски</span><p class="prompt">${esc(q.w.ru)}</p>
       <div class="row"><input type="text" id="t-in" aria-label="Ответ по-сербски" placeholder="латиницей или кириллицей" style="flex:1;min-width:180px" autocapitalize="off" spellcheck="false"><button class="btn" type="submit">Проверить</button></div>
-      <p class="muted small">Можно без č, ć, š, ž, đ: такой ответ засчитается, но я покажу, как правильно.</p></form>`;
+      <p class="muted small">Можно без č, ć, š, ž, đ: такой ответ засчитается, но я покажу, как правильно.</p><div id="t-fb"></div></form>`;
   }
-  box.innerHTML = head + body + `<div id="t-fb"></div>`;
+  box.innerHTML = head + body + `<div class="next-bar" id="t-nextbar"></div>`;
   if (q.m === "type") {
     const inp = document.getElementById("t-in");
     if (q._typed !== undefined) inp.value = q._typed;
@@ -881,14 +891,14 @@ function showFB(q) {
   }
   const last = st.i === st.qs.length - 1;
   document.getElementById("t-fb").innerHTML = `
-    <div class="fb ${ok ? "ok" : "no"}" style="margin-top:12px">
+    <div class="fb ${ok ? "ok" : "no"}">
       <h3>${ok ? "Верно!" : "Не совсем"}</h3>
       <p><span class="pair">${stressHTML(w.sr, S)}</span> = ${esc(w.ru)}</p>
       ${extraHTML(q)}${w.ex ? `<p class="muted"><i>${esc(S(w.ex))}</i></p>` : ""}
-    </div>
-    <div class="row" style="margin-top:12px"><button class="btn" type="button" id="t-next">${last ? "Результат" : "Дальше"}</button></div>`;
+    </div>`;
+  document.getElementById("t-nextbar").innerHTML = `<button class="btn" type="button" id="t-next">${last ? "Результат" : "Дальше"}</button>`;
   const nb = document.getElementById("t-next");
-  nb.addEventListener("click", nextQ); nb.focus();
+  nb.addEventListener("click", nextQ); nb.focus({ preventScroll: true });
 }
 
 function finishQ(ok) {
@@ -974,6 +984,20 @@ document.getElementById("stress-tg").addEventListener("click", () => setStress(!
 setStress(stressOn);
 setScript(script);
 initStore();
+(() => {
+  const th = document.getElementById("theme-tg");
+  if (!th) return;
+  const isDark = () => document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+  const sync = () => { const d = isDark(); th.textContent = d ? "☀️" : "🌙"; th.setAttribute("aria-pressed", d); };
+  try { const t = localStorage.getItem("srpski-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+  sync();
+  th.addEventListener("click", () => {
+    const next = isDark() ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("srpski-theme", next); } catch (e) {}
+    sync();
+  });
+})();
 </script>
 
 </body>

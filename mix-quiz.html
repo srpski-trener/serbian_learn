@@ -187,14 +187,36 @@ header details.cheat { margin-top: 10px; }
 .next-bar:empty { display: none; }
 .tbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
 .tbar .script, .tbar .stress-tg { margin-top: 0; align-self: auto; }
+.top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.theme-tg { font: inherit; font-size: 1rem; line-height: 1; width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.theme-tg:hover { border-color: var(--accent); }
+.theme-tg:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wrap:has(> #app) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 10px; align-items: start; }
+.wrap:has(> #app) > :not(details.cheat) { grid-column: 1 / -1; }
+.wrap:has(> #app) > details.cheat[open] { grid-column: 1 / -1; }
+.wrap:has(> #app) > details.cheat { min-width: 0; }
+.mix-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+.mix-tabs button { font: inherit; font-weight: 700; font-size: 0.85rem; padding: 5px 11px; border-radius: 999px; border: 1.5px solid var(--accent); background: transparent; color: var(--accent); cursor: pointer; }
+.mix-tabs button[aria-selected="true"] { background: var(--accent); color: var(--surface); }
+.mix-pane[hidden] { display: none; }
+.mix-pane { display: flex; flex-direction: column; gap: 12px; }
+.mix-pane > .cheat-body { padding: 0; }
+@media (min-width: 1080px) {
+  .wrap:has(> #app):has(> #cheat[open]) { max-width: 1140px; grid-template-columns: minmax(0, 1fr) minmax(380px, 460px); gap: 18px 24px; }
+  .wrap:has(> #app):has(> #cheat[open]) > #abc,
+  .wrap:has(> #app):has(> #cheat[open]) > #topics,
+  .wrap:has(> #app):has(> #cheat[open]) > #app { grid-column: 1; }
+  .wrap:has(> #app):has(> #cheat[open]) > #cheat[open] { grid-column: 2; grid-row: 2 / span 4; position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; }
+}
 @media (hover: none) { .keys:not(.tap) { display: none; } }
 /* Phone: compact header, topics in one swipeable row, so the question fits on the first screen */
 @media (max-width: 600px) {
-  .wrap { gap: 12px; }
-  header details.cheat { margin-top: 6px; }
-  details.cheat summary { padding: 10px 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wrap, .wrap:has(> #app) { gap: 10px 8px; }
+  body.q-active header .sub { display: none; }
+  .hide-m { display: none; }
+  details.cheat summary { padding: 9px 10px; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .tbar { gap: 6px; }
-  .tbar .script button, .tbar .stress-tg { padding: 6px 10px; font-size: 0.88rem; }
+  .tbar .script button, .tbar .stress-tg { padding: 6px 8px; font-size: 0.82rem; }
   .topics { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 2px 16px;
     -webkit-mask-image: linear-gradient(to right, #000 85%, transparent); mask-image: linear-gradient(to right, #000 85%, transparent); }
   .topics::-webkit-scrollbar { display: none; }
@@ -221,7 +243,10 @@ header details.cheat { margin-top: 10px; }
 <body>
 <div class="wrap">
   <header>
-    <a class="back noconv" href="index.html">← Все тесты</a>
+    <div class="top-row noconv">
+      <a class="back noconv" href="index.html">← Все тесты</a>
+      <button type="button" class="theme-tg noconv" id="theme-tg" aria-label="Переключить тему" title="Светлая / тёмная тема">🌙</button>
+    </div>
     <h1>Все темы <em>вперемешку</em></h1>
     <p class="sub">Каждый раз 50 случайных вопросов из всех тестов: biti, глаголы, se, числа и деньги, правописание, порядок слов, род и окончания, образцы, падежи (всего 672).</p>
     <div class="tbar noconv">
@@ -230,20 +255,24 @@ header details.cheat { margin-top: 10px; }
         <button id="sc-lat" aria-pressed="false">Latinica</button>
         <button id="sc-cyr" aria-pressed="false">Ћирилица</button>
       </div>
-      <button class="stress-tg noconv" id="stress-tg" aria-pressed="true" title="Показать или скрыть ударения">Ударения: вкл</button>
+      <button class="stress-tg noconv" id="stress-tg" aria-pressed="true" title="Показать или скрыть ударения">Ударения<span class="hide-m">: вкл</span></button>
     </div>
-    <details class="cheat noconv" id="abc">
-      <summary>Алфавит: латиница, кириллица и как звучит</summary>
-      <div class="cheat-body">
-        <p class="sub">30 букв, одна буква = один звук. Порядок как в сербской азбуке.</p>
-        <div class="ab"><div class="ab-c"><span class="ab-l">A a</span><span class="ab-y">А а</span><span class="ab-r">а</span></div><div class="ab-c"><span class="ab-l">B b</span><span class="ab-y">Б б</span><span class="ab-r">б</span></div><div class="ab-c"><span class="ab-l">V v</span><span class="ab-y">В в</span><span class="ab-r">в</span></div><div class="ab-c"><span class="ab-l">G g</span><span class="ab-y">Г г</span><span class="ab-r">г</span></div><div class="ab-c"><span class="ab-l">D d</span><span class="ab-y">Д д</span><span class="ab-r">д</span></div><div class="ab-c"><span class="ab-l">Đ đ</span><span class="ab-y">Ђ ђ</span><span class="ab-r">мягкое «дь», почти «джь»</span></div><div class="ab-c"><span class="ab-l">E e</span><span class="ab-y">Е е</span><span class="ab-r">э</span></div><div class="ab-c"><span class="ab-l">Ž ž</span><span class="ab-y">Ж ж</span><span class="ab-r">ж</span></div><div class="ab-c"><span class="ab-l">Z z</span><span class="ab-y">З з</span><span class="ab-r">з</span></div><div class="ab-c"><span class="ab-l">I i</span><span class="ab-y">И и</span><span class="ab-r">и</span></div><div class="ab-c"><span class="ab-l">J j</span><span class="ab-y">Ј ј</span><span class="ab-r">й</span></div><div class="ab-c"><span class="ab-l">K k</span><span class="ab-y">К к</span><span class="ab-r">к</span></div><div class="ab-c"><span class="ab-l">L l</span><span class="ab-y">Л л</span><span class="ab-r">л</span></div><div class="ab-c"><span class="ab-l">Lj lj</span><span class="ab-y">Љ љ</span><span class="ab-r">ль</span></div><div class="ab-c"><span class="ab-l">M m</span><span class="ab-y">М м</span><span class="ab-r">м</span></div><div class="ab-c"><span class="ab-l">N n</span><span class="ab-y">Н н</span><span class="ab-r">н</span></div><div class="ab-c"><span class="ab-l">Nj nj</span><span class="ab-y">Њ њ</span><span class="ab-r">нь</span></div><div class="ab-c"><span class="ab-l">O o</span><span class="ab-y">О о</span><span class="ab-r">о (не «а»)</span></div><div class="ab-c"><span class="ab-l">P p</span><span class="ab-y">П п</span><span class="ab-r">п</span></div><div class="ab-c"><span class="ab-l">R r</span><span class="ab-y">Р р</span><span class="ab-r">р, бывает гласной: srpski</span></div><div class="ab-c"><span class="ab-l">S s</span><span class="ab-y">С с</span><span class="ab-r">с</span></div><div class="ab-c"><span class="ab-l">T t</span><span class="ab-y">Т т</span><span class="ab-r">т</span></div><div class="ab-c"><span class="ab-l">Ć ć</span><span class="ab-y">Ћ ћ</span><span class="ab-r">мягкое «чь»</span></div><div class="ab-c"><span class="ab-l">U u</span><span class="ab-y">У у</span><span class="ab-r">у</span></div><div class="ab-c"><span class="ab-l">F f</span><span class="ab-y">Ф ф</span><span class="ab-r">ф</span></div><div class="ab-c"><span class="ab-l">H h</span><span class="ab-y">Х х</span><span class="ab-r">х</span></div><div class="ab-c"><span class="ab-l">C c</span><span class="ab-y">Ц ц</span><span class="ab-r">ц</span></div><div class="ab-c"><span class="ab-l">Č č</span><span class="ab-y">Ч ч</span><span class="ab-r">твёрдое «ч»</span></div><div class="ab-c"><span class="ab-l">Dž dž</span><span class="ab-y">Џ џ</span><span class="ab-r">твёрдое «дж»</span></div><div class="ab-c"><span class="ab-l">Š š</span><span class="ab-y">Ш ш</span><span class="ab-r">ш</span></div></div>
-      </div>
-    </details>
   </header>
 
-  <details class="cheat" id="cheat">
-    <summary>Шпаргалка: biti</summary>
+  <details class="cheat noconv" id="abc">
+    <summary>Алфавит<span class="hide-m">: латиница, кириллица и как звучит</span></summary>
     <div class="cheat-body">
+      <p class="sub">30 букв, одна буква = один звук. Порядок как в сербской азбуке.</p>
+      <div class="ab"><div class="ab-c"><span class="ab-l">A a</span><span class="ab-y">А а</span><span class="ab-r">а</span></div><div class="ab-c"><span class="ab-l">B b</span><span class="ab-y">Б б</span><span class="ab-r">б</span></div><div class="ab-c"><span class="ab-l">V v</span><span class="ab-y">В в</span><span class="ab-r">в</span></div><div class="ab-c"><span class="ab-l">G g</span><span class="ab-y">Г г</span><span class="ab-r">г</span></div><div class="ab-c"><span class="ab-l">D d</span><span class="ab-y">Д д</span><span class="ab-r">д</span></div><div class="ab-c"><span class="ab-l">Đ đ</span><span class="ab-y">Ђ ђ</span><span class="ab-r">мягкое «дь», почти «джь»</span></div><div class="ab-c"><span class="ab-l">E e</span><span class="ab-y">Е е</span><span class="ab-r">э</span></div><div class="ab-c"><span class="ab-l">Ž ž</span><span class="ab-y">Ж ж</span><span class="ab-r">ж</span></div><div class="ab-c"><span class="ab-l">Z z</span><span class="ab-y">З з</span><span class="ab-r">з</span></div><div class="ab-c"><span class="ab-l">I i</span><span class="ab-y">И и</span><span class="ab-r">и</span></div><div class="ab-c"><span class="ab-l">J j</span><span class="ab-y">Ј ј</span><span class="ab-r">й</span></div><div class="ab-c"><span class="ab-l">K k</span><span class="ab-y">К к</span><span class="ab-r">к</span></div><div class="ab-c"><span class="ab-l">L l</span><span class="ab-y">Л л</span><span class="ab-r">л</span></div><div class="ab-c"><span class="ab-l">Lj lj</span><span class="ab-y">Љ љ</span><span class="ab-r">ль</span></div><div class="ab-c"><span class="ab-l">M m</span><span class="ab-y">М м</span><span class="ab-r">м</span></div><div class="ab-c"><span class="ab-l">N n</span><span class="ab-y">Н н</span><span class="ab-r">н</span></div><div class="ab-c"><span class="ab-l">Nj nj</span><span class="ab-y">Њ њ</span><span class="ab-r">нь</span></div><div class="ab-c"><span class="ab-l">O o</span><span class="ab-y">О о</span><span class="ab-r">о (не «а»)</span></div><div class="ab-c"><span class="ab-l">P p</span><span class="ab-y">П п</span><span class="ab-r">п</span></div><div class="ab-c"><span class="ab-l">R r</span><span class="ab-y">Р р</span><span class="ab-r">р, бывает гласной: srpski</span></div><div class="ab-c"><span class="ab-l">S s</span><span class="ab-y">С с</span><span class="ab-r">с</span></div><div class="ab-c"><span class="ab-l">T t</span><span class="ab-y">Т т</span><span class="ab-r">т</span></div><div class="ab-c"><span class="ab-l">Ć ć</span><span class="ab-y">Ћ ћ</span><span class="ab-r">мягкое «чь»</span></div><div class="ab-c"><span class="ab-l">U u</span><span class="ab-y">У у</span><span class="ab-r">у</span></div><div class="ab-c"><span class="ab-l">F f</span><span class="ab-y">Ф ф</span><span class="ab-r">ф</span></div><div class="ab-c"><span class="ab-l">H h</span><span class="ab-y">Х х</span><span class="ab-r">х</span></div><div class="ab-c"><span class="ab-l">C c</span><span class="ab-y">Ц ц</span><span class="ab-r">ц</span></div><div class="ab-c"><span class="ab-l">Č č</span><span class="ab-y">Ч ч</span><span class="ab-r">твёрдое «ч»</span></div><div class="ab-c"><span class="ab-l">Dž dž</span><span class="ab-y">Џ џ</span><span class="ab-r">твёрдое «дж»</span></div><div class="ab-c"><span class="ab-l">Š š</span><span class="ab-y">Ш ш</span><span class="ab-r">ш</span></div></div>
+    </div>
+  </details>
+
+  <details class="cheat" id="cheat">
+    <summary>Шпаргалки<span class="hide-m"> по темам (9)</span></summary>
+    <div class="cheat-body">
+      <div class="mix-tabs noconv" role="tablist" aria-label="Шпаргалка по теме"><button type="button" role="tab" data-mkey="biti" aria-selected="true">biti</button><button type="button" role="tab" data-mkey="Глаголы" aria-selected="false">Глаголы</button><button type="button" role="tab" data-mkey="se" aria-selected="false">se</button><button type="button" role="tab" data-mkey="Числа" aria-selected="false">Числа</button><button type="button" role="tab" data-mkey="Правописание" aria-selected="false">Правописание</button><button type="button" role="tab" data-mkey="Порядок слов" aria-selected="false">Порядок слов</button><button type="button" role="tab" data-mkey="Род" aria-selected="false">Род</button><button type="button" role="tab" data-mkey="Образцы" aria-selected="false">Образцы</button><button type="button" role="tab" data-mkey="Падежи" aria-selected="false">Падежи</button></div>
+      <div class="mix-pane" data-mkey="biti">
+        <div class="cheat-body">
       <label class="trn-tg"><input type="checkbox" checked> Показывать перевод</label>
       <div class="tbl">
         <table>
@@ -268,10 +297,9 @@ header details.cheat { margin-top: 10px; }
         <li>Vi как вежливое «Вы» к одному человеку тоже требует <b>ste</b>: <b>Vi ste ljubazni.</b><span class="trn in"> (Вы любезны.)</span></li>
       </ul>
     </div>
-  </details>
-  <details class="cheat" id="cheat2">
-    <summary>Шпаргалка: глаголы по лицам</summary>
-    <div class="cheat-body">
+      </div>
+      <div class="mix-pane" data-mkey="Глаголы" hidden>
+        <div class="cheat-body">
       <label class="trn-tg"><input type="checkbox" checked> Показывать перевод</label>
       <div class="tbl">
         <table>
@@ -309,10 +337,9 @@ header details.cheat { margin-top: 10px; }
         </table>
       </div>
     </div>
-  </details>
-  <details class="cheat" id="cheat3">
-    <summary>Шпаргалка: se</summary>
-    <div class="cheat-body">
+      </div>
+      <div class="mix-pane" data-mkey="se" hidden>
+        <div class="cheat-body">
       <label class="trn-tg"><input type="checkbox" checked> Показывать перевод</label>
       <div class="tbl">
         <table>
@@ -337,10 +364,9 @@ header details.cheat { margin-top: 10px; }
         <li>Частые глаголы с se: zvati se<span class="trn in"> (называться)</span>, buditi se<span class="trn in"> (просыпаться)</span>, seliti se<span class="trn in"> (переезжать)</span>, useljavati se<span class="trn in"> (въезжать)</span>, vraćati se<span class="trn in"> (возвращаться)</span>, osećati se<span class="trn in"> (чувствовать себя)</span>, baviti se<span class="trn in"> (заниматься)</span>, nadati se<span class="trn in"> (надеяться)</span>, plašiti se<span class="trn in"> (бояться)</span>, sviđati se<span class="trn in"> (нравиться)</span>.</li>
       </ul>
     </div>
-  </details>
-  <details class="cheat" id="cheat4">
-    <summary>Шпаргалка: числа и деньги</summary>
-    <div class="cheat-body">
+      </div>
+      <div class="mix-pane" data-mkey="Числа" hidden>
+        <div class="cheat-body">
       <label class="trn-tg"><input type="checkbox" checked> Показывать перевод</label>
       <div class="tbl">
         <table>
@@ -375,10 +401,9 @@ header details.cheat { margin-top: 10px; }
         <li>Деньги: <b>novac</b><span class="trn in"> (деньги, ед. число: novac je)</span>, <b>pare</b><span class="trn in"> (деньги, разговорное, мн. число: pare su)</span>, nemam para<span class="trn in"> (у меня нет денег)</span>, <b>plaćanje</b><span class="trn in"> (оплата)</span>, <b>uplata</b><span class="trn in"> (платёж, поступление)</span>, <b>račun</b><span class="trn in"> (счёт)</span>, <b>kartica</b><span class="trn in"> (карта; karta = билет)</span>, <b>gotovina</b><span class="trn in"> (наличные)</span>, <b>kusur</b><span class="trn in"> (сдача)</span>, <b>kurs</b><span class="trn in"> (курс)</span>, <b>provizija</b><span class="trn in"> (комиссия)</span>, <b>uplatnica</b><span class="trn in"> (квитанция)</span>, <b>bankomat</b><span class="trn in"> (банкомат)</span>, <b>menjačnica</b><span class="trn in"> (обменник)</span>.</li>
       </ul>
     </div>
-  </details>
-  <details class="cheat" id="cheat5">
-    <summary>Шпаргалка: правописание</summary>
-    <div class="cheat-body">
+      </div>
+      <div class="mix-pane" data-mkey="Правописание" hidden>
+        <div class="cheat-body">
       <label class="trn-tg"><input type="checkbox" checked> Показывать перевод</label>
       <ul class="rules">
         <li><b>č</b> твёрдое «ч», <b>ć</b> мягкое «ч». Подсказка: где в русском «ч» или «щ» на месте старого «т» (хотеть → хочу, помощь, ночь), там обычно <b>ć</b>: hoću<span class="trn in"> (хочу)</span>, pomoć<span class="trn in"> (помощь)</span>, noć<span class="trn in"> (ночь)</span>. Но plaćam<span class="trn in"> (плачу деньги)</span> и plačem<span class="trn in"> (плачу слезами)</span> разные слова.</li>
@@ -390,10 +415,9 @@ header details.cheat { margin-top: 10px; }
         <li>Запятые: перед <b>da</b><span class="trn in"> (что, чтобы)</span> не ставят: <b>Mislim da je…</b><span class="trn in"> (Думаю, что…)</span> Если часть с kad, ako, gde<span class="trn in"> (когда, если, где)</span> идёт после главной, тоже без запятой: <b>Javi mi kad dođeš</b><span class="trn in"> (Напиши мне, когда придёшь)</span>. Если первой, то с запятой: <b>Kad dođeš, javi mi</b><span class="trn in"> (Когда придёшь, напиши мне)</span>. Перед <b>ali</b><span class="trn in"> (но)</span>, <b>a</b><span class="trn in"> (а)</span>, <b>nego</b><span class="trn in"> (а, чем)</span> запятая нужна, перед <b>i</b><span class="trn in"> (и)</span> нет. Обращение выделяется: <b>Zdravo, Marko!</b><span class="trn in"> (Привет, Марко!)</span></li>
       </ul>
     </div>
-  </details>
-  <details class="cheat" id="cheat6">
-    <summary>Шпаргалка: порядок слов</summary>
-    <div class="cheat-body">
+      </div>
+      <div class="mix-pane" data-mkey="Порядок слов" hidden>
+        <div class="cheat-body">
       <label class="trn-tg"><input type="checkbox" checked> Показывать перевод</label>
       <ul class="rules">
         <li>В целом порядок свободный, как в русском. Главное правило одно: <b>короткие слова стоят вторыми</b> и никогда не первыми.</li>
@@ -405,10 +429,9 @@ header details.cheat { margin-top: 10px; }
         <li>После <b>da</b><span class="trn in"> (что)</span> начинается новая часть, и короткое слово встаёт сразу за da: Mislim <b>da je</b> stan slobodan<span class="trn in"> (думаю, что квартира свободна)</span>.</li>
       </ul>
     </div>
-  </details>
-  <details class="cheat" id="cheat7">
-    <summary>Шпаргалка: род и окончания</summary>
-    <div class="cheat-body">
+      </div>
+      <div class="mix-pane" data-mkey="Род" hidden>
+        <div class="cheat-body">
       <label class="trn-tg"><input type="checkbox" checked> Показывать перевод</label>
       <div class="tbl">
         <table>
@@ -451,10 +474,9 @@ header details.cheat { margin-top: 10px; }
         <li>Профессии, она: <b>-ka</b>: lekar → lekarka<span class="trn in"> (врач → женщина-врач)</span>, profesor → profesorka<span class="trn in"> (учитель → учительница)</span>, programer → programerka<span class="trn in"> (программист → программистка)</span>, policajac → policajka<span class="trn in"> (полицейский → женщина-полицейский)</span>. <b>-ica</b>: učitelj → učiteljica<span class="trn in"> (учитель → учительница)</span>, pevač → pevačica<span class="trn in"> (певец → певица)</span>, učenik → učenica<span class="trn in"> (ученик → ученица)</span>, konobar → konobarica<span class="trn in"> (официант → официантка)</span>, kuvar → kuvarica<span class="trn in"> (повар → повариха)</span>. Особые: <b>student → studentkinja</b><span class="trn in"> (студент → студентка)</span>, <b>ekonomista → ekonomistkinja</b><span class="trn in"> (экономист → женщина-экономист)</span>, <b>komšija → komšinica</b><span class="trn in"> (сосед → соседка)</span>, <b>kolega → koleginica</b><span class="trn in"> (коллега → коллега-женщина)</span>.</li>
       </ul>
     </div>
-  </details>
-  <details class="cheat" id="cheat8">
-    <summary>Шпаргалка: образцы</summary>
-    <div class="cheat-body">
+      </div>
+      <div class="mix-pane" data-mkey="Образцы" hidden>
+        <div class="cheat-body">
       <label class="trn-tg"><input type="checkbox" checked> Показывать перевод</label>
       <div class="tbl">
         <table>
@@ -480,10 +502,9 @@ header details.cheat { margin-top: 10px; }
         <li>Подробные правила с примерами — на странице «Грамматика».</li>
       </ul>
     </div>
-  </details>
-  <details class="cheat" id="cheat9">
-    <summary>Шпаргалка: падежи</summary>
-    <div class="cheat-body">
+      </div>
+      <div class="mix-pane" data-mkey="Падежи" hidden>
+        <div class="cheat-body">
       <label class="trn-tg"><input type="checkbox" checked> Показывать перевод</label>
       <div class="tbl">
         <table>
@@ -507,6 +528,8 @@ header details.cheat { margin-top: 10px; }
         <li>Таблица со всеми падежами и примерами: <a href="padezi.html">«Падежи с вопросами»</a>.</li>
       </ul>
     </div>
+      </div>
+    </div>
   </details>
 
   <div class="topics noconv" id="topics" role="group" aria-label="Тема"></div>
@@ -520,11 +543,24 @@ const NO_TOPICS = true;
 const NONE = "без se";
 function fillOf(q) { const f = q.f !== undefined ? q.f : q.o[q.ai]; return f === NONE ? "" : f; }
 const whyHTML = (q, i) => q.why[i].replace(/\{\{sr:(.*?)\}\}/g, (_, t) => stressHTML(t, null, false));
+function setMixPane(k) {
+  const box = document.getElementById("cheat");
+  if (!box || !box.querySelector(".mix-tabs")) return;
+  box.querySelectorAll(".mix-tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.mkey === k));
+  box.querySelectorAll(".mix-pane").forEach(p => { p.hidden = p.dataset.mkey !== k; });
+}
+function syncMixCheat(q) { if (q && q.s && q.s.includes(" · ")) setMixPane(q.s.split(" · ")[0]); }
+document.getElementById("cheat")?.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest(".mix-tabs button");
+  if (b) setMixPane(b.dataset.mkey);
+});
 // Word-order items: tap the words in order, then check against every accepted order
 const capFirst = x => x.charAt(0).toUpperCase() + x.slice(1);
 const normS = x => x.toLowerCase().replace(/[.,?!]/g, "").replace(/\s+/g, " ").trim();
 let built = [];
 function renderOrder(q) {
+  document.body.classList.toggle("q-active", idx > 0);
+  syncMixCheat(q);
   built = [];
   let order = shuffle(q.w.map((_, i) => i));
   if (q.w.length > 1 && q.a.some(x => normS(x) === normS(order.map(i => q.w[i]).join(" ")))) order = order.slice(1).concat(order[0]);
@@ -1135,6 +1171,7 @@ function resumeFrom(p) {
   idx = p.i; correct = p.c || 0; misses = (p.m || []).map(i => ITEMS[i]).filter(Boolean); inResult = false; render();
 }
 function resumeOffer() {
+  document.body.classList.remove("q-active");
   const p = loadProg();
   if (!p) return false;
   app.innerHTML = `
@@ -1154,7 +1191,9 @@ function resumeOffer() {
 
 function render() {
   answered = false;
+  document.body.classList.toggle("q-active", idx > 0);
   const q = queue[idx];
+  syncMixCheat(q);
   if (q.k === "order") return renderOrder(q);
   const pick = q.k === "pick";
   const rawOpts = q.o;
@@ -1237,6 +1276,7 @@ function plain(q) {
 }
 
 function finish() {
+  document.body.classList.remove("q-active");
   const total = queue.length, pct = Math.round(correct / total * 100);
   if (total === (typeof PICK_N !== "undefined" && PICK_N ? PICK_N : pool().length)) { try { localStorage.setItem(progKey() + ":done", JSON.stringify({ c: correct, n: total })); } catch (e) {} renderTopics(); }
   const msg = pct === 100 ? "Без единой ошибки. Отлично!" : pct >= 85 ? "Очень хорошо. Повтори ошибки, и будет идеально." : pct >= 60 ? "Неплохо. Прогони ошибки ещё раз." : "Загляни в шпаргалку сверху и попробуй ещё раз.";
@@ -1354,11 +1394,25 @@ function setStress(on) {
   document.body.classList.toggle("nostress", !on);
   const b = document.getElementById("stress-tg");
   b.setAttribute("aria-pressed", on);
-  b.textContent = on ? "Ударения: вкл" : "Ударения: выкл";
+  b.innerHTML = on ? 'Ударения<span class="hide-m">: вкл</span>' : 'Ударения<span class="hide-m">: выкл</span>';
 }
 document.getElementById("stress-tg").addEventListener("click", () => setStress(!stressOn));
 setStress(stressOn);
 setScript(script);
+(() => {
+  const th = document.getElementById("theme-tg");
+  if (!th) return;
+  const isDark = () => document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+  const sync = () => { const d = isDark(); th.textContent = d ? "☀️" : "🌙"; th.setAttribute("aria-pressed", d); };
+  try { const t = localStorage.getItem("srpski-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+  sync();
+  th.addEventListener("click", () => {
+    const next = isDark() ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("srpski-theme", next); } catch (e) {}
+    sync();
+  });
+})();
 </script>
 </body>
 </html>

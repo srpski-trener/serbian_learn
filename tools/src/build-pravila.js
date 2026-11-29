@@ -47,10 +47,20 @@ section.rule .go { font-weight: 700; color: var(--accent); }
 .qa { border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; display: flex; flex-direction: column; gap: 8px; }
 .qa h4, .qa p { margin: 0; }
 .qa b { font-family: var(--mono); font-weight: 500; }
+@media (min-width: 1100px) {
+  body:not(.only-mode) .wrap { max-width: 1080px; display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 16px 24px; align-items: start; }
+  body:not(.only-mode) .wrap > header { grid-column: 1 / -1; }
+  body:not(.only-mode) .toc { grid-column: 1; grid-row: 2 / span 20; position: sticky; top: 16px; flex-direction: column; flex-wrap: nowrap; border-bottom: none; margin: 0; padding: 0; max-height: calc(100vh - 32px); overflow-y: auto; }
+  body:not(.only-mode) .toc a { border-radius: 10px; font-size: 0.88rem; padding: 7px 11px; }
+  body:not(.only-mode) section.rule { grid-column: 2; scroll-margin-top: 20px; }
+}
 </style>
 <div class="wrap">
   <header>
-    <a class="back" href="index.html">← Все тесты</a>
+    <div class="top-row">
+      <a class="back" href="index.html">← Все тесты</a>
+      <button type="button" class="theme-tg" id="theme-tg" aria-label="Переключить тему" title="Светлая / тёмная тема">🌙</button>
+    </div>
     <h1>Правила <em>сербского</em></h1>
     <p class="sub">Все шпаргалки из тестов на одной странице, и разборы вопросов, которые возникали по ходу. Подробные объяснения с примерами — на странице <a href="gramatika.html">«Грамматика»</a>.</p>
   </header>
@@ -65,12 +75,26 @@ ${SECTIONS.map(([id, t, h, quiz]) => `  <section class="rule" id="${id}">
 // pravila.html?only=<id> shows one cheat sheet alone (used by the overlay on the main page)
 const only = new URLSearchParams(location.search).get("only");
 if (only && document.getElementById(only)) {
+  document.body.classList.add("only-mode");
   document.querySelectorAll("section.rule").forEach(x => { if (x.id !== only) x.remove(); });
   document.querySelector(".wrap > header").remove();
   document.querySelector(".toc").remove();
   document.querySelectorAll("section.rule .go").forEach(x => x.remove());
   document.body.style.paddingTop = "8px";
 }
+(() => {
+  const th = document.getElementById("theme-tg");
+  const isDark = () => document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+  const sync = () => { if (th) { const d = isDark(); th.textContent = d ? "☀️" : "🌙"; th.setAttribute("aria-pressed", d); } };
+  try { const t = localStorage.getItem("srpski-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+  sync();
+  if (th) th.addEventListener("click", () => {
+    const next = isDark() ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("srpski-theme", next); } catch (e) {}
+    sync();
+  });
+})();
 const toc = document.querySelector(".toc"), links = toc ? [...toc.querySelectorAll("a")] : [];
 if (toc) {
 const setH = () => document.documentElement.style.setProperty("--toc-h", toc.offsetHeight + 12 + "px");

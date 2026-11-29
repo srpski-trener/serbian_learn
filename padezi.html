@@ -31,6 +31,10 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--b
 .wrap { max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
 .back { align-self: flex-start; font-weight: 700; color: var(--accent); text-decoration: none; font-size: 0.95rem; margin: -10px 0 -10px -8px; padding: 10px 8px; }
 .back:hover { text-decoration: underline; text-underline-offset: 3px; }
+.top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.theme-tg { font: inherit; font-size: 1rem; line-height: 1; width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.theme-tg:hover { border-color: var(--accent); }
+.theme-tg:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 h1 { font-family: var(--display); font-size: 2.1rem; margin: 0; line-height: 1.15; }
 h2 { font-family: var(--display); font-size: 1.5rem; margin: 0; }
 p { margin: 0; }
@@ -112,7 +116,10 @@ tr.noterow td { padding-top: 4px; }
 </head>
 <body>
 <div class="wrap">
-  <a class="back" href="index.html">← Все тесты</a>
+  <div class="top-row">
+    <a class="back" href="index.html">← Все тесты</a>
+    <button type="button" class="theme-tg" id="theme-tg" aria-label="Переключить тему" title="Светлая / тёмная тема">🌙</button>
+  </div>
   <header>
     <h1>Падежи с вопросами</h1>
     <p class="sub">Личные местоимения во всех падежах: на какой вопрос отвечает падеж, как это по-русски, по-сербски латиницей и кириллицей, и примеры.</p>
@@ -298,6 +305,20 @@ let stressOn = true;
 try { stressOn = localStorage.getItem("srpski-stress") !== "off"; } catch (e) {}
 setStress(stressOn);
 stg.addEventListener("click", () => setStress(document.body.classList.contains("nostress")));
+(() => {
+  const th = document.getElementById("theme-tg");
+  if (!th) return;
+  const isDark = () => document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+  const sync = () => { const d = isDark(); th.textContent = d ? "☀️" : "🌙"; th.setAttribute("aria-pressed", d); };
+  try { const t = localStorage.getItem("srpski-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+  sync();
+  th.addEventListener("click", () => {
+    const next = isDark() ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("srpski-theme", next); } catch (e) {}
+    sync();
+  });
+})();
 </script>
 </body>
 </html>

@@ -186,14 +186,36 @@ header details.cheat { margin-top: 10px; }
 .next-bar:empty { display: none; }
 .tbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
 .tbar .script, .tbar .stress-tg { margin-top: 0; align-self: auto; }
+.top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.theme-tg { font: inherit; font-size: 1rem; line-height: 1; width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.theme-tg:hover { border-color: var(--accent); }
+.theme-tg:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wrap:has(> #app) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 10px; align-items: start; }
+.wrap:has(> #app) > :not(details.cheat) { grid-column: 1 / -1; }
+.wrap:has(> #app) > details.cheat[open] { grid-column: 1 / -1; }
+.wrap:has(> #app) > details.cheat { min-width: 0; }
+.mix-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+.mix-tabs button { font: inherit; font-weight: 700; font-size: 0.85rem; padding: 5px 11px; border-radius: 999px; border: 1.5px solid var(--accent); background: transparent; color: var(--accent); cursor: pointer; }
+.mix-tabs button[aria-selected="true"] { background: var(--accent); color: var(--surface); }
+.mix-pane[hidden] { display: none; }
+.mix-pane { display: flex; flex-direction: column; gap: 12px; }
+.mix-pane > .cheat-body { padding: 0; }
+@media (min-width: 1080px) {
+  .wrap:has(> #app):has(> #cheat[open]) { max-width: 1140px; grid-template-columns: minmax(0, 1fr) minmax(380px, 460px); gap: 18px 24px; }
+  .wrap:has(> #app):has(> #cheat[open]) > #abc,
+  .wrap:has(> #app):has(> #cheat[open]) > #topics,
+  .wrap:has(> #app):has(> #cheat[open]) > #app { grid-column: 1; }
+  .wrap:has(> #app):has(> #cheat[open]) > #cheat[open] { grid-column: 2; grid-row: 2 / span 4; position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; }
+}
 @media (hover: none) { .keys:not(.tap) { display: none; } }
 /* Phone: compact header, topics in one swipeable row, so the question fits on the first screen */
 @media (max-width: 600px) {
-  .wrap { gap: 12px; }
-  header details.cheat { margin-top: 6px; }
-  details.cheat summary { padding: 10px 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wrap, .wrap:has(> #app) { gap: 10px 8px; }
+  body.q-active header .sub { display: none; }
+  .hide-m { display: none; }
+  details.cheat summary { padding: 9px 10px; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .tbar { gap: 6px; }
-  .tbar .script button, .tbar .stress-tg { padding: 6px 10px; font-size: 0.88rem; }
+  .tbar .script button, .tbar .stress-tg { padding: 6px 8px; font-size: 0.82rem; }
   .topics { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 2px 16px;
     -webkit-mask-image: linear-gradient(to right, #000 85%, transparent); mask-image: linear-gradient(to right, #000 85%, transparent); }
   .topics::-webkit-scrollbar { display: none; }
@@ -213,12 +235,22 @@ section.rule .go { font-weight: 700; color: var(--accent); }
 .qa { border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; display: flex; flex-direction: column; gap: 8px; }
 .qa h4, .qa p { margin: 0; }
 .qa b { font-family: var(--mono); font-weight: 500; }
+@media (min-width: 1100px) {
+  body:not(.only-mode) .wrap { max-width: 1080px; display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 16px 24px; align-items: start; }
+  body:not(.only-mode) .wrap > header { grid-column: 1 / -1; }
+  body:not(.only-mode) .toc { grid-column: 1; grid-row: 2 / span 20; position: sticky; top: 16px; flex-direction: column; flex-wrap: nowrap; border-bottom: none; margin: 0; padding: 0; max-height: calc(100vh - 32px); overflow-y: auto; }
+  body:not(.only-mode) .toc a { border-radius: 10px; font-size: 0.88rem; padding: 7px 11px; }
+  body:not(.only-mode) section.rule { grid-column: 2; scroll-margin-top: 20px; }
+}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <a class="back" href="index.html">← Все тесты</a>
+    <div class="top-row">
+      <a class="back" href="index.html">← Все тесты</a>
+      <button type="button" class="theme-tg" id="theme-tg" aria-label="Переключить тему" title="Светлая / тёмная тема">🌙</button>
+    </div>
     <h1>Правила <em>сербского</em></h1>
     <p class="sub">Все шпаргалки из тестов на одной странице, и разборы вопросов, которые возникали по ходу. Подробные объяснения с примерами — на странице <a href="gramatika.html">«Грамматика»</a>.</p>
   </header>
@@ -496,12 +528,26 @@ section.rule .go { font-weight: 700; color: var(--accent); }
 // pravila.html?only=<id> shows one cheat sheet alone (used by the overlay on the main page)
 const only = new URLSearchParams(location.search).get("only");
 if (only && document.getElementById(only)) {
+  document.body.classList.add("only-mode");
   document.querySelectorAll("section.rule").forEach(x => { if (x.id !== only) x.remove(); });
   document.querySelector(".wrap > header").remove();
   document.querySelector(".toc").remove();
   document.querySelectorAll("section.rule .go").forEach(x => x.remove());
   document.body.style.paddingTop = "8px";
 }
+(() => {
+  const th = document.getElementById("theme-tg");
+  const isDark = () => document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+  const sync = () => { if (th) { const d = isDark(); th.textContent = d ? "☀️" : "🌙"; th.setAttribute("aria-pressed", d); } };
+  try { const t = localStorage.getItem("srpski-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+  sync();
+  if (th) th.addEventListener("click", () => {
+    const next = isDark() ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("srpski-theme", next); } catch (e) {}
+    sync();
+  });
+})();
 const toc = document.querySelector(".toc"), links = toc ? [...toc.querySelectorAll("a")] : [];
 if (toc) {
 const setH = () => document.documentElement.style.setProperty("--toc-h", toc.offsetHeight + 12 + "px");
