@@ -252,10 +252,17 @@ header details.cheat { margin-top: 10px; }
 .rod-short { margin: 0; padding-left: 1.15em; display: flex; flex-direction: column; gap: 6px; font-size: 0.86rem; line-height: 1.45; }
 .rod-subtbl td, .rod-subtbl th { white-space: normal !important; vertical-align: top; }
 .rod-subtbl td:first-child { width: 1%; white-space: nowrap !important; font-weight: 600; color: var(--ink); }
+.rod-subtbl.stack .ex { margin-right: 10px; }
 @media (max-width: 600px) {
   .rod-pc { display: none; }
   .rod-mob { display: flex; flex-direction: column; gap: 8px; }
   .rod-subtbl td:first-child { white-space: normal !important; width: 34%; }
+  .rod-subtbl.stack tr { display: block; padding: 4px 0; }
+  .rod-subtbl.stack thead th:first-child { display: block; }
+  .rod-subtbl.stack thead th:last-child { display: none; }
+  .rod-subtbl.stack td { display: block; width: auto !important; border: 0; padding-top: 2px; padding-bottom: 2px; }
+  .rod-subtbl.stack tr + tr { border-top: 1px solid var(--line); }
+  .rod-subtbl.stack .ex { display: block; }
 }
 /* === AI-PANEL CSS: «Спросить ИИ» (одинаковый блок в biti-quiz.html и glagoli-quiz.html) === */
 .card.ai { gap: 10px; padding: 14px 16px; }
@@ -288,6 +295,28 @@ header details.cheat { margin-top: 10px; }
 .ai a.btn { text-decoration: none; display: inline-flex; align-items: center; }
 .ai-txt { margin: 0; }
 /* === /AI-PANEL CSS === */
+/* === CTX-SHEET CSS: шпаргалка соседней темы у вопроса (одинаковый блок в biti-quiz.html и glagoli-quiz.html) === */
+.ctx-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.ctx-btn { font: inherit; font-size: 0.92rem; font-weight: 600; min-height: 40px; padding: 6px 14px; border-radius: 999px; border: 1.5px solid var(--accent); background: var(--surface); color: var(--accent); cursor: pointer; text-align: left; }
+.ctx-btn:hover { background: var(--accent-soft); }
+.ctx-btn:focus-visible, .ctx-x:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ctx-btn .ctx-w { font-family: var(--mono); font-weight: 500; }
+.ctx-ov { position: fixed; inset: 0; z-index: 40; background: rgba(10, 16, 26, 0.55); display: flex; justify-content: center; align-items: center; padding: 24px; }
+.ctx-ov[hidden] { display: none; }
+.ctx-sheet { background: var(--bg); width: 100%; max-width: 1120px; height: 100%; max-height: 900px; border-radius: 14px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,0.3); }
+.ctx-h { display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 16px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.ctx-h b { flex: 1; font-family: var(--display); font-size: 1.15rem; }
+.ctx-h a { font-weight: 700; font-size: 0.88rem; color: var(--accent); }
+.ctx-x { font: inherit; font-size: 1.4rem; line-height: 1; width: 40px; height: 40px; flex: none; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
+.ctx-sheet iframe { flex: 1; border: 0; width: 100%; background: var(--bg); }
+body.ctx-lock { overflow: hidden; }
+.part { display: flex; flex-direction: column; gap: 12px; }
+@media (max-width: 600px) {
+  .ctx-ov { padding: 0; align-items: flex-end; }
+  .ctx-sheet { max-height: none; height: 94%; border-radius: 14px 14px 0 0; }
+  .ctx-h b { font-size: 1.02rem; }
+}
+/* === /CTX-SHEET CSS === */
 
 section.rule th, section.rule td { white-space: normal; padding: 5px 5px; font-size: 0.9rem; }
 section.rule td.f { font-family: inherit; font-weight: 500; }
@@ -402,6 +431,9 @@ td u { text-decoration: none; color: var(--accent); font-weight: 700; }
 <ul class="rules">
     <li><b>olovka</b> <i>(карандаш)</i> и <b>stolica</b> <i>(стул)</i> — женский род («она»), потому что на -a.</li>
     <li><b>prezime</b> <i>(фамилия)</i> — средний род («оно»), потому что на -e.</li>
+    <li><b>prodavnica</b> <i>(магазин)</i>, <b>radnja</b> <i>(магазин, лавка)</i>, <b>banka</b> <i>(банк)</i>, <b>pijaca</b> <i>(рынок)</i>, <b>kuća</b> <i>(дом)</i> — женский род («она»), потому что на -a. Поэтому <b>moja prodavnica</b> <i>(мой магазин)</i>, <b>u prodavnici</b> <i>(в магазине)</i>, <b>u banci</b> <i>(в банке)</i>.</li>
+    <li><b>stan</b> <i>(квартира)</i>, <b>krevet</b> <i>(кровать)</i>, <b>papir</b> <i>(бумага)</i> — мужской род («он»), потому что на согласную: <b>moj stan</b> <i>(моя квартира)</i>.</li>
+    <li><b>dete</b> <i>(ребёнок)</i> — средний род («оно»), потому что на -e: <b>moje dete</b> <i>(мой ребёнок)</i>.</li>
     <li><b>posao</b> <i>(работа)</i> — мужской род («он»).</li>
     <li><b>kola</b> <i>(машина)</i> — средний род, и оно всегда во множественном числе. Про машину говорят «они», как в русском про «сани» или «часы».</li>
   </ul>

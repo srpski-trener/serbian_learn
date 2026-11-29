@@ -253,10 +253,17 @@ header details.cheat { margin-top: 10px; }
 .rod-short { margin: 0; padding-left: 1.15em; display: flex; flex-direction: column; gap: 6px; font-size: 0.86rem; line-height: 1.45; }
 .rod-subtbl td, .rod-subtbl th { white-space: normal !important; vertical-align: top; }
 .rod-subtbl td:first-child { width: 1%; white-space: nowrap !important; font-weight: 600; color: var(--ink); }
+.rod-subtbl.stack .ex { margin-right: 10px; }
 @media (max-width: 600px) {
   .rod-pc { display: none; }
   .rod-mob { display: flex; flex-direction: column; gap: 8px; }
   .rod-subtbl td:first-child { white-space: normal !important; width: 34%; }
+  .rod-subtbl.stack tr { display: block; padding: 4px 0; }
+  .rod-subtbl.stack thead th:first-child { display: block; }
+  .rod-subtbl.stack thead th:last-child { display: none; }
+  .rod-subtbl.stack td { display: block; width: auto !important; border: 0; padding-top: 2px; padding-bottom: 2px; }
+  .rod-subtbl.stack tr + tr { border-top: 1px solid var(--line); }
+  .rod-subtbl.stack .ex { display: block; }
 }
 /* === AI-PANEL CSS: «Спросить ИИ» (одинаковый блок в biti-quiz.html и glagoli-quiz.html) === */
 .card.ai { gap: 10px; padding: 14px 16px; }
@@ -289,6 +296,28 @@ header details.cheat { margin-top: 10px; }
 .ai a.btn { text-decoration: none; display: inline-flex; align-items: center; }
 .ai-txt { margin: 0; }
 /* === /AI-PANEL CSS === */
+/* === CTX-SHEET CSS: шпаргалка соседней темы у вопроса (одинаковый блок в biti-quiz.html и glagoli-quiz.html) === */
+.ctx-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.ctx-btn { font: inherit; font-size: 0.92rem; font-weight: 600; min-height: 40px; padding: 6px 14px; border-radius: 999px; border: 1.5px solid var(--accent); background: var(--surface); color: var(--accent); cursor: pointer; text-align: left; }
+.ctx-btn:hover { background: var(--accent-soft); }
+.ctx-btn:focus-visible, .ctx-x:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ctx-btn .ctx-w { font-family: var(--mono); font-weight: 500; }
+.ctx-ov { position: fixed; inset: 0; z-index: 40; background: rgba(10, 16, 26, 0.55); display: flex; justify-content: center; align-items: center; padding: 24px; }
+.ctx-ov[hidden] { display: none; }
+.ctx-sheet { background: var(--bg); width: 100%; max-width: 1120px; height: 100%; max-height: 900px; border-radius: 14px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,0.3); }
+.ctx-h { display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 16px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.ctx-h b { flex: 1; font-family: var(--display); font-size: 1.15rem; }
+.ctx-h a { font-weight: 700; font-size: 0.88rem; color: var(--accent); }
+.ctx-x { font: inherit; font-size: 1.4rem; line-height: 1; width: 40px; height: 40px; flex: none; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
+.ctx-sheet iframe { flex: 1; border: 0; width: 100%; background: var(--bg); }
+body.ctx-lock { overflow: hidden; }
+.part { display: flex; flex-direction: column; gap: 12px; }
+@media (max-width: 600px) {
+  .ctx-ov { padding: 0; align-items: flex-end; }
+  .ctx-sheet { max-height: none; height: 94%; border-radius: 14px 14px 0 0; }
+  .ctx-h b { font-size: 1.02rem; }
+}
+/* === /CTX-SHEET CSS === */
 .built { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; min-height: 52px; padding: 8px 10px; border: 1.5px dashed var(--line); border-radius: 10px; }
 .built.ok { border: 1.5px solid var(--good); background: var(--good-soft); }
 .built.no { border: 1.5px solid var(--bad); background: var(--bad-soft); }
@@ -641,6 +670,7 @@ const LEX = {
   lep: ["A", "красивый"],
   notes: ["N", "блокнот"],
   prodavnici: ["N", "магазине"],
+  prodavnica: ["N", "магазин"], prodavnicu: ["N", "магазин (куда?)"], kuhinju: ["N", "кухню (куда?)"], knjizi: ["N", "книге"], stavljam: ["V", "кладу"],
   jednog: ["M", "одного"],
   lepog: ["A", "красивого"],
   notesa: ["N", "блокнота"],
@@ -856,7 +886,7 @@ function analyze(text, over) {
 // so one- and two-syllable words are stressed on the first; longer words are listed here. 0 = do not mark.
 const STRESS = {
   stanodavac: 2, "pomoći": 1, "čujete": 1, "čekaju": 1, mislite: 1, "pričamo": 1, "pričate": 1, "komšiji": 1, "frižideru": 1, olovkom: 1, "raduješ": 1, odmoru: 1, lekara: 1,
-  milanova: 1, milanovi: 1, milanovog: 1, draganin: 1, draganinom: 1, markovo: 1, bakina: 1, ponedeljkom: 2, piceriju: 0, piceriji: 0, terasu: 1, terasi: 1, "rođendanu": 1, prijatelja: 1, prijateljem: 1, prijateljicu: 3, prijatelje: 1, prijateljice: 3, susedom: 1, putujemo: 1, autobusom: 2, karticu: 1, prodavnici: 1, notesa: 1, veseloj: 1, stanodavcu: 2, kuhinje: 1, haljine: 1, bioskopa: 1, slobodna: 1, gledati: 1, pozvati: 1, pozove: 1, "možemo": 1, platiti: 1, dosadno: 1, sladoled: 1, istinu: 1, periferiji: 3, prizemlju: 1, velikoj: 1, veliku: 1,
+  milanova: 1, milanovi: 1, milanovog: 1, draganin: 1, draganinom: 1, markovo: 1, bakina: 1, ponedeljkom: 2, piceriju: 0, piceriji: 0, terasu: 1, terasi: 1, "rođendanu": 1, prijatelja: 1, prijateljem: 1, prijateljicu: 3, prijatelje: 1, prijateljice: 3, susedom: 1, putujemo: 1, autobusom: 2, karticu: 1, prodavnici: 1, prodavnica: 1, prodavnicu: 1, kuhinju: 1, notesa: 1, veseloj: 1, stanodavcu: 2, kuhinje: 1, haljine: 1, bioskopa: 1, slobodna: 1, gledati: 1, pozvati: 1, pozove: 1, "možemo": 1, platiti: 1, dosadno: 1, sladoled: 1, istinu: 1, periferiji: 3, prizemlju: 1, velikoj: 1, veliku: 1,
   njegove: 1, igračke: 1, studentkinje: 2, adresa: 1, rusija: 1, italija: 1, država: 1,
   njegovi: 1, njegova: 1, njihove: 1, njihova: 1, drugarice: 2, parkovi: 1, klubovi: 1, jezici: 1,
   telefoni: 1, mostovi: 1, poslovi: 1, miševi: 1, noževi: 1, ministar: 1, sastanci: 1, orasi: 1, stolice: 1, trgovi: 1, kompjuter: 0, kompjuteri: 0,
@@ -1207,6 +1237,7 @@ function showVerdict() {
   const fb = document.getElementById("fb"), card = fb && fb.closest(".card");
   if (!card) return;
   aiOffer();
+  ctxOffer();
   const r = fb.getBoundingClientRect(), c = card.getBoundingClientRect();
   if (c.top < 0 || r.bottom > innerHeight - 90) card.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 }
@@ -1580,6 +1611,115 @@ async function aiAsk(text) {
   st.busy = false; aiDraw();
 }
 // === /AI-PANEL JS ===
+// === CTX-SHEET JS: шпаргалка соседней темы у вопроса (одинаковый блок в biti-quiz.html и glagoli-quiz.html) ===
+// Вопрос одной темы часто задевает другую: «Deca su u školi» в тесте biti требует местного падежа.
+// После ответа под объяснением появляется кнопка «📘 u školi — где? местный падеж», она открывает нужную шпаргалку поверх теста.
+// Тема определяется по самой фразе (ctxTags); своё поле q.cs: ["lok", "rod"] у вопроса заменяет автоматику ([] = без кнопок).
+// Шпаргалку своего теста не предлагаем: она и так открывается сверху.
+const CTX_SHEETS = {
+  lok: { own: "padezi", btn: "где? местный падеж", title: "Где? Местный падеж слов", url: "pravila.html?only=padezi&part=lok" },
+  rod: { own: "rod", btn: "какой род?", title: "Род и окончания", url: "pravila.html?only=rod" },
+  pron: { own: "padezi", btn: "местоимения по падежам", title: "Местоимения по падежам", url: "padezi-tablica.html?embed" },
+  biti: { own: "biti", btn: "глагол biti", title: "Глагол biti", url: "pravila.html?only=biti" },
+  glagoli: { own: "glagoli", btn: "окончания глаголов", title: "Глаголы по лицам", url: "pravila.html?only=glagoli" },
+  se: { own: "se", btn: "глаголы с se", title: "Возвратные глаголы с se", url: "pravila.html?only=se" }
+};
+const CTX_MIX = { biti: "biti", "Глаголы": "glagoli", se: "se", "Числа": "brojevi", "Правописание": "pisanje", "Порядок слов": "red", "Род": "rod", "Образцы": "obrasci", "Падежи": "padezi" };
+// слова после u / na / o / pri / po, которые стоят в местном падеже (где? о чём?); новое слово из нового вопроса добавляй сюда
+const CTX_LOK = "banci centru beogradu školi stanu sadu računu kuhinji mesecu prodavnici stolu torbi parku dvorištu sobi grupi spratu kartici pošti džepu kasi srbiji knjizi gradu razredu periferiji prizemlju frižideru filmu komšiji rođendanu piceriji terasi kući apoteci ruci selu moru zgradi ulici hotelu poslu restoranu autobusu vozu".split(" ");
+const CTX_PRON = "mene meni mnom tebe tebi te tobom njega ga njemu mu njim nju joj njoj njom nas nama vas vama njih ih njima im".split(" ");
+const CTX_BITI = "sam si je smo ste su nisam nisi nije nismo niste nisu jesam jesi jeste jesmo jesu".split(" ");
+// -> [[тег, слово-повод], ...] по готовой фразе и вариантам ответа
+function ctxTags(q, full) {
+  const out = [], add = (t, w) => { if (!out.some(x => x[0] === t)) out.push([t, w]); };
+  const w = String(full || "").replace(/<br>/g, " ").replace(/[.,?!«»:;—–]/g, " ").split(/\s+/).filter(Boolean);
+  const lw = w.map(x => x.toLowerCase());
+  for (let i = 0; i < lw.length - 1; i++) {
+    if (!["u", "na", "o", "pri", "po"].includes(lw[i])) continue;
+    let j = i + 1;
+    if (/(om|oj|em)$/.test(lw[j]) && lw[j + 1]) j++;
+    if (CTX_LOK.includes(lw[j])) add("lok", w.slice(i, j + 1).join(" "));
+  }
+  const opts = !q.k && Array.isArray(q.o) ? q.o.map(x => String(x).toLowerCase()) : [];
+  const ai = typeof q.ai === "number" ? q.ai : opts.indexOf(String(q.a || "").toLowerCase());
+  const one = ai >= 0 && opts.length > 1 && opts.every(x => /^[a-zčćđšž]+$/.test(x));
+  if (one) { // moj / moja / moje, Milanov / Milanova / Milanovo, dva / dve
+    const st = x => x.replace(/[aoei]$/, ""), e = new Set(opts.map(x => x.slice(st(x).length)));
+    if (opts.every(x => st(x) === st(opts[0]) && st(x).length > 1) && e.has("a") && (e.has("e") || (e.has("") && e.has("o")))) add("rod", q.o[ai]);
+  }
+  const pm = String(q.p || "").match(/^([^(]+?) \(= (on|ona|ono|oni|one)\b/); // biti: «kirija (= ona)»
+  if (pm && !/ i |^(to|ovo|ono|ja|ti|on|ona|mi|vi|oni|one)$/.test(pm[1])) add("rod", pm[1]);
+  lw.forEach((x, i) => {
+    if (CTX_PRON.includes(x) ||
+      ((x === "mi" || x === "ti") && i > 0 && /^(sviđa|treba|drago|žao|hladno|toplo|javi|pošalji|pošaljite|daj|dajte|reci|recite|pokaži|pomozi|to|stan)$/.test(lw[i - 1])) ||
+      ((x === "mi" || x === "ti") && lw[i + 1] === "se" && /^(sviđa|dopada)$/.test(lw[i + 2] || ""))) add("pron", w[i]);
+  });
+  if (one && CTX_BITI.includes(opts[ai]) && opts.filter(x => CTX_BITI.includes(x)).length > 1) add("biti", q.o[ai]);
+  if (one && !CTX_BITI.includes(opts[ai]) && opts.filter(x => /(m|š|mo|te|ju)$/.test(x)).length >= 2) {
+    const st = x => x.replace(/(mo|te|ju|m|š|e|u|i|a)$/, "");
+    if (opts.filter(x => st(x) === st(opts[ai])).length >= 2) add("glagoli", q.o[ai]);
+  }
+  if (opts.includes("без se") || (opts.includes("se") && opts.length <= 3)) add("se", "se");
+  return out;
+}
+// Фраза, которую тест только что разобрал по словам: её запоминаем по пути в breakdownHTML
+let ctxLast = "";
+const ctxBreakdown = breakdownHTML;
+breakdownHTML = function (text, over) { ctxLast = text; return ctxBreakdown(text, over); };
+function ctxOwn(q) {
+  if (q && typeof q.s === "string" && q.s.includes(" · ")) return CTX_MIX[q.s.split(" · ")[0]] || "";
+  return PROG_KEY.replace(/-progress$/, "");
+}
+function ctxOffer() {
+  const q = (typeof queue !== "undefined" && queue[idx]) || null, fb = document.querySelector("#fb .fb");
+  if (!q || !fb || fb.querySelector(".ctx-row")) return;
+  const full = Array.isArray(q.a) ? q.a[0] : q.k === "pick" ? q.o[q.ai] : ctxLast;
+  const own = ctxOwn(q);
+  const tags = (Array.isArray(q.cs) ? q.cs.map(t => [t, ""]) : ctxTags(q, full))
+    .filter(([t]) => CTX_SHEETS[t] && CTX_SHEETS[t].own !== own).slice(0, 2);
+  if (!tags.length) return;
+  const row = document.createElement("div");
+  row.className = "ctx-row";
+  row.innerHTML = tags.map(([t, w]) => `<button type="button" class="ctx-btn" data-ctx="${t}">📘 ${w ? `<span class="ctx-w">${esc(w)}</span><span class="noconv"> — ${CTX_SHEETS[t].btn}</span>` : `<span class="noconv">Шпаргалка: ${CTX_SHEETS[t].title}</span>`}</button>`).join("");
+  row.addEventListener("click", e => { const b = e.target.closest(".ctx-btn"); if (b) ctxOpen(b.dataset.ctx, b); });
+  row.addEventListener("keydown", e => e.stopPropagation());
+  fb.append(row);
+  applyScript(row);
+}
+let ctxBack = null;
+function ctxOpen(t, btn) {
+  const c = CTX_SHEETS[t];
+  if (!c) return;
+  // в однофайловой версии для друзей у страниц нет адресов: просто переходим на страницу
+  if (window.parent !== window && window.parent.go) { window.parent.go(c.url.split(/[.?]/)[0]); return; }
+  let ov = document.getElementById("ctx-ov");
+  if (!ov) {
+    ov = document.createElement("div");
+    ov.id = "ctx-ov"; ov.className = "ctx-ov noconv"; ov.hidden = true;
+    ov.innerHTML = `<div class="ctx-sheet" role="dialog" aria-modal="true" aria-labelledby="ctx-t"><div class="ctx-h"><b id="ctx-t"></b><a id="ctx-open" href="#" target="_blank" rel="noopener">Открыть отдельно</a><button type="button" class="ctx-x" id="ctx-x" aria-label="Закрыть">×</button></div><iframe id="ctx-f" title="Шпаргалка"></iframe></div>`;
+    document.body.append(ov);
+    ov.addEventListener("click", e => { if (e.target === ov) ctxClose(); });
+    ov.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Escape") ctxClose(); });
+    document.getElementById("ctx-x").addEventListener("click", ctxClose);
+  }
+  ctxBack = btn;
+  document.getElementById("ctx-t").textContent = c.title;
+  document.getElementById("ctx-open").href = c.url.replace("?embed", "");
+  document.getElementById("ctx-f").src = c.url;
+  ov.hidden = false;
+  document.body.classList.add("ctx-lock");
+  document.getElementById("ctx-x").focus();
+}
+function ctxClose() {
+  const ov = document.getElementById("ctx-ov");
+  if (!ov || ov.hidden) return;
+  ov.hidden = true;
+  document.getElementById("ctx-f").src = "about:blank";
+  document.body.classList.remove("ctx-lock");
+  if (ctxBack && ctxBack.isConnected) ctxBack.focus({ preventScroll: true });
+}
+addEventListener("keydown", e => { if (e.key === "Escape") ctxClose(); });
+// === /CTX-SHEET JS ===
 </script>
 </body>
 </html>

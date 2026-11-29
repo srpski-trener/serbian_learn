@@ -103,6 +103,7 @@ FEATURES = {
     "-progress": "progress saving (Continue / Start over)",
     "breakdownHTML": "word-by-word breakdown",
     "aiOffer();": "«Спросить ИИ» panel after the answer (AI-PANEL block from biti-quiz.html)",
+    "ctxOffer();": "«📘 …» button with the cheat sheet of a neighbouring topic (CTX-SHEET block from biti-quiz.html)",
 }
 for page in list(S.QUIZZES.values()) + [S.MIX]:
     s = html.get(page, "")
@@ -129,20 +130,29 @@ for name in ("LEX", "STRESS"):
         if p in html and block(html[p], name) != base:
             err(f"{p}: {name} differs from biti-quiz.html (add the same words to biti-quiz.html, glagoli-quiz.html and recnik.html, then rebuild)")
 
-# 7b. The «Спросить ИИ» (Gemini) block is identical in both hand-written engines and in every quiz
-def ai_blocks(s):
-    return [m.group(0) for m in re.finditer(r"/\* === AI-PANEL CSS[\s\S]*?/AI-PANEL CSS === \*/|// === AI-PANEL JS[\s\S]*?// === /AI-PANEL JS ===", s)]
-ai_base = ai_blocks(html.get("biti-quiz.html", ""))
-if len(ai_base) != 2:
-    err("biti-quiz.html: AI-PANEL CSS/JS block (Спросить ИИ) not found")
+# 7b. Shared engine blocks are identical in both hand-written engines and in every quiz:
+#     AI-PANEL («Спросить ИИ») and CTX-SHEET (кнопка «📘 …» со шпаргалкой соседней темы у вопроса)
+def eng_blocks(s, name):
+    return [m.group(0) for m in re.finditer(r"/\* === " + name + r" CSS[\s\S]*?/" + name + r" CSS === \*/|// === " + name + r" JS[\s\S]*?// === /" + name + r" JS ===", s)]
+for name, what in (("AI-PANEL", "Спросить ИИ"), ("CTX-SHEET", "шпаргалка соседней темы")):
+    base = eng_blocks(html.get("biti-quiz.html", ""), name)
+    if len(base) != 2:
+        err(f"biti-quiz.html: {name} CSS/JS block ({what}) not found")
+    for p in list(S.QUIZZES.values()) + [S.MIX]:
+        if p in html and eng_blocks(html[p], name) != base:
+            err(f"{p}: {name} block differs from biti-quiz.html (copy it from biti-quiz.html, then rebuild)")
+# 7c. Every cheat sheet that a question button opens exists: pravila.html?only=<id>&part=<piece>
+for m in re.finditer(r'url: "pravila\.html\?only=(\w+)(?:&part=(\w+))?"', html.get("biti-quiz.html", "")):
+    sec, part = m.group(1), m.group(2)
+    if f'<section class="rule" id="{sec}">' not in html.get("pravila.html", ""):
+        err(f"biti-quiz.html: CTX_SHEETS points to pravila.html?only={sec}, but pravila.html has no such section")
+    elif part and f'data-part="{part}"' not in html.get("pravila.html", ""):
+        err(f"biti-quiz.html: CTX_SHEETS points to part={part}, but no element in pravila.html has data-part=\"{part}\"")
 def ai_free(s):
     m = re.search(r"const AI_FREE = \{\n[\s\S]*?\n\};", s)
     return m.group(0) if m else None
 if ai_free(html.get("biti-quiz.html", "")) is None or ai_free(html.get("biti-quiz.html", "")) != ai_free(read("ai.html")):
     err("ai.html: AI_FREE (free no-key services) differs from biti-quiz.html or is missing")
-for p in list(S.QUIZZES.values()) + [S.MIX]:
-    if p in html and ai_blocks(html[p]) != ai_base:
-        err(f"{p}: AI-PANEL block differs from biti-quiz.html (copy it from biti-quiz.html, then rebuild)")
 
 # 8. Every word used in quiz answers is in LEX (otherwise the breakdown shows it without translation
 #    and it cannot be added to the dictionary), and 3+ syllable words have a STRESS entry
