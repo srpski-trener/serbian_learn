@@ -1789,9 +1789,9 @@ const aiModelIds = d => (Array.isArray(d) ? d : (d && (d.data || d.models)) || [
   .filter(id => id && !/image|tts|audio|embed|whisper|flux|midjourney|dall|moderation|realtime|transcri|speech/i.test(id));
 const AI_ASKS = ["Почему именно так?", "Объясни правило проще", "Дай ещё 3 примера", "Как это сказать иначе?"];
 const aiGet = k => { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } };
-// keys are plain ASCII (AIza…); a phone paste can bring spaces, line breaks or invisible characters,
+// keys are plain ASCII (AQ.… or AIza…); a phone paste can bring spaces, line breaks or invisible characters,
 // and fetch() refuses a header with non-Latin-1 characters before sending anything
-const aiCleanKey = k => String(k || "").replace(/[^A-Za-z0-9_-]/g, "");
+const aiCleanKey = k => String(k || "").replace(/[^A-Za-z0-9._-]/g, "");
 const aiCleanModel = m => String(m || "").trim().replace(/^models\//, "").replace(/[^A-Za-z0-9._:\/-]/g, "");
 function aiConf() {
   const p = aiGet(AI_PROV);

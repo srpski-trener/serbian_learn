@@ -131,11 +131,11 @@ select.in { font-family: var(--mono); }
     <h2>Свой ключ Google Gemini</h2>
     <ol>
       <li>Открой <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> и войди в Google-аккаунт.</li>
-      <li>Нажми «Create API key» и скопируй ключ. Он начинается с <code>AIza</code>.</li>
+      <li>Нажми «Create API key» и скопируй ключ. Он начинается с <code>AQ.</code> или <code>AIza</code>.</li>
       <li>Вставь его ниже и нажми «Сохранить и проверить».</li>
     </ol>
     <label for="key">Ключ Gemini API
-      <span class="key-row"><input type="password" class="in" id="key" placeholder="AIza…" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="btn ghost show" data-for="key" aria-pressed="false">Показать</button></span>
+      <span class="key-row"><input type="password" class="in" id="key" placeholder="AQ.… или AIza…" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="btn ghost show" data-for="key" aria-pressed="false">Показать</button></span>
     </label>
     <label for="model">Модель
       <input type="text" class="in" id="model" list="models" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -170,7 +170,7 @@ const get = k => { try { return localStorage.getItem(k) || ""; } catch (e) { ret
 const put = (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); return true; } catch (e) { return false; } };
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 // same cleaning as in the quizzes: keys are plain ASCII, a phone paste can add spaces or invisible characters
-const cleanKey = k => String(k || "").replace(/[^A-Za-z0-9_-]/g, "");
+const cleanKey = k => String(k || "").replace(/[^A-Za-z0-9._-]/g, "");
 const cleanModel = m => String(m || "").trim().replace(/^models\//, "").replace(/[^A-Za-z0-9._:\/-]/g, "");
 const modelIds = d => (Array.isArray(d) ? d : (d && (d.data || d.models)) || []).map(x => typeof x === "string" ? x : x.id || x.name || "")
   .filter(id => id && !/image|tts|audio|embed|whisper|flux|midjourney|dall|moderation|realtime|transcri|speech/i.test(id));
@@ -307,7 +307,7 @@ $("save").addEventListener("click", async () => {
   begin();
   try {
     if (raw.trim()) {
-      if (!/^AIza[A-Za-z0-9_-]{30,}$/.test(typed)) { step("bad", "Формат ключа", `Ключ Gemini начинается с <code>AIza</code> и длиной около 39 символов, а здесь ${typed.length} симв., начало <code>${esc(typed.slice(0, 4))}</code>. Скопируй ключ целиком ещё раз.`); return; }
+      if (!/^(?:AIza|AQ\.)[A-Za-z0-9._-]{30,}$/.test(typed)) { step("bad", "Формат ключа", `Ключ Gemini начинается с <code>AQ.</code> (или <code>AIza</code>) и длиной от 34 символов, а здесь ${typed.length} симв., начало <code>${esc(typed.slice(0, 4))}</code>. Скопируй ключ целиком ещё раз.`); return; }
       step("ok", "Формат ключа", `Ключ похож на ключ Gemini.${raw.length !== typed.length ? ` Убрал лишние символы при вставке: ${raw.length - typed.length}.` : ""}`);
     } else if (!key) { step("bad", "Ключ", "Вставь ключ Gemini."); return; }
     put(AI_PROV, "gemini"); put(AI_KEY, key); put(AI_MODEL, model === AI_DEFAULT_MODEL ? "" : model); $("key").value = ""; showState();
