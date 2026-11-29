@@ -148,6 +148,11 @@ for m in re.finditer(r'url: "pravila\.html\?only=(\w+)(?:&part=(\w+))?"', html.g
         err(f"biti-quiz.html: CTX_SHEETS points to pravila.html?only={sec}, but pravila.html has no such section")
     elif part and f'data-part="{part}"' not in html.get("pravila.html", ""):
         err(f"biti-quiz.html: CTX_SHEETS points to part={part}, but no element in pravila.html has data-part=\"{part}\"")
+def ai_free(s):
+    m = re.search(r"const AI_FREE = \{\n[\s\S]*?\n\};", s)
+    return m.group(0) if m else None
+if ai_free(html.get("biti-quiz.html", "")) is None or ai_free(html.get("biti-quiz.html", "")) != ai_free(read("ai.html")):
+    err("ai.html: AI_FREE (free no-key services) differs from biti-quiz.html or is missing")
 
 # 8. Every word used in quiz answers is in LEX (otherwise the breakdown shows it without translation
 #    and it cannot be added to the dictionary), and 3+ syllable words have a STRESS entry
