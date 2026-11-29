@@ -1708,17 +1708,26 @@ async function aiAsk(text) {
         const other = c.svc === "llm7" ? "pollinations" : "llm7";
         r = await freeCall(other); who = AI_FREE[other].name;
       }
-    } else r = c.p === "openrouter"
-      ? await fetch("https://openrouter.ai/api/v1/chat/completions", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "Authorization": "Bearer " + c.key, "X-Title": "Srpski trener" },
-          body: JSON.stringify({ model: c.model, temperature: 0.4, messages: [{ role: "system", content: aiSystem() }, ...msgs.map(m => ({ role: m.role === "model" ? "assistant" : "user", content: m.text }))] })
-        })
-      : await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(c.model)}:generateContent`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "x-goog-api-key": c.key },
-          body: JSON.stringify({ systemInstruction: { parts: [{ text: aiSystem() }] }, contents: msgs.map(m => ({ role: m.role, parts: [{ text: m.text }] })), generationConfig: { temperature: 0.4 } })
-        });
+    } else if (c.p === "openrouter") {
+      r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + c.key, "X-Title": "Srpski trener" },
+        body: JSON.stringify({ model: c.model, temperature: 0.4, messages: oaMsgs() })
+      });
+    } else {
+      const gen = { temperature: 0.4 };
+      if (/flash/i.test(c.model) && !/2\.0/.test(c.model)) gen.thinkingConfig = { thinkingBudget: 0 };
+      const askGem = g => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(c.model)}:generateContent`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": c.key },
+        body: JSON.stringify({ systemInstruction: { parts: [{ text: aiSystem() }] }, contents: msgs.map(m => ({ role: m.role, parts: [{ text: m.text }] })), generationConfig: g })
+      });
+      r = await askGem(gen);
+      if (r.status === 400 && gen.thinkingConfig) {
+        const e = await r.clone().json().catch(() => ({}));
+        if (/thinking/i.test((e.error && e.error.message) || "")) r = await askGem({ temperature: 0.4 });
+      }
+    }
     const data = await r.json().catch(() => ({}));
     const m = (data.error && (data.error.message || data.error.status)) || "";
     if (!r.ok || data.error) {

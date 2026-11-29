@@ -138,10 +138,9 @@ select.in { font-family: var(--mono); }
       <span class="key-row"><input type="password" class="in" id="key" placeholder="AQ.… или AIza…" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="btn ghost show" data-for="key" aria-pressed="false">Показать</button></span>
     </label>
     <label for="model">Модель
-      <input type="text" class="in" id="model" list="models" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <select class="in" id="model"></select>
     </label>
-    <datalist id="models"></datalist>
-    <p class="note">По умолчанию <code>gemini-flash-latest</code>: Google сам держит под этим именем свежую быструю модель Flash.</p>
+    <p class="note" id="gem-models-note">По умолчанию <code>gemini-flash-latest</code> — умная и быстрая модель без долгих размышлений. После проверки ключа загрузится весь список моделей Google.</p>
     <div class="row">
       <button type="button" class="btn" id="save">Сохранить и проверить</button>
       <button type="button" class="btn ghost" id="del">Удалить ключ</button>
@@ -198,6 +197,7 @@ function showProv(p) {
   $("diag").hidden = true;
   if (p === "free") loadFreeModels();
   if (p === "openrouter") loadOrModels();
+  if (p === "gemini") loadGemModels();
 }
 document.querySelectorAll('input[name="prov"]').forEach(r => r.addEventListener("change", () => showProv(r.value)));
 document.querySelectorAll(".show").forEach(b => b.addEventListener("click", () => {
@@ -298,9 +298,34 @@ $("or-save").addEventListener("click", async () => {
 });
 
 // --- Google Gemini with own key ---
-$("model").value = get(AI_MODEL) || AI_DEFAULT_MODEL;
-$("models").innerHTML = ["gemini-flash-latest", "gemini-flash-lite-latest"].map(m => `<option value="${m}">`).join("");
-$("del").addEventListener("click", () => { put(AI_KEY, ""); $("key").value = ""; $("diag").hidden = true; showState(); });
+const GEM_PRESETS = ["gemini-flash-latest", "gemini-flash-lite-latest"];
+const gemPickList = names => {
+  const clean = names.filter(n => !/image|tts|audio|live|embedding|robotics|computer-use|veo|imagen|aqa/i.test(n));
+  const flash = clean.filter(n => /flash/.test(n) && !/preview|exp/.test(n)).sort().reverse();
+  const rest = clean.filter(n => !flash.includes(n)).sort().reverse();
+  return [...GEM_PRESETS, ...flash, ...rest].filter((n, i, a) => a.indexOf(n) === i);
+};
+const gemBody = (model, contents) => {
+  const gen = { temperature: 0.4 };
+  if (/flash/i.test(model) && !/2\.0/.test(model)) gen.thinkingConfig = { thinkingBudget: 0 };
+  return { contents, generationConfig: gen };
+};
+async function loadGemModels() {
+  const cur = cleanModel(get(AI_MODEL)) || AI_DEFAULT_MODEL;
+  fillSelect($("model"), GEM_PRESETS, cur);
+  const key = cleanKey(get(AI_KEY));
+  if (!key) return;
+  $("gem-models-note").textContent = "Загружаю список моделей Google…";
+  try {
+    const list = await jfetch(GEM + "models?pageSize=1000", { headers: { "x-goog-api-key": key } });
+    if (!list.r.ok) return;
+    const names = (list.data.models || []).filter(m => (m.supportedGenerationMethods || []).includes("generateContent")).map(m => m.name.replace(/^models\//, ""));
+    const picks = gemPickList(names);
+    fillSelect($("model"), picks, cur);
+    $("gem-models-note").textContent = `Моделей у Google: ${picks.length}. Сверху — быстрые и умные Flash, ниже остальные.`;
+  } catch (e) {}
+}
+$("del").addEventListener("click", () => { put(AI_KEY, ""); $("key").value = ""; $("diag").hidden = true; showState(); fillSelect($("model"), GEM_PRESETS, AI_DEFAULT_MODEL); });
 $("save").addEventListener("click", async () => {
   const raw = $("key").value, typed = cleanKey(raw), model = cleanModel($("model").value) || AI_DEFAULT_MODEL;
   const key = typed || cleanKey(get(AI_KEY));
@@ -317,19 +342,25 @@ $("save").addEventListener("click", async () => {
     catch (e) { setStep(s2, "bad", "Связь с Google", netHint(e)); return; }
     if (!list.r.ok) { setStep(s2, "bad", "Ключ", gemExplain(list, model)); return; }
     const names = (list.data.models || []).filter(m => (m.supportedGenerationMethods || []).includes("generateContent")).map(m => m.name.replace(/^models\//, ""));
-    setStep(s2, "ok", "Связь с Google и ключ", `Google принял ключ. Доступно моделей: ${names.length}.`);
-    const flash = names.filter(n => /flash/.test(n) && !/image|tts|audio|live|embedding|preview|exp/.test(n)).sort().reverse();
-    const picks = ["gemini-flash-latest", "gemini-flash-lite-latest", ...flash].filter((n, i, a) => a.indexOf(n) === i).slice(0, 10);
-    $("models").innerHTML = picks.map(m => `<option value="${esc(m)}">`).join("");
+    const picks = gemPickList(names);
+    fillSelect($("model"), picks, model);
+    $("gem-models-note").textContent = `Моделей у Google: ${picks.length}. Сверху — быстрые и умные Flash, ниже остальные.`;
+    setStep(s2, "ok", "Связь с Google и ключ", `Google принял ключ. Доступно моделей: ${picks.length}.`);
     const s3 = step("run", `Пробный вопрос модели ${esc(model)}`, "жду ответ…");
+    const t0 = performance.now();
     let res;
-    try { res = await jfetch(`${GEM}models/${encodeURIComponent(model)}:generateContent`, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: TEST_Q }] }] }) }); }
+    const ask = body => jfetch(`${GEM}models/${encodeURIComponent(model)}:generateContent`, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body: JSON.stringify(body) });
+    try {
+      res = await ask(gemBody(model, [{ role: "user", parts: [{ text: TEST_Q }] }]));
+      if (res.r.status === 400 && /thinking/i.test(res.msg)) res = await ask({ contents: [{ role: "user", parts: [{ text: TEST_Q }] }], generationConfig: { temperature: 0.4 } });
+    }
     catch (e) { setStep(s3, "bad", "Пробный вопрос", netHint(e)); return; }
-    if (!res.r.ok) { setStep(s3, "bad", `Пробный вопрос модели ${esc(model)}`, gemExplain(res, model)); if (res.r.status === 404 || res.r.status === 400) offerModels(picks); return; }
+    if (!res.r.ok) { setStep(s3, "bad", `Пробный вопрос модели ${esc(model)}`, gemExplain(res, model)); if (res.r.status === 404 || res.r.status === 400) offerModels(picks.slice(0, 10)); return; }
+    const sec = ((performance.now() - t0) / 1000).toFixed(1);
     const cand = res.data.candidates && res.data.candidates[0];
     const text = ((cand && cand.content && cand.content.parts) || []).filter(p => !p.thought).map(p => p.text || "").join("").trim();
-    if (!text) { setStep(s3, "warn", "Пустой ответ", "Модель ответила без текста. Попробуй другую модель ниже."); offerModels(picks); return; }
-    setStep(s3, "ok", `Модель ${esc(model)} отвечает`, `<span class="answer">${esc(text)}</span>`);
+    if (!text) { setStep(s3, "warn", "Пустой ответ", "Модель ответила без текста. Попробуй другую модель ниже."); offerModels(picks.slice(0, 10)); return; }
+    setStep(s3, "ok", `Модель ${esc(model)} отвечает (${sec} с)`, `<span class="answer">${esc(text)}</span>`);
     done();
   } finally { end(); }
 });
