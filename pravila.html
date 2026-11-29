@@ -252,10 +252,17 @@ header details.cheat { margin-top: 10px; }
 .rod-short { margin: 0; padding-left: 1.15em; display: flex; flex-direction: column; gap: 6px; font-size: 0.86rem; line-height: 1.45; }
 .rod-subtbl td, .rod-subtbl th { white-space: normal !important; vertical-align: top; }
 .rod-subtbl td:first-child { width: 1%; white-space: nowrap !important; font-weight: 600; color: var(--ink); }
+.rod-subtbl.stack .ex { margin-right: 10px; }
 @media (max-width: 600px) {
   .rod-pc { display: none; }
   .rod-mob { display: flex; flex-direction: column; gap: 8px; }
   .rod-subtbl td:first-child { white-space: normal !important; width: 34%; }
+  .rod-subtbl.stack tr { display: block; padding: 4px 0; }
+  .rod-subtbl.stack thead th:first-child { display: block; }
+  .rod-subtbl.stack thead th:last-child { display: none; }
+  .rod-subtbl.stack td { display: block; width: auto !important; border: 0; padding-top: 2px; padding-bottom: 2px; }
+  .rod-subtbl.stack tr + tr { border-top: 1px solid var(--line); }
+  .rod-subtbl.stack .ex { display: block; }
 }
 /* === AI-PANEL CSS: «Спросить ИИ» (одинаковый блок в biti-quiz.html и glagoli-quiz.html) === */
 .card.ai { gap: 10px; padding: 14px 16px; }
@@ -320,7 +327,7 @@ body.only-mode .wrap { max-width: 1080px; }
     <h1>Правила <em>сербского</em></h1>
     <p class="sub">Все шпаргалки из тестов на одной странице, и разборы вопросов, которые возникали по ходу. Подробные объяснения с примерами — на странице <a href="gramatika.html">«Грамматика»</a>.</p>
   </header>
-  <nav class="toc"><a href="#biti">Глагол biti (быть)</a><a href="#glagoli">Глаголы по лицам</a><a href="#rod">Род и окончания</a><a href="#padezi">Падежи местоимений</a><a href="#obrasci">По образцу</a><a href="#se">Возвратные глаголы с se</a><a href="#red">Порядок слов</a><a href="#brojevi">Числа, даты и деньги</a><a href="#pisanje">Правописание</a></nav>
+  <nav class="toc"><a href="#biti">Глагол biti (быть)</a><a href="#glagoli">Глаголы по лицам</a><a href="#rod">Род и окончания</a><a href="#padezi">Падежи: местоимения и «где?»</a><a href="#obrasci">По образцу</a><a href="#se">Возвратные глаголы с se</a><a href="#red">Порядок слов</a><a href="#brojevi">Числа, даты и деньги</a><a href="#pisanje">Правописание</a></nav>
   <section class="rule" id="biti">
     <h2>Глагол biti (быть)</h2>
     <label class="trn-tg"><input type="checkbox" checked> Показывать перевод</label>
@@ -401,6 +408,12 @@ body.only-mode .wrap { max-width: 1080px; }
   <section class="rule" id="rod">
     <h2>Род и окончания</h2>
     <label class="trn-tg"><input type="checkbox" checked> Показывать перевод</label>
+      <ul class="rules rod-short rod-steps">
+        <li><strong>Шаг 1. Это человек?</strong> Тогда род по смыслу: мужчина — <b>on</b>, женщина — <b>ona</b>. <span class="ex"><span class="w">tata</span><span class="trn in"> (папа)</span></span>, <span class="ex"><span class="w">kolega</span><span class="trn in"> (коллега)</span></span>, <span class="ex"><span class="w">komšija</span><span class="trn in"> (сосед)</span></span> кончаются на -a, но это <b>on</b>.</li>
+        <li><strong>Шаг 2. Смотри на последнюю букву</strong> сербского слова, а не на русский перевод: согласный — <b>on</b> (<span class="ex"><span class="w">stan</span><span class="trn in"> (квартира)</span></span>), <b>-a</b> — <b>ona</b> (<span class="ex"><span class="w">prodavnica</span><span class="trn in"> (магазин)</span></span>), <b>-o</b> или <b>-e</b> — <b>ono</b> (<span class="ex"><span class="w">selo</span><span class="trn in"> (деревня)</span></span>, <span class="ex"><span class="w">more</span><span class="trn in"> (море)</span></span>).</li>
+        <li><strong>Шаг 3. Проверь исключения</strong> в таблице ниже: их немного, их просто запоминают.</li>
+        <li><strong>Как проверить себя:</strong> подставь <b>ovaj / ova / ovo</b> (этот / эта / это) или <b>moj / moja / moje</b>: <span class="ex"><span class="w">moj stan</span><span class="trn in"> (моя квартира)</span></span>, <span class="ex"><span class="w">moja prodavnica</span><span class="trn in"> (мой магазин)</span></span>, <span class="ex"><span class="w">moje dete</span><span class="trn in"> (мой ребёнок)</span></span>.</li>
+      </ul>
       <div class="tbl rod-pc">
         <table>
           <thead><tr><th></th><th>on (муж.)</th><th>ona (жен.)</th><th>ono (ср.)</th></tr></thead>
@@ -421,15 +434,27 @@ body.only-mode .wrap { max-width: 1080px; }
             <tr>
               <td class="row-lbl">Исключения</td>
               <td><div class="rule-list">
-                <div class="rule-row"><span class="end-tag">-o</span> <span class="ex"><span class="w">sto</span><span class="trn in"> (стол)</span></span>, <span class="ex"><span class="w">posao</span><span class="trn in"> (работа)</span></span></div>
-                <div class="rule-row"><span class="end-tag">-a</span> <span class="ex"><span class="w">komšija</span><span class="trn in"> (сосед)</span></span>, <span class="ex"><span class="w">kolega</span><span class="trn in"> (коллега)</span></span></div>
-                <div class="rule-row"><span class="end-tag">-i</span> <span class="ex"><span class="w">taksi</span><span class="trn in"> (такси)</span></span></div>
+                <div class="rule-row"><span class="end-tag">-o</span> <span class="ex"><span class="w">sto</span><span class="trn in"> (стол)</span></span>, <span class="ex"><span class="w">posao</span><span class="trn in"> (работа)</span></span>, <span class="ex"><span class="w">ugao</span><span class="trn in"> (угол)</span></span></div>
+                <div class="rule-row"><span class="end-tag">-a</span> <span class="end-note">(мужчины)</span> <span class="ex"><span class="w">komšija</span><span class="trn in"> (сосед)</span></span>, <span class="ex"><span class="w">kolega</span><span class="trn in"> (коллега)</span></span>, <span class="ex"><span class="w">tata</span><span class="trn in"> (папа)</span></span></div>
+                <div class="rule-row"><span class="end-tag">-i / -o / -e</span> <span class="end-note">(чужие слова)</span> <span class="ex"><span class="w">taksi</span><span class="trn in"> (такси)</span></span>, <span class="ex"><span class="w">auto</span><span class="trn in"> (машина)</span></span>, <span class="ex"><span class="w">radio</span><span class="trn in"> (радио)</span></span>, <span class="ex"><span class="w">kafe</span><span class="trn in"> (кафе)</span></span></div>
               </div></td>
               <td><div class="rule-list">
-                <div class="rule-row"><span class="end-tag">на согласный</span> <span class="ex"><span class="w">reč</span><span class="trn in"> (слово)</span></span>, <span class="ex"><span class="w">stvar</span><span class="trn in"> (вещь)</span></span></div>
+                <div class="rule-row"><span class="end-tag">на согласный</span> <span class="ex"><span class="w">reč</span><span class="trn in"> (слово)</span></span>, <span class="ex"><span class="w">stvar</span><span class="trn in"> (вещь)</span></span>, <span class="ex"><span class="w">noć</span><span class="trn in"> (ночь)</span></span>, <span class="ex"><span class="w">ljubav</span><span class="trn in"> (любовь)</span></span></div><div class="rule-row"><span class="end-tag">-ost</span> <span class="end-note">(всегда она)</span> <span class="ex"><span class="w">radost</span><span class="trn in"> (радость)</span></span>, <span class="ex"><span class="w">mladost</span><span class="trn in"> (молодость)</span></span></div>
                 <div class="rule-row"><span class="end-tag">-o</span> <span class="ex"><span class="w">so</span><span class="trn in"> (соль)</span></span></div>
               </div></td>
               <td><span class="end-note">—</span></td>
+            </tr>
+            <tr>
+              <td class="row-lbl">Слова рядом</td>
+              <td><div class="rule-list"><div class="rule-row"><span class="ex"><span class="w">ovaj nov stan</span><span class="trn in"> (эта новая квартира)</span></span></div></div></td>
+              <td><div class="rule-list"><div class="rule-row"><span class="ex"><span class="w">ova nova kuća</span><span class="trn in"> (этот новый дом)</span></span></div></div></td>
+              <td><div class="rule-list"><div class="rule-row"><span class="ex"><span class="w">ovo novo selo</span><span class="trn in"> (эта новая деревня)</span></span></div></div></td>
+            </tr>
+            <tr>
+              <td class="row-lbl">Где?</td>
+              <td><div class="rule-list"><div class="rule-row"><span class="end-tag">-u</span> <span class="ex"><span class="w">u stanu</span><span class="trn in"> (в квартире)</span></span></div></div></td>
+              <td><div class="rule-list"><div class="rule-row"><span class="end-tag">-i</span> <span class="ex"><span class="w">u kući</span><span class="trn in"> (в доме)</span></span>, <span class="ex"><span class="w">u banci</span><span class="trn in"> (в банке)</span></span></div></div></td>
+              <td><div class="rule-list"><div class="rule-row"><span class="end-tag">-u</span> <span class="ex"><span class="w">u selu</span><span class="trn in"> (в деревне)</span></span></div></div></td>
             </tr>
             <tr>
               <td class="row-lbl">Мн. число</td>
@@ -454,10 +479,12 @@ body.only-mode .wrap { max-width: 1080px; }
           <div class="mob-card-title">on (мужской род)</div>
           <div class="mob-card-sec"><span class="mob-card-lbl">Окончание</span><div class="rule-row"><span class="end-tag">на согласный</span> <span class="ex"><span class="w">sat</span><span class="trn in"> (час)</span></span>, <span class="ex"><span class="w">ključ</span><span class="trn in"> (ключ)</span></span></div></div>
           <div class="mob-card-sec"><span class="mob-card-lbl">Исключения</span>
-            <div class="rule-row"><span class="end-tag">-o</span> <span class="ex"><span class="w">sto</span><span class="trn in"> (стол)</span></span>, <span class="ex"><span class="w">posao</span><span class="trn in"> (работа)</span></span></div>
-            <div class="rule-row"><span class="end-tag">-a</span> <span class="ex"><span class="w">komšija</span><span class="trn in"> (сосед)</span></span>, <span class="ex"><span class="w">kolega</span><span class="trn in"> (коллега)</span></span></div>
-            <div class="rule-row"><span class="end-tag">-i</span> <span class="ex"><span class="w">taksi</span><span class="trn in"> (такси)</span></span></div>
+            <div class="rule-row"><span class="end-tag">-o</span> <span class="ex"><span class="w">sto</span><span class="trn in"> (стол)</span></span>, <span class="ex"><span class="w">posao</span><span class="trn in"> (работа)</span></span>, <span class="ex"><span class="w">ugao</span><span class="trn in"> (угол)</span></span></div>
+            <div class="rule-row"><span class="end-tag">-a</span> <span class="end-note">(мужчины)</span> <span class="ex"><span class="w">komšija</span><span class="trn in"> (сосед)</span></span>, <span class="ex"><span class="w">kolega</span><span class="trn in"> (коллега)</span></span>, <span class="ex"><span class="w">tata</span><span class="trn in"> (папа)</span></span></div>
+            <div class="rule-row"><span class="end-tag">-i / -o / -e</span> <span class="end-note">(чужие слова)</span> <span class="ex"><span class="w">taksi</span><span class="trn in"> (такси)</span></span>, <span class="ex"><span class="w">auto</span><span class="trn in"> (машина)</span></span>, <span class="ex"><span class="w">radio</span><span class="trn in"> (радио)</span></span>, <span class="ex"><span class="w">kafe</span><span class="trn in"> (кафе)</span></span></div>
           </div>
+          <div class="mob-card-sec"><span class="mob-card-lbl">Слова рядом</span><div class="rule-row"><span class="ex"><span class="w">ovaj nov stan</span><span class="trn in"> (эта новая квартира)</span></span></div></div>
+          <div class="mob-card-sec"><span class="mob-card-lbl">Где?</span><div class="rule-row"><span class="end-tag">-u</span> <span class="ex"><span class="w">u stanu</span><span class="trn in"> (в квартире)</span></span></div></div>
           <div class="mob-card-sec"><span class="mob-card-lbl">Мн. число</span>
             <div class="rule-row"><span class="end-tag">-i</span> <span class="ex"><span class="w">studenti</span><span class="trn in"> (студенты)</span></span></div>
             <div class="rule-row"><span class="end-tag">-ovi / -evi</span> <span class="end-note">(1 слог)</span> <span class="ex"><span class="w">gradovi</span><span class="trn in"> (города)</span></span>, <span class="ex"><span class="w">brojevi</span><span class="trn in"> (номера)</span></span></div>
@@ -467,9 +494,11 @@ body.only-mode .wrap { max-width: 1080px; }
           <div class="mob-card-title">ona (женский род)</div>
           <div class="mob-card-sec"><span class="mob-card-lbl">Окончание</span><div class="rule-row"><span class="end-tag">-a</span> <span class="ex"><span class="w">knjiga</span><span class="trn in"> (книга)</span></span>, <span class="ex"><span class="w">sveska</span><span class="trn in"> (тетрадь)</span></span></div></div>
           <div class="mob-card-sec"><span class="mob-card-lbl">Исключения</span>
-            <div class="rule-row"><span class="end-tag">на согласный</span> <span class="ex"><span class="w">reč</span><span class="trn in"> (слово)</span></span>, <span class="ex"><span class="w">stvar</span><span class="trn in"> (вещь)</span></span></div>
+            <div class="rule-row"><span class="end-tag">на согласный</span> <span class="ex"><span class="w">reč</span><span class="trn in"> (слово)</span></span>, <span class="ex"><span class="w">stvar</span><span class="trn in"> (вещь)</span></span>, <span class="ex"><span class="w">noć</span><span class="trn in"> (ночь)</span></span>, <span class="ex"><span class="w">ljubav</span><span class="trn in"> (любовь)</span></span></div><div class="rule-row"><span class="end-tag">-ost</span> <span class="end-note">(всегда она)</span> <span class="ex"><span class="w">radost</span><span class="trn in"> (радость)</span></span>, <span class="ex"><span class="w">mladost</span><span class="trn in"> (молодость)</span></span></div>
             <div class="rule-row"><span class="end-tag">-o</span> <span class="ex"><span class="w">so</span><span class="trn in"> (соль)</span></span></div>
           </div>
+          <div class="mob-card-sec"><span class="mob-card-lbl">Слова рядом</span><div class="rule-row"><span class="ex"><span class="w">ova nova kuća</span><span class="trn in"> (этот новый дом)</span></span></div></div>
+          <div class="mob-card-sec"><span class="mob-card-lbl">Где?</span><div class="rule-row"><span class="end-tag">-i</span> <span class="ex"><span class="w">u kući</span><span class="trn in"> (в доме)</span></span>, <span class="ex"><span class="w">u banci</span><span class="trn in"> (в банке)</span></span></div></div>
           <div class="mob-card-sec"><span class="mob-card-lbl">Мн. число</span>
             <div class="rule-row"><span class="end-tag">-e</span> <span class="end-note">(вместо -a)</span> <span class="ex"><span class="w">ulice</span><span class="trn in"> (улицы)</span></span></div>
             <div class="rule-row"><span class="end-tag">-i</span> <span class="end-note">(на согл.)</span> <span class="ex"><span class="w">stvari</span><span class="trn in"> (вещи)</span></span></div>
@@ -481,6 +510,8 @@ body.only-mode .wrap { max-width: 1080px; }
             <div class="rule-row"><span class="end-tag">-o</span> <span class="ex"><span class="w">slovo</span><span class="trn in"> (буква)</span></span>, <span class="ex"><span class="w">mesto</span><span class="trn in"> (место)</span></span></div>
             <div class="rule-row"><span class="end-tag">-e</span> <span class="ex"><span class="w">more</span><span class="trn in"> (море)</span></span>, <span class="ex"><span class="w">ime</span><span class="trn in"> (имя)</span></span></div>
           </div>
+          <div class="mob-card-sec"><span class="mob-card-lbl">Слова рядом</span><div class="rule-row"><span class="ex"><span class="w">ovo novo selo</span><span class="trn in"> (эта новая деревня)</span></span></div></div>
+          <div class="mob-card-sec"><span class="mob-card-lbl">Где?</span><div class="rule-row"><span class="end-tag">-u</span> <span class="ex"><span class="w">u selu</span><span class="trn in"> (в деревне)</span></span></div></div>
           <div class="mob-card-sec"><span class="mob-card-lbl">Мн. число</span>
             <div class="rule-row"><span class="end-tag">-a</span> <span class="end-note">(вместо -o/-e)</span> <span class="ex"><span class="w">slova</span><span class="trn in"> (буквы)</span></span></div>
             <div class="rule-row"><span class="end-tag">-ena</span> <span class="ex"><span class="w">ime → imena</span><span class="trn in"> (имена)</span></span></div>
@@ -505,7 +536,20 @@ body.only-mode .wrap { max-width: 1080px; }
       <ul class="rules rod-short">
         <li><strong>Род смотрим по окончанию</strong>, а не по русскому переводу: <span class="ex"><span class="w">olovka</span><span class="trn in"> (карандаш)</span></span> и <span class="ex"><span class="w">stolica</span><span class="trn in"> (стул)</span></span> женского рода, <span class="ex"><span class="w">prezime</span><span class="trn in"> (фамилия)</span></span> среднего, <span class="ex"><span class="w">posao</span><span class="trn in"> (работа)</span></span> мужского.</li>
         <li><strong>Чей?</strong> Форма зависит от того, <u>что</u> принадлежит, а не от того, кто владелец: <span class="ex"><span class="w">Marko i njegova sestra</span><span class="trn in"> (Марко и его сестра)</span></span>, <span class="ex"><span class="w">Ana i njen brat</span><span class="trn in"> (Ана и её брат)</span></span>. Окончания как у прилагательных: муж. <span class="end-note">на согл. / -i</span>, жен. <span class="end-note">-a / -e</span>, ср. <span class="end-note">-o (-e) / -a</span>. Вопросы: <span class="ex"><span class="w">Čiji je ovo telefon?</span><span class="trn in"> (Чей это телефон?)</span></span>, <span class="ex"><span class="w">Čija je ovo knjiga?</span><span class="trn in"> (Чья это книга?)</span></span>, <span class="ex"><span class="w">Čije je ovo pismo?</span><span class="trn in"> (Чьё это письмо?)</span></span>, <span class="ex"><span class="w">Čije su ovo knjige?</span><span class="trn in"> (Чьи это книги?)</span></span></li>
-        <li><strong>kola и vrata</strong> по форме всегда средний род мн. числа: <span class="ex"><span class="w">Moja kola su nova.</span><span class="trn in"> (Моя машина новая.)</span></span></li>
+        <li><strong>Только во мн. числе:</strong> <span class="ex"><span class="w">kola</span><span class="trn in"> (машина)</span></span> и <span class="ex"><span class="w">vrata</span><span class="trn in"> (дверь)</span></span> — средний род мн. числа: <span class="ex"><span class="w">Moja kola su nova.</span><span class="trn in"> (Моя машина новая.)</span></span> <span class="ex"><span class="w">novine</span><span class="trn in"> (газета)</span></span>, <span class="ex"><span class="w">pantalone</span><span class="trn in"> (брюки)</span></span>, <span class="ex"><span class="w">naočare</span><span class="trn in"> (очки)</span></span> — женский род мн. числа: <span class="ex"><span class="w">moje nove pantalone</span><span class="trn in"> (мои новые брюки)</span></span>.</li>
+      </ul>
+      <div class="tbl">
+        <table class="rod-subtbl">
+          <thead><tr><th>Род не как в русском</th><th>Примеры</th></tr></thead>
+          <tbody>
+            <tr><td><span class="end-tag">ona (жен.)</span></td><td><span class="ex"><span class="w">prodavnica</span><span class="trn in"> (магазин)</span></span>, <span class="ex"><span class="w">radnja</span><span class="trn in"> (магазин, лавка)</span></span>, <span class="ex"><span class="w">banka</span><span class="trn in"> (банк)</span></span>, <span class="ex"><span class="w">pijaca</span><span class="trn in"> (рынок)</span></span>, <span class="ex"><span class="w">kuća</span><span class="trn in"> (дом)</span></span>, <span class="ex"><span class="w">stolica</span><span class="trn in"> (стул)</span></span>, <span class="ex"><span class="w">olovka</span><span class="trn in"> (карандаш)</span></span>, <span class="ex"><span class="w">kafa</span><span class="trn in"> (кофе)</span></span></td></tr>
+            <tr><td><span class="end-tag">on (муж.)</span></td><td><span class="ex"><span class="w">stan</span><span class="trn in"> (квартира)</span></span>, <span class="ex"><span class="w">posao</span><span class="trn in"> (работа)</span></span>, <span class="ex"><span class="w">krevet</span><span class="trn in"> (кровать)</span></span>, <span class="ex"><span class="w">papir</span><span class="trn in"> (бумага)</span></span>, <span class="ex"><span class="w">auto</span><span class="trn in"> (машина)</span></span>, <span class="ex"><span class="w">lek</span><span class="trn in"> (лекарство)</span></span></td></tr>
+            <tr><td><span class="end-tag">ono (ср.)</span></td><td><span class="ex"><span class="w">prezime</span><span class="trn in"> (фамилия)</span></span>, <span class="ex"><span class="w">dete</span><span class="trn in"> (ребёнок)</span></span>, <span class="ex"><span class="w">voće</span><span class="trn in"> (фрукты)</span></span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul class="rules rod-short">
+        <li>Поэтому и форма меняется по-сербски: <span class="ex"><span class="w">moja prodavnica</span><span class="trn in"> (мой магазин)</span></span>, <span class="ex"><span class="w">u prodavnici</span><span class="trn in"> (в магазине)</span></span>, <span class="ex"><span class="w">moj stan</span><span class="trn in"> (моя квартира)</span></span>. Слово мужского рода <span class="ex"><span class="w">dućan</span><span class="trn in"> (магазин)</span></span> тоже есть, но звучит старомодно.</li>
       </ul>
       <div class="tbl">
         <table class="rod-subtbl">
@@ -536,7 +580,7 @@ body.only-mode .wrap { max-width: 1080px; }
     <a class="go" href="rod-quiz.html">Потренироваться →</a>
   </section>
   <section class="rule" id="padezi">
-    <h2>Падежи местоимений</h2>
+    <h2>Падежи: местоимения и «где?»</h2>
     <label class="trn-tg"><input type="checkbox" checked> Показывать перевод</label>
       <div class="tbl">
         <table>
@@ -559,6 +603,28 @@ body.only-mode .wrap { max-width: 1080px; }
         <li>Предлоги: <b>kod, od, bez</b> + родительный<span class="trn in"> (у, от, без)</span>; <b>ka</b> + дательный<span class="trn in"> (к)</span>; <b>za</b> + винительный<span class="trn in"> (для)</span>; <b>sa</b> + творительный<span class="trn in"> (с)</span>; <b>o</b> + местный<span class="trn in"> (о)</span>.</li>
         <li>Таблица со всеми падежами и примерами: <a href="padezi.html">«Падежи с вопросами»</a>.</li>
       </ul>
+      <div class="tbl">
+        <table class="rod-subtbl stack">
+          <thead><tr><th>Где? Местный падеж слов</th><th>Примеры</th></tr></thead>
+          <tbody>
+            <tr><td><span class="end-tag">муж. + -u</span></td><td><span class="ex"><span class="w">stan → u stanu</span><span class="trn in"> (в квартире)</span></span> <span class="ex"><span class="w">grad → u gradu</span><span class="trn in"> (в городе)</span></span> <span class="ex"><span class="w">posao → na poslu</span><span class="trn in"> (на работе)</span></span></td></tr>
+            <tr><td><span class="end-tag">жен. -i</span> <span class="end-note">(вместо -a)</span></td><td><span class="ex"><span class="w">škola → u školi</span><span class="trn in"> (в школе)</span></span> <span class="ex"><span class="w">prodavnica → u prodavnici</span><span class="trn in"> (в магазине)</span></span> <span class="ex"><span class="w">kuhinja → u kuhinji</span><span class="trn in"> (на кухне)</span></span></td></tr>
+            <tr><td><span class="end-tag">жен. на согл. + -i</span></td><td><span class="ex"><span class="w">stvar → o stvari</span><span class="trn in"> (о вещи)</span></span> <span class="ex"><span class="w">reč → u reči</span><span class="trn in"> (в слове)</span></span></td></tr>
+            <tr><td><span class="end-tag">ср. -u</span> <span class="end-note">(вместо -o/-e)</span></td><td><span class="ex"><span class="w">selo → u selu</span><span class="trn in"> (в деревне)</span></span> <span class="ex"><span class="w">more → na moru</span><span class="trn in"> (на море)</span></span> <span class="ex"><span class="w">pismo → u pismu</span><span class="trn in"> (в письме)</span></span></td></tr>
+            <tr><td><span class="end-tag">k → c, g → z, h → s</span> <span class="end-note">(перед -i)</span></td><td><span class="ex"><span class="w">banka → u banci</span><span class="trn in"> (в банке)</span></span> <span class="ex"><span class="w">apoteka → u apoteci</span><span class="trn in"> (в аптеке)</span></span> <span class="ex"><span class="w">ruka → u ruci</span><span class="trn in"> (в руке)</span></span> <span class="ex"><span class="w">knjiga → u knjizi</span><span class="trn in"> (в книге)</span></span> <span class="ex"><span class="w">Amerika → u Americi</span><span class="trn in"> (в Америке)</span></span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul class="rules">
+        <li><strong>Сначала род слова</strong> (по сербскому окончанию, а не по русскому переводу): <b>prodavnica</b><span class="trn in"> (магазин)</span> на -a, значит женский род, и где? — <b>u prodavnici</b><span class="trn in"> (в магазине)</span>.</li>
+        <li><strong>Куда? и где?</strong> Куда — винительный, где — местный: <b>Idem u školu.</b><span class="trn in"> (Иду в школу.)</span> <b>Ja sam u školi.</b><span class="trn in"> (Я в школе.)</span> Как в русском «в школу / в школе». <b>škole</b> — это «школы» или «из школы» (<b>iz škole</b>), поэтому «u škole» не говорят.</li>
+        <li><strong>k, g, h перед -i меняются</strong> на c, z, s, иначе трудно произносить: <b>banka → u banci</b><span class="trn in"> (в банке)</span>, <b>knjiga → u knjizi</b><span class="trn in"> (в книге)</span>. Так же во мн. числе: <b>učenik → učenici</b><span class="trn in"> (ученики)</span>. У ласковых семейных слов замены нет: <b>baka → o baki</b><span class="trn in"> (о бабушке)</span>, <b>tetka → o tetki</b><span class="trn in"> (о тёте)</span>.</li>
+        <li><strong>u</strong><span class="trn in"> (в)</span> — внутри, <strong>na</strong><span class="trn in"> (на)</span> — на поверхности и на работе, на почте, на рынке: <b>na stolu</b><span class="trn in"> (на столе)</span>, <b>na pošti</b><span class="trn in"> (на почте)</span>, <b>na pijaci</b><span class="trn in"> (на рынке)</span>. Запомнить: <b>na fakultetu</b><span class="trn in"> (в университете)</span>.</li>
+        <li>Прилагательное тоже меняется: <b>u novom stanu</b><span class="trn in"> (в новой квартире)</span>, <b>u velikoj prodavnici</b><span class="trn in"> (в большом магазине)</span>. Подробно: <a href="gramatika.html#lok">«Грамматика» → местный падеж</a>.</li>
+      </ul><div class="qa"><h4>Почему «u školi», а не «u škole»? И почему «u banci»?</h4>
+<p>Вопрос «где?» после <b>u</b><span class="trn in"> (в)</span> и <b>na</b><span class="trn in"> (на)</span> требует местного падежа. У женского рода на -a он кончается на <b>-i</b>: <b>škola → u školi</b><span class="trn in"> (в школе)</span>, <b>prodavnica → u prodavnici</b><span class="trn in"> (в магазине)</span>, <b>kuhinja → u kuhinji</b><span class="trn in"> (на кухне)</span>. А <b>škole</b> — это «школы» или «из школы» (<b>iz škole</b>), поэтому «u škole» не бывает.</p>
+<p>Род смотрим по сербскому слову: <b>prodavnica</b><span class="trn in"> (магазин)</span> на -a, значит женский род, хотя русский «магазин» мужской. Так же <b>banka</b><span class="trn in"> (банк)</span>, <b>pijaca</b><span class="trn in"> (рынок)</span>.</p>
+<p>В <b>u banci</b><span class="trn in"> (в банке)</span> есть ещё одна замена: перед -i звук k становится c, иначе трудно выговорить. Так же g → z, h → s: <b>ruka → u ruci</b><span class="trn in"> (в руке)</span>, <b>knjiga → u knjizi</b><span class="trn in"> (в книге)</span>, <b>apoteka → u apoteci</b><span class="trn in"> (в аптеке)</span>.</p></div>
     <a class="go" href="padezi-quiz.html">Потренироваться →</a>
   </section>
   <section class="rule" id="obrasci">

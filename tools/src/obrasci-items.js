@@ -40,6 +40,10 @@ const items = [
   b(4, "Gosti idu na Draganin rođendan. — Gosti su na ___.", "Draganinom rođendanu", ["Draganinom rođendanu", "Draganin rođendan", "Draganinog rođendana"], "Гости идут на день рождения Драганы. — Гости на дне рождения Драганы.", "Мужской род в местном: прилагательное -om, существительное -u."),
   b(4, "Idem u novi stan. — Sad sam u ___.", "novom stanu", ["novom stanu", "novi stan", "novog stana"], "Иду в новую квартиру. — Теперь я в новой квартире.", "stan мужского рода: novom stanu."),
   b(4, "Idem u banku. — Sad sam u ___.", "banci", ["banci", "banku", "banke"], "Иду в банк. — Теперь я в банке.", "banka: перед -i k меняется на c, u banci."),
+  b(4, "Idem u školu. — Sad sam u ___.", "školi", ["školi", "škole", "školu"], "Иду в школу. — Теперь я в школе.", "Где? — местный падеж: женский род на -a меняет -a на -i, u školi. škole — это «школы» или «из школы»."),
+  b(4, "Idem u prodavnicu. — Sad sam u ___.", "prodavnici", ["prodavnici", "prodavnice", "prodavnicu"], "Иду в магазин. — Теперь я в магазине.", "prodavnica женского рода (на -a), хотя «магазин» по-русски мужской. Где? — u prodavnici."),
+  b(4, "Idem u kuhinju. — Sad sam u ___.", "kuhinji", ["kuhinji", "kuhinje", "kuhinju"], "Иду на кухню. — Теперь я на кухне.", "kuhinja → u kuhinji (-a меняется на -i). По-сербски «в кухне»: u, а не na."),
+  b(4, "Stavljam račun u knjigu. — Račun je u ___.", "knjizi", ["knjizi", "knjigi", "knjige"], "Кладу чек в книгу. — Чек в книге.", "knjiga: перед -i g меняется на z, u knjizi. Так же banka → u banci, ruka → u ruci."),
 
   // --- 5: кого → с кем ---
   b(5, "Vidim našeg suseda. — Pričam s ___.", "našim susedom", ["našim susedom", "našeg suseda", "našem susedu"], "Вижу нашего соседа. — Говорю с нашим соседом.", "S kim? — творительный: прилагательное -im, существительное -om."),

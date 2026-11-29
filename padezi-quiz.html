@@ -253,10 +253,17 @@ header details.cheat { margin-top: 10px; }
 .rod-short { margin: 0; padding-left: 1.15em; display: flex; flex-direction: column; gap: 6px; font-size: 0.86rem; line-height: 1.45; }
 .rod-subtbl td, .rod-subtbl th { white-space: normal !important; vertical-align: top; }
 .rod-subtbl td:first-child { width: 1%; white-space: nowrap !important; font-weight: 600; color: var(--ink); }
+.rod-subtbl.stack .ex { margin-right: 10px; }
 @media (max-width: 600px) {
   .rod-pc { display: none; }
   .rod-mob { display: flex; flex-direction: column; gap: 8px; }
   .rod-subtbl td:first-child { white-space: normal !important; width: 34%; }
+  .rod-subtbl.stack tr { display: block; padding: 4px 0; }
+  .rod-subtbl.stack thead th:first-child { display: block; }
+  .rod-subtbl.stack thead th:last-child { display: none; }
+  .rod-subtbl.stack td { display: block; width: auto !important; border: 0; padding-top: 2px; padding-bottom: 2px; }
+  .rod-subtbl.stack tr + tr { border-top: 1px solid var(--line); }
+  .rod-subtbl.stack .ex { display: block; }
 }
 /* === AI-PANEL CSS: «Спросить ИИ» (одинаковый блок в biti-quiz.html и glagoli-quiz.html) === */
 .card.ai { gap: 10px; padding: 14px 16px; }
@@ -333,7 +340,7 @@ header details.cheat { margin-top: 10px; }
   </details>
 
   <details class="cheat" id="cheat">
-    <summary>Шпаргалка<span class="hide-m">: местоимения по падежам</span></summary>
+    <summary>Шпаргалка<span class="hide-m">: местоимения по падежам, где?</span></summary>
     <div class="cheat-body">
       <label class="trn-tg"><input type="checkbox" checked> Показывать перевод</label>
       <div class="tbl">
@@ -356,6 +363,25 @@ header details.cheat { margin-top: 10px; }
         <li>Вместо краткого <b>je</b><span class="trn in"> (её)</span> иногда говорят <b>ju</b>, чтобы не было двух je подряд: Video <b>ju</b> je.<span class="trn in"> (Он её видел.)</span></li>
         <li>Предлоги: <b>kod, od, bez</b> + родительный<span class="trn in"> (у, от, без)</span>; <b>ka</b> + дательный<span class="trn in"> (к)</span>; <b>za</b> + винительный<span class="trn in"> (для)</span>; <b>sa</b> + творительный<span class="trn in"> (с)</span>; <b>o</b> + местный<span class="trn in"> (о)</span>.</li>
         <li>Таблица со всеми падежами и примерами: <a href="padezi.html">«Падежи с вопросами»</a>.</li>
+      </ul>
+      <div class="tbl">
+        <table class="rod-subtbl stack">
+          <thead><tr><th>Где? Местный падеж слов</th><th>Примеры</th></tr></thead>
+          <tbody>
+            <tr><td><span class="end-tag">муж. + -u</span></td><td><span class="ex"><span class="w">stan → u stanu</span><span class="trn in"> (в квартире)</span></span> <span class="ex"><span class="w">grad → u gradu</span><span class="trn in"> (в городе)</span></span> <span class="ex"><span class="w">posao → na poslu</span><span class="trn in"> (на работе)</span></span></td></tr>
+            <tr><td><span class="end-tag">жен. -i</span> <span class="end-note">(вместо -a)</span></td><td><span class="ex"><span class="w">škola → u školi</span><span class="trn in"> (в школе)</span></span> <span class="ex"><span class="w">prodavnica → u prodavnici</span><span class="trn in"> (в магазине)</span></span> <span class="ex"><span class="w">kuhinja → u kuhinji</span><span class="trn in"> (на кухне)</span></span></td></tr>
+            <tr><td><span class="end-tag">жен. на согл. + -i</span></td><td><span class="ex"><span class="w">stvar → o stvari</span><span class="trn in"> (о вещи)</span></span> <span class="ex"><span class="w">reč → u reči</span><span class="trn in"> (в слове)</span></span></td></tr>
+            <tr><td><span class="end-tag">ср. -u</span> <span class="end-note">(вместо -o/-e)</span></td><td><span class="ex"><span class="w">selo → u selu</span><span class="trn in"> (в деревне)</span></span> <span class="ex"><span class="w">more → na moru</span><span class="trn in"> (на море)</span></span> <span class="ex"><span class="w">pismo → u pismu</span><span class="trn in"> (в письме)</span></span></td></tr>
+            <tr><td><span class="end-tag">k → c, g → z, h → s</span> <span class="end-note">(перед -i)</span></td><td><span class="ex"><span class="w">banka → u banci</span><span class="trn in"> (в банке)</span></span> <span class="ex"><span class="w">apoteka → u apoteci</span><span class="trn in"> (в аптеке)</span></span> <span class="ex"><span class="w">ruka → u ruci</span><span class="trn in"> (в руке)</span></span> <span class="ex"><span class="w">knjiga → u knjizi</span><span class="trn in"> (в книге)</span></span> <span class="ex"><span class="w">Amerika → u Americi</span><span class="trn in"> (в Америке)</span></span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul class="rules">
+        <li><strong>Сначала род слова</strong> (по сербскому окончанию, а не по русскому переводу): <b>prodavnica</b><span class="trn in"> (магазин)</span> на -a, значит женский род, и где? — <b>u prodavnici</b><span class="trn in"> (в магазине)</span>.</li>
+        <li><strong>Куда? и где?</strong> Куда — винительный, где — местный: <b>Idem u školu.</b><span class="trn in"> (Иду в школу.)</span> <b>Ja sam u školi.</b><span class="trn in"> (Я в школе.)</span> Как в русском «в школу / в школе». <b>škole</b> — это «школы» или «из школы» (<b>iz škole</b>), поэтому «u škole» не говорят.</li>
+        <li><strong>k, g, h перед -i меняются</strong> на c, z, s, иначе трудно произносить: <b>banka → u banci</b><span class="trn in"> (в банке)</span>, <b>knjiga → u knjizi</b><span class="trn in"> (в книге)</span>. Так же во мн. числе: <b>učenik → učenici</b><span class="trn in"> (ученики)</span>. У ласковых семейных слов замены нет: <b>baka → o baki</b><span class="trn in"> (о бабушке)</span>, <b>tetka → o tetki</b><span class="trn in"> (о тёте)</span>.</li>
+        <li><strong>u</strong><span class="trn in"> (в)</span> — внутри, <strong>na</strong><span class="trn in"> (на)</span> — на поверхности и на работе, на почте, на рынке: <b>na stolu</b><span class="trn in"> (на столе)</span>, <b>na pošti</b><span class="trn in"> (на почте)</span>, <b>na pijaci</b><span class="trn in"> (на рынке)</span>. Запомнить: <b>na fakultetu</b><span class="trn in"> (в университете)</span>.</li>
+        <li>Прилагательное тоже меняется: <b>u novom stanu</b><span class="trn in"> (в новой квартире)</span>, <b>u velikoj prodavnici</b><span class="trn in"> (в большом магазине)</span>. Подробно: <a href="gramatika.html#lok">«Грамматика» → местный падеж</a>.</li>
       </ul>
     </div>
   </details>
@@ -630,6 +656,7 @@ const LEX = {
   lep: ["A", "красивый"],
   notes: ["N", "блокнот"],
   prodavnici: ["N", "магазине"],
+  prodavnica: ["N", "магазин"], prodavnicu: ["N", "магазин (куда?)"], kuhinju: ["N", "кухню (куда?)"], knjizi: ["N", "книге"], stavljam: ["V", "кладу"],
   jednog: ["M", "одного"],
   lepog: ["A", "красивого"],
   notesa: ["N", "блокнота"],
@@ -845,7 +872,7 @@ function analyze(text, over) {
 // so one- and two-syllable words are stressed on the first; longer words are listed here. 0 = do not mark.
 const STRESS = {
   stanodavac: 2, "pomoći": 1, "čujete": 1, "čekaju": 1, mislite: 1, "pričamo": 1, "pričate": 1, "komšiji": 1, "frižideru": 1, olovkom: 1, "raduješ": 1, odmoru: 1, lekara: 1,
-  milanova: 1, milanovi: 1, milanovog: 1, draganin: 1, draganinom: 1, markovo: 1, bakina: 1, ponedeljkom: 2, piceriju: 0, piceriji: 0, terasu: 1, terasi: 1, "rođendanu": 1, prijatelja: 1, prijateljem: 1, prijateljicu: 3, prijatelje: 1, prijateljice: 3, susedom: 1, putujemo: 1, autobusom: 2, karticu: 1, prodavnici: 1, notesa: 1, veseloj: 1, stanodavcu: 2, kuhinje: 1, haljine: 1, bioskopa: 1, slobodna: 1, gledati: 1, pozvati: 1, pozove: 1, "možemo": 1, platiti: 1, dosadno: 1, sladoled: 1, istinu: 1, periferiji: 3, prizemlju: 1, velikoj: 1, veliku: 1,
+  milanova: 1, milanovi: 1, milanovog: 1, draganin: 1, draganinom: 1, markovo: 1, bakina: 1, ponedeljkom: 2, piceriju: 0, piceriji: 0, terasu: 1, terasi: 1, "rođendanu": 1, prijatelja: 1, prijateljem: 1, prijateljicu: 3, prijatelje: 1, prijateljice: 3, susedom: 1, putujemo: 1, autobusom: 2, karticu: 1, prodavnici: 1, prodavnica: 1, prodavnicu: 1, kuhinju: 1, notesa: 1, veseloj: 1, stanodavcu: 2, kuhinje: 1, haljine: 1, bioskopa: 1, slobodna: 1, gledati: 1, pozvati: 1, pozove: 1, "možemo": 1, platiti: 1, dosadno: 1, sladoled: 1, istinu: 1, periferiji: 3, prizemlju: 1, velikoj: 1, veliku: 1,
   njegove: 1, igračke: 1, studentkinje: 2, adresa: 1, rusija: 1, italija: 1, država: 1,
   njegovi: 1, njegova: 1, njihove: 1, njihova: 1, drugarice: 2, parkovi: 1, klubovi: 1, jezici: 1,
   telefoni: 1, mostovi: 1, poslovi: 1, miševi: 1, noževi: 1, ministar: 1, sastanci: 1, orasi: 1, stolice: 1, trgovi: 1, kompjuter: 0, kompjuteri: 0,

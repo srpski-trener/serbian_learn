@@ -252,10 +252,17 @@ header details.cheat { margin-top: 10px; }
 .rod-short { margin: 0; padding-left: 1.15em; display: flex; flex-direction: column; gap: 6px; font-size: 0.86rem; line-height: 1.45; }
 .rod-subtbl td, .rod-subtbl th { white-space: normal !important; vertical-align: top; }
 .rod-subtbl td:first-child { width: 1%; white-space: nowrap !important; font-weight: 600; color: var(--ink); }
+.rod-subtbl.stack .ex { margin-right: 10px; }
 @media (max-width: 600px) {
   .rod-pc { display: none; }
   .rod-mob { display: flex; flex-direction: column; gap: 8px; }
   .rod-subtbl td:first-child { white-space: normal !important; width: 34%; }
+  .rod-subtbl.stack tr { display: block; padding: 4px 0; }
+  .rod-subtbl.stack thead th:first-child { display: block; }
+  .rod-subtbl.stack thead th:last-child { display: none; }
+  .rod-subtbl.stack td { display: block; width: auto !important; border: 0; padding-top: 2px; padding-bottom: 2px; }
+  .rod-subtbl.stack tr + tr { border-top: 1px solid var(--line); }
+  .rod-subtbl.stack .ex { display: block; }
 }
 /* === AI-PANEL CSS: «Спросить ИИ» (одинаковый блок в biti-quiz.html и glagoli-quiz.html) === */
 .card.ai { gap: 10px; padding: 14px 16px; }
@@ -402,6 +409,9 @@ td u { text-decoration: none; color: var(--accent); font-weight: 700; }
 <ul class="rules">
     <li><b>olovka</b> <i>(карандаш)</i> и <b>stolica</b> <i>(стул)</i> — женский род («она»), потому что на -a.</li>
     <li><b>prezime</b> <i>(фамилия)</i> — средний род («оно»), потому что на -e.</li>
+    <li><b>prodavnica</b> <i>(магазин)</i>, <b>radnja</b> <i>(магазин, лавка)</i>, <b>banka</b> <i>(банк)</i>, <b>pijaca</b> <i>(рынок)</i>, <b>kuća</b> <i>(дом)</i> — женский род («она»), потому что на -a. Поэтому <b>moja prodavnica</b> <i>(мой магазин)</i>, <b>u prodavnici</b> <i>(в магазине)</i>, <b>u banci</b> <i>(в банке)</i>.</li>
+    <li><b>stan</b> <i>(квартира)</i>, <b>krevet</b> <i>(кровать)</i>, <b>papir</b> <i>(бумага)</i> — мужской род («он»), потому что на согласную: <b>moj stan</b> <i>(моя квартира)</i>.</li>
+    <li><b>dete</b> <i>(ребёнок)</i> — средний род («оно»), потому что на -e: <b>moje dete</b> <i>(мой ребёнок)</i>.</li>
     <li><b>posao</b> <i>(работа)</i> — мужской род («он»).</li>
     <li><b>kola</b> <i>(машина)</i> — средний род, и оно всегда во множественном числе. Про машину говорят «они», как в русском про «сани» или «часы».</li>
   </ul>

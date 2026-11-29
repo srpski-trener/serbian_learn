@@ -349,6 +349,12 @@ const ROD_CHEAT = `  <details class="cheat" id="cheat">
     <summary>Шпаргалка<span class="hide-m">: род, множественное число, чей?</span></summary>
     <div class="cheat-body">
       <label class="trn-tg"><input type="checkbox" checked> Показывать перевод</label>
+      <ul class="rules rod-short rod-steps">
+        <li><strong>Шаг 1. Это человек?</strong> Тогда род по смыслу: мужчина — <b>on</b>, женщина — <b>ona</b>. <span class="ex"><span class="w">tata</span><span class="trn in"> (папа)</span></span>, <span class="ex"><span class="w">kolega</span><span class="trn in"> (коллега)</span></span>, <span class="ex"><span class="w">komšija</span><span class="trn in"> (сосед)</span></span> кончаются на -a, но это <b>on</b>.</li>
+        <li><strong>Шаг 2. Смотри на последнюю букву</strong> сербского слова, а не на русский перевод: согласный — <b>on</b> (<span class="ex"><span class="w">stan</span><span class="trn in"> (квартира)</span></span>), <b>-a</b> — <b>ona</b> (<span class="ex"><span class="w">prodavnica</span><span class="trn in"> (магазин)</span></span>), <b>-o</b> или <b>-e</b> — <b>ono</b> (<span class="ex"><span class="w">selo</span><span class="trn in"> (деревня)</span></span>, <span class="ex"><span class="w">more</span><span class="trn in"> (море)</span></span>).</li>
+        <li><strong>Шаг 3. Проверь исключения</strong> в таблице ниже: их немного, их просто запоминают.</li>
+        <li><strong>Как проверить себя:</strong> подставь <b>ovaj / ova / ovo</b> (этот / эта / это) или <b>moj / moja / moje</b>: <span class="ex"><span class="w">moj stan</span><span class="trn in"> (моя квартира)</span></span>, <span class="ex"><span class="w">moja prodavnica</span><span class="trn in"> (мой магазин)</span></span>, <span class="ex"><span class="w">moje dete</span><span class="trn in"> (мой ребёнок)</span></span>.</li>
+      </ul>
       <div class="tbl rod-pc">
         <table>
           <thead><tr><th></th><th>on (муж.)</th><th>ona (жен.)</th><th>ono (ср.)</th></tr></thead>
@@ -369,15 +375,27 @@ const ROD_CHEAT = `  <details class="cheat" id="cheat">
             <tr>
               <td class="row-lbl">Исключения</td>
               <td><div class="rule-list">
-                <div class="rule-row"><span class="end-tag">-o</span> <span class="ex"><span class="w">sto</span><span class="trn in"> (стол)</span></span>, <span class="ex"><span class="w">posao</span><span class="trn in"> (работа)</span></span></div>
-                <div class="rule-row"><span class="end-tag">-a</span> <span class="ex"><span class="w">komšija</span><span class="trn in"> (сосед)</span></span>, <span class="ex"><span class="w">kolega</span><span class="trn in"> (коллега)</span></span></div>
-                <div class="rule-row"><span class="end-tag">-i</span> <span class="ex"><span class="w">taksi</span><span class="trn in"> (такси)</span></span></div>
+                <div class="rule-row"><span class="end-tag">-o</span> <span class="ex"><span class="w">sto</span><span class="trn in"> (стол)</span></span>, <span class="ex"><span class="w">posao</span><span class="trn in"> (работа)</span></span>, <span class="ex"><span class="w">ugao</span><span class="trn in"> (угол)</span></span></div>
+                <div class="rule-row"><span class="end-tag">-a</span> <span class="end-note">(мужчины)</span> <span class="ex"><span class="w">komšija</span><span class="trn in"> (сосед)</span></span>, <span class="ex"><span class="w">kolega</span><span class="trn in"> (коллега)</span></span>, <span class="ex"><span class="w">tata</span><span class="trn in"> (папа)</span></span></div>
+                <div class="rule-row"><span class="end-tag">-i / -o / -e</span> <span class="end-note">(чужие слова)</span> <span class="ex"><span class="w">taksi</span><span class="trn in"> (такси)</span></span>, <span class="ex"><span class="w">auto</span><span class="trn in"> (машина)</span></span>, <span class="ex"><span class="w">radio</span><span class="trn in"> (радио)</span></span>, <span class="ex"><span class="w">kafe</span><span class="trn in"> (кафе)</span></span></div>
               </div></td>
               <td><div class="rule-list">
-                <div class="rule-row"><span class="end-tag">на согласный</span> <span class="ex"><span class="w">reč</span><span class="trn in"> (слово)</span></span>, <span class="ex"><span class="w">stvar</span><span class="trn in"> (вещь)</span></span></div>
+                <div class="rule-row"><span class="end-tag">на согласный</span> <span class="ex"><span class="w">reč</span><span class="trn in"> (слово)</span></span>, <span class="ex"><span class="w">stvar</span><span class="trn in"> (вещь)</span></span>, <span class="ex"><span class="w">noć</span><span class="trn in"> (ночь)</span></span>, <span class="ex"><span class="w">ljubav</span><span class="trn in"> (любовь)</span></span></div><div class="rule-row"><span class="end-tag">-ost</span> <span class="end-note">(всегда она)</span> <span class="ex"><span class="w">radost</span><span class="trn in"> (радость)</span></span>, <span class="ex"><span class="w">mladost</span><span class="trn in"> (молодость)</span></span></div>
                 <div class="rule-row"><span class="end-tag">-o</span> <span class="ex"><span class="w">so</span><span class="trn in"> (соль)</span></span></div>
               </div></td>
               <td><span class="end-note">—</span></td>
+            </tr>
+            <tr>
+              <td class="row-lbl">Слова рядом</td>
+              <td><div class="rule-list"><div class="rule-row"><span class="ex"><span class="w">ovaj nov stan</span><span class="trn in"> (эта новая квартира)</span></span></div></div></td>
+              <td><div class="rule-list"><div class="rule-row"><span class="ex"><span class="w">ova nova kuća</span><span class="trn in"> (этот новый дом)</span></span></div></div></td>
+              <td><div class="rule-list"><div class="rule-row"><span class="ex"><span class="w">ovo novo selo</span><span class="trn in"> (эта новая деревня)</span></span></div></div></td>
+            </tr>
+            <tr>
+              <td class="row-lbl">Где?</td>
+              <td><div class="rule-list"><div class="rule-row"><span class="end-tag">-u</span> <span class="ex"><span class="w">u stanu</span><span class="trn in"> (в квартире)</span></span></div></div></td>
+              <td><div class="rule-list"><div class="rule-row"><span class="end-tag">-i</span> <span class="ex"><span class="w">u kući</span><span class="trn in"> (в доме)</span></span>, <span class="ex"><span class="w">u banci</span><span class="trn in"> (в банке)</span></span></div></div></td>
+              <td><div class="rule-list"><div class="rule-row"><span class="end-tag">-u</span> <span class="ex"><span class="w">u selu</span><span class="trn in"> (в деревне)</span></span></div></div></td>
             </tr>
             <tr>
               <td class="row-lbl">Мн. число</td>
@@ -402,10 +420,12 @@ const ROD_CHEAT = `  <details class="cheat" id="cheat">
           <div class="mob-card-title">on (мужской род)</div>
           <div class="mob-card-sec"><span class="mob-card-lbl">Окончание</span><div class="rule-row"><span class="end-tag">на согласный</span> <span class="ex"><span class="w">sat</span><span class="trn in"> (час)</span></span>, <span class="ex"><span class="w">ključ</span><span class="trn in"> (ключ)</span></span></div></div>
           <div class="mob-card-sec"><span class="mob-card-lbl">Исключения</span>
-            <div class="rule-row"><span class="end-tag">-o</span> <span class="ex"><span class="w">sto</span><span class="trn in"> (стол)</span></span>, <span class="ex"><span class="w">posao</span><span class="trn in"> (работа)</span></span></div>
-            <div class="rule-row"><span class="end-tag">-a</span> <span class="ex"><span class="w">komšija</span><span class="trn in"> (сосед)</span></span>, <span class="ex"><span class="w">kolega</span><span class="trn in"> (коллега)</span></span></div>
-            <div class="rule-row"><span class="end-tag">-i</span> <span class="ex"><span class="w">taksi</span><span class="trn in"> (такси)</span></span></div>
+            <div class="rule-row"><span class="end-tag">-o</span> <span class="ex"><span class="w">sto</span><span class="trn in"> (стол)</span></span>, <span class="ex"><span class="w">posao</span><span class="trn in"> (работа)</span></span>, <span class="ex"><span class="w">ugao</span><span class="trn in"> (угол)</span></span></div>
+            <div class="rule-row"><span class="end-tag">-a</span> <span class="end-note">(мужчины)</span> <span class="ex"><span class="w">komšija</span><span class="trn in"> (сосед)</span></span>, <span class="ex"><span class="w">kolega</span><span class="trn in"> (коллега)</span></span>, <span class="ex"><span class="w">tata</span><span class="trn in"> (папа)</span></span></div>
+            <div class="rule-row"><span class="end-tag">-i / -o / -e</span> <span class="end-note">(чужие слова)</span> <span class="ex"><span class="w">taksi</span><span class="trn in"> (такси)</span></span>, <span class="ex"><span class="w">auto</span><span class="trn in"> (машина)</span></span>, <span class="ex"><span class="w">radio</span><span class="trn in"> (радио)</span></span>, <span class="ex"><span class="w">kafe</span><span class="trn in"> (кафе)</span></span></div>
           </div>
+          <div class="mob-card-sec"><span class="mob-card-lbl">Слова рядом</span><div class="rule-row"><span class="ex"><span class="w">ovaj nov stan</span><span class="trn in"> (эта новая квартира)</span></span></div></div>
+          <div class="mob-card-sec"><span class="mob-card-lbl">Где?</span><div class="rule-row"><span class="end-tag">-u</span> <span class="ex"><span class="w">u stanu</span><span class="trn in"> (в квартире)</span></span></div></div>
           <div class="mob-card-sec"><span class="mob-card-lbl">Мн. число</span>
             <div class="rule-row"><span class="end-tag">-i</span> <span class="ex"><span class="w">studenti</span><span class="trn in"> (студенты)</span></span></div>
             <div class="rule-row"><span class="end-tag">-ovi / -evi</span> <span class="end-note">(1 слог)</span> <span class="ex"><span class="w">gradovi</span><span class="trn in"> (города)</span></span>, <span class="ex"><span class="w">brojevi</span><span class="trn in"> (номера)</span></span></div>
@@ -415,9 +435,11 @@ const ROD_CHEAT = `  <details class="cheat" id="cheat">
           <div class="mob-card-title">ona (женский род)</div>
           <div class="mob-card-sec"><span class="mob-card-lbl">Окончание</span><div class="rule-row"><span class="end-tag">-a</span> <span class="ex"><span class="w">knjiga</span><span class="trn in"> (книга)</span></span>, <span class="ex"><span class="w">sveska</span><span class="trn in"> (тетрадь)</span></span></div></div>
           <div class="mob-card-sec"><span class="mob-card-lbl">Исключения</span>
-            <div class="rule-row"><span class="end-tag">на согласный</span> <span class="ex"><span class="w">reč</span><span class="trn in"> (слово)</span></span>, <span class="ex"><span class="w">stvar</span><span class="trn in"> (вещь)</span></span></div>
+            <div class="rule-row"><span class="end-tag">на согласный</span> <span class="ex"><span class="w">reč</span><span class="trn in"> (слово)</span></span>, <span class="ex"><span class="w">stvar</span><span class="trn in"> (вещь)</span></span>, <span class="ex"><span class="w">noć</span><span class="trn in"> (ночь)</span></span>, <span class="ex"><span class="w">ljubav</span><span class="trn in"> (любовь)</span></span></div><div class="rule-row"><span class="end-tag">-ost</span> <span class="end-note">(всегда она)</span> <span class="ex"><span class="w">radost</span><span class="trn in"> (радость)</span></span>, <span class="ex"><span class="w">mladost</span><span class="trn in"> (молодость)</span></span></div>
             <div class="rule-row"><span class="end-tag">-o</span> <span class="ex"><span class="w">so</span><span class="trn in"> (соль)</span></span></div>
           </div>
+          <div class="mob-card-sec"><span class="mob-card-lbl">Слова рядом</span><div class="rule-row"><span class="ex"><span class="w">ova nova kuća</span><span class="trn in"> (этот новый дом)</span></span></div></div>
+          <div class="mob-card-sec"><span class="mob-card-lbl">Где?</span><div class="rule-row"><span class="end-tag">-i</span> <span class="ex"><span class="w">u kući</span><span class="trn in"> (в доме)</span></span>, <span class="ex"><span class="w">u banci</span><span class="trn in"> (в банке)</span></span></div></div>
           <div class="mob-card-sec"><span class="mob-card-lbl">Мн. число</span>
             <div class="rule-row"><span class="end-tag">-e</span> <span class="end-note">(вместо -a)</span> <span class="ex"><span class="w">ulice</span><span class="trn in"> (улицы)</span></span></div>
             <div class="rule-row"><span class="end-tag">-i</span> <span class="end-note">(на согл.)</span> <span class="ex"><span class="w">stvari</span><span class="trn in"> (вещи)</span></span></div>
@@ -429,6 +451,8 @@ const ROD_CHEAT = `  <details class="cheat" id="cheat">
             <div class="rule-row"><span class="end-tag">-o</span> <span class="ex"><span class="w">slovo</span><span class="trn in"> (буква)</span></span>, <span class="ex"><span class="w">mesto</span><span class="trn in"> (место)</span></span></div>
             <div class="rule-row"><span class="end-tag">-e</span> <span class="ex"><span class="w">more</span><span class="trn in"> (море)</span></span>, <span class="ex"><span class="w">ime</span><span class="trn in"> (имя)</span></span></div>
           </div>
+          <div class="mob-card-sec"><span class="mob-card-lbl">Слова рядом</span><div class="rule-row"><span class="ex"><span class="w">ovo novo selo</span><span class="trn in"> (эта новая деревня)</span></span></div></div>
+          <div class="mob-card-sec"><span class="mob-card-lbl">Где?</span><div class="rule-row"><span class="end-tag">-u</span> <span class="ex"><span class="w">u selu</span><span class="trn in"> (в деревне)</span></span></div></div>
           <div class="mob-card-sec"><span class="mob-card-lbl">Мн. число</span>
             <div class="rule-row"><span class="end-tag">-a</span> <span class="end-note">(вместо -o/-e)</span> <span class="ex"><span class="w">slova</span><span class="trn in"> (буквы)</span></span></div>
             <div class="rule-row"><span class="end-tag">-ena</span> <span class="ex"><span class="w">ime → imena</span><span class="trn in"> (имена)</span></span></div>
@@ -453,7 +477,20 @@ const ROD_CHEAT = `  <details class="cheat" id="cheat">
       <ul class="rules rod-short">
         <li><strong>Род смотрим по окончанию</strong>, а не по русскому переводу: <span class="ex"><span class="w">olovka</span><span class="trn in"> (карандаш)</span></span> и <span class="ex"><span class="w">stolica</span><span class="trn in"> (стул)</span></span> женского рода, <span class="ex"><span class="w">prezime</span><span class="trn in"> (фамилия)</span></span> среднего, <span class="ex"><span class="w">posao</span><span class="trn in"> (работа)</span></span> мужского.</li>
         <li><strong>Чей?</strong> Форма зависит от того, <u>что</u> принадлежит, а не от того, кто владелец: <span class="ex"><span class="w">Marko i njegova sestra</span><span class="trn in"> (Марко и его сестра)</span></span>, <span class="ex"><span class="w">Ana i njen brat</span><span class="trn in"> (Ана и её брат)</span></span>. Окончания как у прилагательных: муж. <span class="end-note">на согл. / -i</span>, жен. <span class="end-note">-a / -e</span>, ср. <span class="end-note">-o (-e) / -a</span>. Вопросы: <span class="ex"><span class="w">Čiji je ovo telefon?</span><span class="trn in"> (Чей это телефон?)</span></span>, <span class="ex"><span class="w">Čija je ovo knjiga?</span><span class="trn in"> (Чья это книга?)</span></span>, <span class="ex"><span class="w">Čije je ovo pismo?</span><span class="trn in"> (Чьё это письмо?)</span></span>, <span class="ex"><span class="w">Čije su ovo knjige?</span><span class="trn in"> (Чьи это книги?)</span></span></li>
-        <li><strong>kola и vrata</strong> по форме всегда средний род мн. числа: <span class="ex"><span class="w">Moja kola su nova.</span><span class="trn in"> (Моя машина новая.)</span></span></li>
+        <li><strong>Только во мн. числе:</strong> <span class="ex"><span class="w">kola</span><span class="trn in"> (машина)</span></span> и <span class="ex"><span class="w">vrata</span><span class="trn in"> (дверь)</span></span> — средний род мн. числа: <span class="ex"><span class="w">Moja kola su nova.</span><span class="trn in"> (Моя машина новая.)</span></span> <span class="ex"><span class="w">novine</span><span class="trn in"> (газета)</span></span>, <span class="ex"><span class="w">pantalone</span><span class="trn in"> (брюки)</span></span>, <span class="ex"><span class="w">naočare</span><span class="trn in"> (очки)</span></span> — женский род мн. числа: <span class="ex"><span class="w">moje nove pantalone</span><span class="trn in"> (мои новые брюки)</span></span>.</li>
+      </ul>
+      <div class="tbl">
+        <table class="rod-subtbl">
+          <thead><tr><th>Род не как в русском</th><th>Примеры</th></tr></thead>
+          <tbody>
+            <tr><td><span class="end-tag">ona (жен.)</span></td><td><span class="ex"><span class="w">prodavnica</span><span class="trn in"> (магазин)</span></span>, <span class="ex"><span class="w">radnja</span><span class="trn in"> (магазин, лавка)</span></span>, <span class="ex"><span class="w">banka</span><span class="trn in"> (банк)</span></span>, <span class="ex"><span class="w">pijaca</span><span class="trn in"> (рынок)</span></span>, <span class="ex"><span class="w">kuća</span><span class="trn in"> (дом)</span></span>, <span class="ex"><span class="w">stolica</span><span class="trn in"> (стул)</span></span>, <span class="ex"><span class="w">olovka</span><span class="trn in"> (карандаш)</span></span>, <span class="ex"><span class="w">kafa</span><span class="trn in"> (кофе)</span></span></td></tr>
+            <tr><td><span class="end-tag">on (муж.)</span></td><td><span class="ex"><span class="w">stan</span><span class="trn in"> (квартира)</span></span>, <span class="ex"><span class="w">posao</span><span class="trn in"> (работа)</span></span>, <span class="ex"><span class="w">krevet</span><span class="trn in"> (кровать)</span></span>, <span class="ex"><span class="w">papir</span><span class="trn in"> (бумага)</span></span>, <span class="ex"><span class="w">auto</span><span class="trn in"> (машина)</span></span>, <span class="ex"><span class="w">lek</span><span class="trn in"> (лекарство)</span></span></td></tr>
+            <tr><td><span class="end-tag">ono (ср.)</span></td><td><span class="ex"><span class="w">prezime</span><span class="trn in"> (фамилия)</span></span>, <span class="ex"><span class="w">dete</span><span class="trn in"> (ребёнок)</span></span>, <span class="ex"><span class="w">voće</span><span class="trn in"> (фрукты)</span></span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul class="rules rod-short">
+        <li>Поэтому и форма меняется по-сербски: <span class="ex"><span class="w">moja prodavnica</span><span class="trn in"> (мой магазин)</span></span>, <span class="ex"><span class="w">u prodavnici</span><span class="trn in"> (в магазине)</span></span>, <span class="ex"><span class="w">moj stan</span><span class="trn in"> (моя квартира)</span></span>. Слово мужского рода <span class="ex"><span class="w">dućan</span><span class="trn in"> (магазин)</span></span> тоже есть, но звучит старомодно.</li>
       </ul>
       <div class="tbl">
         <table class="rod-subtbl">
