@@ -102,6 +102,7 @@ FEATURES = {
     "srpski-recnik-words": "shared dictionary key",
     "-progress": "progress saving (Continue / Start over)",
     "breakdownHTML": "word-by-word breakdown",
+    "aiOffer();": "«Спросить ИИ» panel after the answer (AI-PANEL block from biti-quiz.html)",
 }
 for page in list(S.QUIZZES.values()) + [S.MIX]:
     s = html.get(page, "")
@@ -127,6 +128,16 @@ for name in ("LEX", "STRESS"):
     for p in S.LEX_PAGES:
         if p in html and block(html[p], name) != base:
             err(f"{p}: {name} differs from biti-quiz.html (add the same words to biti-quiz.html, glagoli-quiz.html and recnik.html, then rebuild)")
+
+# 7b. The «Спросить ИИ» (Gemini) block is identical in both hand-written engines and in every quiz
+def ai_blocks(s):
+    return [m.group(0) for m in re.finditer(r"/\* === AI-PANEL CSS[\s\S]*?/AI-PANEL CSS === \*/|// === AI-PANEL JS[\s\S]*?// === /AI-PANEL JS ===", s)]
+ai_base = ai_blocks(html.get("biti-quiz.html", ""))
+if len(ai_base) != 2:
+    err("biti-quiz.html: AI-PANEL CSS/JS block (Спросить ИИ) not found")
+for p in list(S.QUIZZES.values()) + [S.MIX]:
+    if p in html and ai_blocks(html[p]) != ai_base:
+        err(f"{p}: AI-PANEL block differs from biti-quiz.html (copy it from biti-quiz.html, then rebuild)")
 
 # 8. Every word used in quiz answers is in LEX (otherwise the breakdown shows it without translation
 #    and it cannot be added to the dictionary), and 3+ syllable words have a STRESS entry

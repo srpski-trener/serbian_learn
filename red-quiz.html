@@ -258,6 +258,41 @@ header details.cheat { margin-top: 10px; }
   .rod-mob { display: flex; flex-direction: column; gap: 8px; }
   .rod-subtbl td:first-child { white-space: normal !important; width: 34%; }
 }
+/* === AI-PANEL CSS: «Спросить ИИ» (одинаковый блок в biti-quiz.html и glagoli-quiz.html) === */
+.card.ai { gap: 10px; padding: 14px 16px; }
+.card.ai:has(> .ai-open:only-child) { padding: 0; border: none; background: none; }
+.ai-open { align-self: flex-start; font: inherit; font-weight: 700; font-size: 0.95rem; min-height: 40px; padding: 8px 16px; border-radius: 999px; border: 1.5px solid var(--accent); background: var(--surface); color: var(--accent); cursor: pointer; }
+.ai-open:hover { background: var(--accent-soft); }
+.ai-open:focus-visible, .ai-chip:focus-visible, .ai-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ai-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ai-h { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; }
+.ai-link { font: inherit; font-size: 0.85rem; background: none; border: none; padding: 4px 2px; color: var(--accent); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.ai-log { display: flex; flex-direction: column; gap: 8px; }
+.ai-msg { border-radius: 10px; padding: 10px 12px; line-height: 1.45; overflow-wrap: anywhere; }
+.ai-msg p, .ai-msg ul, .ai-msg ol { margin: 0 0 6px; }
+.ai-msg > :last-child { margin-bottom: 0; }
+.ai-msg ul, .ai-msg ol { padding-left: 1.2em; }
+.ai-msg code { font-family: var(--mono); font-size: 0.9em; }
+.ai-msg.me { align-self: flex-end; max-width: 88%; background: var(--accent); color: var(--surface); }
+.ai-msg.bot { background: var(--bg); border: 1px solid var(--line); }
+.ai-msg.err { background: var(--bad-soft); color: var(--ink); }
+.ai-msg.wait { color: var(--muted); font-style: italic; }
+.ai-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ai-chip { font: inherit; font-size: 0.88rem; min-height: 36px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.ai-chip:hover { border-color: var(--accent); background: var(--accent-soft); }
+.ai-form { display: flex; gap: 8px; align-items: flex-end; }
+.ai-in { font: inherit; font-size: 1rem; flex: 1; min-width: 0; min-height: 44px; max-height: 160px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); resize: vertical; }
+.ai-in:focus, .ai-key:focus { outline: 2px solid var(--accent); border-color: var(--accent); background: var(--surface); }
+.ai-form .btn { flex: none; min-height: 44px; }
+.ai-set { display: flex; flex-direction: column; gap: 8px; font-size: 0.92rem; }
+.ai-set p { margin: 0; }
+.ai-set a { color: var(--accent); }
+.ai-set ol { margin: 0; padding-left: 1.3em; }
+.ai-set label { display: flex; flex-direction: column; gap: 4px; font-weight: 700; font-size: 0.85rem; color: var(--muted); }
+.ai-key { font: inherit; font-family: var(--mono); font-size: 0.9rem; width: 100%; padding: 9px 11px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); }
+.ai-note { font-size: 0.82rem; color: var(--muted); }
+.ai-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+/* === /AI-PANEL CSS === */
 .built { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; min-height: 52px; padding: 8px 10px; border: 1.5px dashed var(--line); border-radius: 10px; }
 .built.ok { border: 1.5px solid var(--good); background: var(--good-soft); }
 .built.no { border: 1.5px solid var(--bad); background: var(--bad-soft); }
@@ -1152,6 +1187,7 @@ function choose(i) {
 function showVerdict() {
   const fb = document.getElementById("fb"), card = fb && fb.closest(".card");
   if (!card) return;
+  aiOffer();
   const r = fb.getBoundingClientRect(), c = card.getBoundingClientRect();
   if (c.top < 0 || r.bottom > innerHeight - 90) card.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 }
@@ -1228,7 +1264,7 @@ document.getElementById("sc-lat").addEventListener("click", () => setScript("lat
 document.getElementById("sc-cyr").addEventListener("click", () => setScript("cyr"));
 
 document.addEventListener("keydown", e => {
-  if (e.target.closest && e.target.closest("summary")) return;
+  if (e.target.closest && e.target.closest(".ai, summary")) return;
   if (!queue.length) return;
   if (answered && e.key === "Enter" && document.activeElement?.id !== "next") {
     e.preventDefault(); next(); return;
@@ -1307,6 +1343,192 @@ setScript(script);
     sync();
   });
 })();
+// === AI-PANEL JS: «Спросить ИИ» после ответа (одинаковый блок в biti-quiz.html и glagoli-quiz.html) ===
+// Google Gemini по личному ключу ученика. Ключ лежит только в localStorage этого браузера
+// и уходит только в Google (generativelanguage.googleapis.com). Сайт ключ не видит и никуда не отправляет.
+const AI_KEY = "srpski-ai-key", AI_MODEL = "srpski-ai-model";
+const AI_DEFAULT_MODEL = "gemini-flash-latest";
+const AI_MODELS = ["gemini-flash-latest", "gemini-flash-lite-latest", "gemini-3.5-flash", "gemini-3.1-flash-lite", "gemini-2.5-flash"];
+const AI_ASKS = ["Почему именно так?", "Объясни правило проще", "Дай ещё 3 примера", "Как это сказать иначе?"];
+const aiGet = k => { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } };
+const aiPut = (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) {} };
+const aiEsc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+let aiState = null; // { ctx, hist: [{ role: "user" | "model", text }], busy }
+
+// Tiny safe Markdown: escape first, then **bold**, *italic*, `code`, lists and paragraphs
+function aiMd(src) {
+  const inline = t => aiEsc(t).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<i>$2</i>");
+  const out = []; let list = null;
+  for (const raw of String(src).replace(/\r/g, "").split("\n")) {
+    const line = raw.trim();
+    const m = line.match(/^(?:[-*•]|(\d+)[.)])\s+(.*)$/);
+    if (m) {
+      const tag = m[1] ? "ol" : "ul";
+      if (!list || list.tag !== tag) { if (list) out.push(`</${list.tag}>`); list = { tag }; out.push(`<${tag}>`); }
+      out.push(`<li>${inline(m[2])}</li>`); continue;
+    }
+    if (list) { out.push(`</${list.tag}>`); list = null; }
+    if (!line) continue;
+    const h = line.match(/^#{1,6}\s+(.*)$/);
+    out.push(h ? `<p><b>${inline(h[1])}</b></p>` : `<p>${inline(line)}</p>`);
+  }
+  if (list) out.push(`</${list.tag}>`);
+  return out.join("");
+}
+
+// Everything the model needs to know about the question just answered, read from the screen
+function aiContext() {
+  const card = document.getElementById("fb")?.closest(".card");
+  if (!card) return "";
+  const txt = el => (el ? el.textContent : "").replace(/\s+/g, " ").trim();
+  const q = (typeof queue !== "undefined" && queue[idx]) || {};
+  const optTxt = b => b ? txt(b.querySelector("span:last-child") || b) : "";
+  const opts = [...app.querySelectorAll(".opt")].map(optTxt);
+  const okOpt = optTxt(app.querySelector(".opt.ok")), badOpt = optTxt(app.querySelector(".opt.no"));
+  const typed = document.getElementById("tin")?.value.trim();
+  const built = [...document.querySelectorAll("#built .tile")].map(txt).join(" ");
+  const right = card.querySelector(".fb.ok") !== null;
+  const fbEl = card.querySelector(".fb"), fbClone = fbEl && fbEl.cloneNode(true);
+  if (fbClone) fbClone.querySelector("h3")?.remove();
+  const chips = [...card.querySelectorAll(".chip")].map(c => [txt(c.querySelector(".cw")), txt(c.querySelector(".cp")), txt(c.querySelector(".cr"))].filter(Boolean).join(" — "));
+  const answers = Array.isArray(q.a) ? q.a : q.a ? [q.a] : [];
+  return [
+    `Тема теста: ${txt(document.querySelector("h1"))}`,
+    txt(card.querySelector(".stage-tag")) && `Этап: ${txt(card.querySelector(".stage-tag"))}`,
+    `Задание: ${txt(card.querySelector(".sentence"))}`,
+    opts.length && `Варианты ответа: ${opts.join(" | ")}`,
+    `Ответ ученика: ${typed || built || badOpt || okOpt || "—"} (${right ? "верно" : "неверно"})`,
+    okOpt ? `Правильный ответ: ${okOpt}` : answers.length ? `Правильный ответ: ${answers.join(" / ")}` : "",
+    q.ru && `Перевод фразы: ${String(q.ru).replace(/<[^>]+>/g, "")}`,
+    fbClone && txt(fbClone) && `Объяснение в тесте: ${txt(fbClone)}`,
+    chips.length && `Разбор по словам: ${chips.join("; ")}`
+  ].filter(Boolean).join("\n");
+}
+
+function aiSystem() {
+  const scr = (typeof cur === "function" && cur() === "cyr") ? "кириллицей" : "латиницей";
+  return "Ты — терпеливый репетитор сербского языка. Ученик говорит по-русски, живёт в Сербии и учит бытовой сербский (банк, квартира, магазин, врач). " +
+    "Он только что ответил на вопрос теста, данные вопроса даны в первом сообщении. Отвечай на его уточняющие вопросы:\n" +
+    "- по-русски, просто, как ребёнку, коротко (обычно 3–8 предложений или короткий список);\n" +
+    `- сербские слова и примеры пиши ${scr}, стандартная сербская экавица; после каждого сербского примера давай русский перевод в скобках;\n` +
+    "- полезно сравнивать с русским языком;\n" +
+    "- не выдумывай правил; если не уверен, так и скажи;\n" +
+    "- можно использовать **жирный** и списки, без таблиц и заголовков;\n" +
+    "- если вопрос не про сербский язык, вежливо верни разговор к заданию.";
+}
+
+function aiOffer() {
+  aiState = null;
+  const card = document.getElementById("fb")?.closest(".card"), bar = document.getElementById("nextbar");
+  if (!card || document.getElementById("ai")) return;
+  // its own card under the answer options, so the options stay right under the question
+  const box = document.createElement("section");
+  box.id = "ai"; box.className = "card ai noconv";
+  if (bar && bar.parentNode === card.parentNode) bar.before(box); else card.after(box);
+  aiDraw();
+}
+
+function aiDraw(mode) {
+  const box = document.getElementById("ai");
+  if (!box) return;
+  const key = aiGet(AI_KEY);
+  if (!mode && !aiState) {
+    box.innerHTML = `<button type="button" class="ai-open" id="ai-open">✨ Спросить ИИ</button>`;
+    document.getElementById("ai-open").addEventListener("click", () => {
+      aiState = { ctx: aiContext(), hist: [], busy: false };
+      aiDraw(key ? "chat" : "setup");
+    });
+    return;
+  }
+  if (mode === "setup" || !key) {
+    const model = aiGet(AI_MODEL) || AI_DEFAULT_MODEL;
+    box.innerHTML = `
+      <div class="ai-head"><span class="ai-h">Спросить ИИ · настройка</span>${key ? `<button type="button" class="ai-link" id="ai-back">← к вопросам</button>` : ""}</div>
+      <div class="ai-set">
+        <p>ИИ (Google Gemini) ответит на вопрос про это задание: почему так, другие примеры, как сказать иначе. Для этого нужен твой личный ключ Gemini, он бесплатный:</p>
+        <ol>
+          <li>Открой <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> и войди в Google-аккаунт.</li>
+          <li>Нажми «Create API key» и скопируй ключ.</li>
+          <li>Вставь его сюда и нажми «Сохранить».</li>
+        </ol>
+        <label>Ключ Gemini API<input type="password" class="ai-key" id="ai-key" placeholder="AIza…" autocomplete="off" spellcheck="false" value="${aiEsc(key)}"></label>
+        <label>Модель<input type="text" class="ai-key" id="ai-model" list="ai-models" autocomplete="off" spellcheck="false" value="${aiEsc(model)}"></label>
+        <datalist id="ai-models">${AI_MODELS.map(m => `<option value="${m}">`).join("")}</datalist>
+        <div class="ai-row">
+          <button type="button" class="btn" id="ai-save">Сохранить</button>
+          ${key ? `<button type="button" class="btn ghost" id="ai-del">Удалить ключ</button>` : `<button type="button" class="ai-link" id="ai-cancel">Не сейчас</button>`}
+        </div>
+        <p class="ai-note">🔒 Ключ хранится только в этом браузере (localStorage) и отправляется только в Google. На сайт, в GitHub и другим людям он не попадает. На бесплатном тарифе Google может использовать вопросы для улучшения своих моделей, поэтому не пиши в чат личные данные. Модель по умолчанию <code>${AI_DEFAULT_MODEL}</code> — всегда свежая быстрая Flash.</p>
+      </div>`;
+    document.getElementById("ai-save").addEventListener("click", () => {
+      const k = document.getElementById("ai-key").value.trim(), m = document.getElementById("ai-model").value.trim();
+      if (!k) { document.getElementById("ai-key").focus(); return; }
+      aiPut(AI_KEY, k); aiPut(AI_MODEL, m && m !== AI_DEFAULT_MODEL ? m : "");
+      if (!aiState) aiState = { ctx: aiContext(), hist: [], busy: false };
+      aiDraw("chat");
+    });
+    document.getElementById("ai-del")?.addEventListener("click", () => { aiPut(AI_KEY, ""); aiDraw("setup"); });
+    document.getElementById("ai-cancel")?.addEventListener("click", () => { aiState = null; aiDraw(); });
+    document.getElementById("ai-back")?.addEventListener("click", () => aiDraw("chat"));
+    document.getElementById("ai-key").focus({ preventScroll: true });
+    return;
+  }
+  const st = aiState;
+  box.innerHTML = `
+    <div class="ai-head"><span class="ai-h">✨ Спросить ИИ</span><button type="button" class="ai-link" id="ai-cfg">⚙ ключ и модель</button></div>
+    <div class="ai-log" id="ai-log" aria-live="polite">${st.hist.map(m => `<div class="ai-msg ${m.role === "user" ? "me" : m.err ? "err" : "bot"}">${m.role === "user" ? `<p>${aiEsc(m.text)}</p>` : aiMd(m.text)}</div>`).join("")}${st.busy ? `<div class="ai-msg bot wait">ИИ думает…</div>` : ""}</div>
+    ${st.hist.length || st.busy ? "" : `<div class="ai-chips">${AI_ASKS.map(a => `<button type="button" class="ai-chip">${a}</button>`).join("")}</div>`}
+    <form class="ai-form" id="ai-form" autocomplete="off">
+      <textarea class="ai-in" id="ai-in" rows="1" placeholder="Твой вопрос про это задание…" aria-label="Вопрос ИИ" ${st.busy ? "disabled" : ""}></textarea>
+      <button type="submit" class="btn" ${st.busy ? "disabled" : ""}>Спросить</button>
+    </form>`;
+  document.getElementById("ai-cfg").addEventListener("click", () => aiDraw("setup"));
+  box.querySelectorAll(".ai-chip").forEach(b => b.addEventListener("click", () => aiAsk(b.textContent)));
+  const inp = document.getElementById("ai-in");
+  document.getElementById("ai-form").addEventListener("submit", e => { e.preventDefault(); aiAsk(inp.value); });
+  inp.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); aiAsk(inp.value); } });
+  if (!st.busy) inp.focus({ preventScroll: true });
+}
+
+async function aiAsk(text) {
+  const st = aiState, box = document.getElementById("ai");
+  text = String(text || "").trim();
+  if (!st || st.busy || !text || !box) return;
+  const key = aiGet(AI_KEY), model = aiGet(AI_MODEL) || AI_DEFAULT_MODEL;
+  if (!key) return aiDraw("setup");
+  st.hist.push({ role: "user", text });
+  st.busy = true; aiDraw("chat");
+  const msgs = st.hist.filter(m => !m.err);
+  const contents = msgs.map((m, i) => ({ role: m.role, parts: [{ text: i === 0 ? `Данные вопроса:\n${st.ctx}\n\nМой вопрос: ${m.text}` : m.text }] }));
+  let reply, err = false;
+  try {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+      body: JSON.stringify({ systemInstruction: { parts: [{ text: aiSystem() }] }, contents, generationConfig: { temperature: 0.4 } })
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      const m = (data.error && data.error.message) || "";
+      err = true;
+      reply = r.status === 400 && /key/i.test(m) ? "Ключ не подошёл. Проверь его в настройках (⚙ ключ и модель)."
+        : r.status === 403 ? "Google не принял ключ (403). Проверь, что ключ скопирован целиком и Gemini API для него включён."
+        : r.status === 404 ? `Модель «${model}» не найдена. Выбери другую в настройках (⚙ ключ и модель).`
+        : r.status === 429 ? "Лимит бесплатных запросов на сейчас исчерпан. Подожди минуту и спроси снова."
+        : `Ошибка ${r.status}. ${m}`;
+    } else {
+      const cand = data.candidates && data.candidates[0];
+      reply = ((cand && cand.content && cand.content.parts) || []).filter(p => !p.thought).map(p => p.text || "").join("").trim();
+      if (!reply) { err = true; reply = "ИИ не дал ответа. Попробуй переформулировать вопрос."; }
+    }
+  } catch (e) {
+    err = true; reply = "Нет связи с Google. Проверь интернет и попробуй ещё раз.";
+  }
+  if (aiState !== st) return; // the learner already moved on to the next question
+  st.hist.push(err ? { role: "model", text: reply, err: true } : { role: "model", text: reply });
+  st.busy = false; aiDraw("chat");
+}
+// === /AI-PANEL JS ===
 </script>
 </body>
 </html>
