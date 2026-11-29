@@ -6,6 +6,7 @@
 - `glagoli-quiz.html` — 19 частых глаголов по лицам: пропуск окончания или местоимения, неправильные moći, hteti, ići, zvati se. 61 вопрос.
 - `se-quiz.html` — возвратные глаголы с se: нужен ли se, форма глагола, место se в предложении, безличное se (Izdaje se stan). 59 вопросов.
 - `futur-quiz.html` — будущее время: ja ću raditi / radiću / ja ću da radim, глаголы на -ći (ići ću), neću, вопрос Hoćeš li…? и ответ Hoću / Neću, его / её / их с будущим (Čekaću je), «когда буду» (kad budem imao). 70 вопросов.
+- `perfekat-quiz.html` — прошедшее время: ja sam radio / radila, radio sam, формы на -o / -la / -li, отрицание nisam, вопросы Da li si…? / Jesi li…? / Zar nisi…? и ответ Jesam / Nisam, особые формы (išao, došao, mogao, rekao, jeo), его / её / их (Video sam ga, Video ju je) и se (Vratio se). 82 вопроса.
 - `padezi-quiz.html` — падежи местоимений: meni / mi, mene / me, sa mnom, o njoj; полная или краткая форма; какой вопрос задать (kome? koga? s kim?). 82 вопроса. В шпаргалке ещё местный падеж слов: где? (u školi, u prodavnici, u banci).
 - `rod-quiz.html` — род существительных, притяжательные местоимения (moj, njegov, njen, njihov, čiji), множественное число и обратно в единственное, женские названия профессий, слова, у которых род не как в русском (prodavnica, banka, stan). 157 вопросов.
 - `brojevi-quiz.html` — числа, даты и деньги: как читать числа, форма слова после числа (dva stana, pet stanova), даты (dvadeset prvog oktobra), слова про деньги и платежи. 90 вопросов.
