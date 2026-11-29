@@ -69,9 +69,9 @@ function normFile(M) {
       why: q.o.map(() => `<p>Правильно: <code>${sr(q.a)}</code></p>` + why) };
   });
 }
-const BR = require("./brojevi-items.js"), PI = require("./pisanje-items.js"), RED = require("./red-items.js"), ROD = require("./rod-items.js"), OB = require("./obrasci-items.js"), PD = require("./padezi-items.js"), FU = require("./futur-items.js");
-const brNorm = normFile(BR), piNorm = normFile(PI), redNorm = normFile(RED), rodNorm = normFile(ROD), obNorm = normFile(OB), pdNorm = normFile(PD), fuNorm = normFile(FU);
-for (const q of [...brNorm, ...piNorm, ...redNorm, ...rodNorm, ...obNorm, ...pdNorm, ...fuNorm]) if (q.ai < 0) throw new Error("no answer: " + JSON.stringify(q));
+const BR = require("./brojevi-items.js"), PI = require("./pisanje-items.js"), RED = require("./red-items.js"), ROD = require("./rod-items.js"), OB = require("./obrasci-items.js"), PD = require("./padezi-items.js"), FU = require("./futur-items.js"), PE = require("./perfekat-items.js");
+const brNorm = normFile(BR), piNorm = normFile(PI), redNorm = normFile(RED), rodNorm = normFile(ROD), obNorm = normFile(OB), pdNorm = normFile(PD), fuNorm = normFile(FU), peNorm = normFile(PE);
+for (const q of [...brNorm, ...piNorm, ...redNorm, ...rodNorm, ...obNorm, ...pdNorm, ...fuNorm, ...peNorm]) if (q.ai < 0) throw new Error("no answer: " + JSON.stringify(q));
 
 
 const ORDER_CSS = `.built { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; min-height: 52px; padding: 8px 10px; border: 1.5px dashed var(--line); border-radius: 10px; }
@@ -551,6 +551,7 @@ const OB_CHEAT = `  <details class="cheat" id="cheat">
   </details>`;
 const PD_CHEAT = fs.readFileSync(D + "pd_cheat.html", "utf8");
 const FU_CHEAT = fs.readFileSync(D + "futur_cheat.html", "utf8");
+const PE_CHEAT = fs.readFileSync(D + "perfekat_cheat.html", "utf8");
 const innerBody = c => {
   const a = c.indexOf('<div class="cheat-body">');
   const b = c.lastIndexOf("</details>");
@@ -566,10 +567,11 @@ const MIX_PANES = [
   ["Род", "Род", ROD_CHEAT],
   ["Образцы", "Образцы", OB_CHEAT],
   ["Падежи", "Падежи", PD_CHEAT],
-  ["Будущее", "Будущее", FU_CHEAT]
+  ["Будущее", "Будущее", FU_CHEAT],
+  ["Прошедшее", "Прошедшее", PE_CHEAT]
 ];
 const mixCheat = `  <details class="cheat" id="cheat">
-    <summary>Шпаргалки<span class="hide-m"> по темам (10)</span></summary>
+    <summary>Шпаргалки<span class="hide-m"> по темам (11)</span></summary>
     <div class="cheat-body">
       <div class="mix-tabs noconv" role="tablist" aria-label="Шпаргалка по теме">${MIX_PANES.map(([k, lbl], i) => `<button type="button" role="tab" data-mkey="${k}" aria-selected="${i === 0}">${lbl}</button>`).join("")}</div>
 ${MIX_PANES.map(([k, , src], i) => `      <div class="mix-pane" data-mkey="${k}"${i === 0 ? "" : " hidden"}>\n        ${innerBody(src)}\n      </div>`).join("\n")}
@@ -585,11 +587,12 @@ const mixItems = [
   ...rodNorm.map(q => ({ ...q, s: "Род · " + q.s })),
   ...obNorm.map(q => ({ ...q, s: "Образцы · " + q.s })),
   ...pdNorm.map(q => ({ ...q, s: "Падежи · " + q.s })),
-  ...fuNorm.map(q => ({ ...q, s: "Будущее · " + q.s }))
+  ...fuNorm.map(q => ({ ...q, s: "Будущее · " + q.s })),
+  ...peNorm.map(q => ({ ...q, s: "Прошедшее · " + q.s }))
 ];
 const mixPage = page({
   title: "Тренажёр: всё вперемешку", h1: "Все темы <em>вперемешку</em>",
-  sub: `Каждый раз 50 случайных вопросов из всех тестов: biti, глаголы, se, числа и деньги, правописание, порядок слов, род и окончания, образцы, падежи, будущее время (всего ${mixItems.length}).`,
+  sub: `Каждый раз 50 случайных вопросов из всех тестов: biti, глаголы, se, числа и деньги, правописание, порядок слов, род и окончания, образцы, падежи, будущее и прошедшее время (всего ${mixItems.length}).`,
   cheat: mixCheat, items: mixItems, stageOrder: [], pickN: 50, progKey: "mix-progress", scriptKey: "mix-script"
 });
 const brPage = page({
@@ -631,11 +634,17 @@ const fuPage = page({
   cheat: FU_CHEAT, items: fuNorm, stageOrder: Object.values(FU.STAGES), pickN: 0, progKey: "futur-progress", scriptKey: "futur-script"
 });
 fs.writeFileSync(D + "futur-quiz.html", fuPage);
+const pePage = page({
+  title: "Тренажёр: прошедшее время", h1: "Прошедшее время: <em>radio sam</em>",
+  sub: "Я работал: ja sam radio / radila, radio sam. Не работал (nisam), вопрос (Da li si? Jesi li?), особые формы (išao, mogao, rekao), его / её / их и se. Если ошибёшься, будет объяснение.",
+  cheat: PE_CHEAT, items: peNorm, stageOrder: Object.values(PE.STAGES), pickN: 0, progKey: "perfekat-progress", scriptKey: "perfekat-script"
+});
+fs.writeFileSync(D + "perfekat-quiz.html", pePage);
 fs.writeFileSync(D + "brojevi-quiz.html", brPage);
 fs.writeFileSync(D + "pisanje-quiz.html", piPage);
 fs.writeFileSync(D + "red-quiz.html", redPage);
 fs.writeFileSync(D + "se-quiz.html", sePage);
 fs.writeFileSync(D + "mix-quiz.html", mixPage);
-console.log("se:", seNorm.length, "brojevi:", brNorm.length, "pisanje:", piNorm.length, "red:", redNorm.length, "rod:", rodNorm.length, "obrasci:", obNorm.length, "padezi:", pdNorm.length, "futur:", fuNorm.length, "mix:", mixItems.length);
+console.log("se:", seNorm.length, "brojevi:", brNorm.length, "pisanje:", piNorm.length, "red:", redNorm.length, "rod:", rodNorm.length, "obrasci:", obNorm.length, "padezi:", pdNorm.length, "futur:", fuNorm.length, "perfekat:", peNorm.length, "mix:", mixItems.length);
 // Question counts per quiz, read by tools/check.py to compare with the numbers on index.html and README.md
-fs.writeFileSync(D + "counts.json", JSON.stringify({ biti: bitiNorm.length, glagoli: glagNorm.length, se: seNorm.length, brojevi: brNorm.length, pisanje: piNorm.length, red: redNorm.length, rod: rodNorm.length, obrasci: obNorm.length, padezi: pdNorm.length, futur: fuNorm.length, mix: mixItems.length }));
+fs.writeFileSync(D + "counts.json", JSON.stringify({ biti: bitiNorm.length, glagoli: glagNorm.length, se: seNorm.length, brojevi: brNorm.length, pisanje: piNorm.length, red: redNorm.length, rod: rodNorm.length, obrasci: obNorm.length, padezi: pdNorm.length, futur: fuNorm.length, perfekat: peNorm.length, mix: mixItems.length }));
