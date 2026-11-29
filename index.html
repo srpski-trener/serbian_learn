@@ -33,6 +33,11 @@ h1 { font-family: var(--display); font-size: 2rem; margin: 0; line-height: 1.15;
 .top-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .theme-tg { font: inherit; font-size: 1rem; line-height: 1; width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex: none; }
 .theme-tg:hover { border-color: var(--accent); }
+.top-row h1 { flex: 1; min-width: 0; }
+.ai-tg { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 38px; padding: 6px 12px; border-radius: 999px; border: 1.5px solid var(--accent); background: var(--surface); color: var(--accent); font-weight: 700; font-size: 0.92rem; text-decoration: none; white-space: nowrap; }
+.ai-tg:hover { background: var(--accent-soft); }
+.ai-tg:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 480px) { .hide-s { display: none; } }
 .theme-tg:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .grp { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 14px; border: 1px solid var(--line); background: rgba(31, 78, 140, 0.03); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .grp { background: rgba(127, 168, 230, 0.04); } }
@@ -115,6 +120,7 @@ h1 { font-family: var(--display); font-size: 2rem; margin: 0; line-height: 1.15;
 <div class="wrap">
   <div class="top-row">
     <h1>Сербский: тренажёры</h1>
+    <a class="ai-tg" href="ai.html" title="Настроить ИИ для тестов">✨ <span class="hide-s">Настроить </span>ИИ</a>
     <button type="button" class="theme-tg" id="theme-tg" aria-label="Переключить тему" title="Светлая / тёмная тема">🌙</button>
   </div>
   <nav class="tabs" role="tablist" aria-label="Разделы">
@@ -130,6 +136,7 @@ h1 { font-family: var(--display); font-size: 2rem; margin: 0; line-height: 1.15;
     <a class="card" href="gramatika.html"><span class="tt">Грамматика подробно</span><span class="d">Как читать, все 7 падежей с окончаниями и предлогами, прилагательные, местоимения, времена глаголов, вид, числа. С таблицами и примерами.</span></a>
     <a class="card" href="padezi-tablica.html"><span class="tt">Местоимения по падежам: одна таблица</span><span class="d">Все 7 падежей на одном экране: вопрос, предлоги с переводом, полная и краткая форма, что запомнить. Нажми на клетку, чтобы увидеть пример.</span></a>
     <a class="card" href="padezi.html"><span class="tt">Падежи с вопросами</span><span class="d">Я, ты, он, она… во всех 7 падежах: вопрос к каждому падежу, полная и краткая форма латиницей и кириллицей, примеры.</span></a>
+    <a class="card" href="ai.html"><span class="tt">✨ Настроить ИИ для тестов</span><span class="d">Вставь свой бесплатный ключ Google Gemini, и после каждого ответа в тесте можно будет спросить ИИ: почему так, ещё примеры, правило проще. Здесь же проверка подключения.</span></a>
     <a class="card" href="pravila.html"><span class="tt">Все шпаргалки и разборы</span><span class="d">Шпаргалки всех тестов на одной странице и разборы вопросов: почему «Drago mi je», почему «oni rade», а не «radju».</span></a>
   </div>
 

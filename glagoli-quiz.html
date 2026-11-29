@@ -253,16 +253,12 @@ header details.cheat { margin-top: 10px; }
 .ai-chip:hover { border-color: var(--accent); background: var(--accent-soft); }
 .ai-form { display: flex; gap: 8px; align-items: flex-end; }
 .ai-in { font: inherit; font-size: 1rem; flex: 1; min-width: 0; min-height: 44px; max-height: 160px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); resize: vertical; }
-.ai-in:focus, .ai-key:focus { outline: 2px solid var(--accent); border-color: var(--accent); background: var(--surface); }
+.ai-in:focus { outline: 2px solid var(--accent); border-color: var(--accent); background: var(--surface); }
 .ai-form .btn { flex: none; min-height: 44px; }
-.ai-set { display: flex; flex-direction: column; gap: 8px; font-size: 0.92rem; }
-.ai-set p { margin: 0; }
-.ai-set a { color: var(--accent); }
-.ai-set ol { margin: 0; padding-left: 1.3em; }
-.ai-set label { display: flex; flex-direction: column; gap: 4px; font-weight: 700; font-size: 0.85rem; color: var(--muted); }
-.ai-key { font: inherit; font-family: var(--mono); font-size: 0.9rem; width: 100%; padding: 9px 11px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); }
-.ai-note { font-size: 0.82rem; color: var(--muted); }
+
 .ai-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ai a.btn { text-decoration: none; display: inline-flex; align-items: center; }
+.ai-txt { margin: 0; }
 /* === /AI-PANEL CSS === */
 </style>
 </head>
@@ -1334,9 +1330,11 @@ setScript(script);
 // и уходит только в Google (generativelanguage.googleapis.com). Сайт ключ не видит и никуда не отправляет.
 const AI_KEY = "srpski-ai-key", AI_MODEL = "srpski-ai-model";
 const AI_DEFAULT_MODEL = "gemini-flash-latest";
-const AI_MODELS = ["gemini-flash-latest", "gemini-flash-lite-latest", "gemini-3.5-flash", "gemini-3.1-flash-lite", "gemini-2.5-flash"];
 const AI_ASKS = ["Почему именно так?", "Объясни правило проще", "Дай ещё 3 примера", "Как это сказать иначе?"];
 const aiGet = k => { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } };
+// keys are plain ASCII (AIza…); a phone paste can bring spaces, line breaks or invisible characters,
+// and fetch() refuses a header with non-Latin-1 characters before sending anything
+const aiCleanKey = k => String(k || "").replace(/[^A-Za-z0-9_-]/g, "");
 const aiPut = (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) {} };
 const aiEsc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 let aiState = null; // { ctx, hist: [{ role: "user" | "model", text }], busy }
@@ -1414,61 +1412,36 @@ function aiOffer() {
   aiDraw();
 }
 
-function aiDraw(mode) {
+// Key and model are set once on ai.html («Настроить ИИ», linked from the home page); here only the chat
+const aiSetupUrl = () => "ai.html?back=" + encodeURIComponent(location.pathname.split("/").pop() || "index.html");
+function aiDraw() {
   const box = document.getElementById("ai");
   if (!box) return;
-  const key = aiGet(AI_KEY);
-  if (!mode && !aiState) {
+  if (!aiState) {
     box.innerHTML = `<button type="button" class="ai-open" id="ai-open">✨ Спросить ИИ</button>`;
     document.getElementById("ai-open").addEventListener("click", () => {
       aiState = { ctx: aiContext(), hist: [], busy: false };
-      aiDraw(key ? "chat" : "setup");
+      aiDraw();
     });
     return;
   }
-  if (mode === "setup" || !key) {
-    const model = aiGet(AI_MODEL) || AI_DEFAULT_MODEL;
+  if (!aiCleanKey(aiGet(AI_KEY))) {
     box.innerHTML = `
-      <div class="ai-head"><span class="ai-h">Спросить ИИ · настройка</span>${key ? `<button type="button" class="ai-link" id="ai-back">← к вопросам</button>` : ""}</div>
-      <div class="ai-set">
-        <p>ИИ (Google Gemini) ответит на вопрос про это задание: почему так, другие примеры, как сказать иначе. Для этого нужен твой личный ключ Gemini, он бесплатный:</p>
-        <ol>
-          <li>Открой <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> и войди в Google-аккаунт.</li>
-          <li>Нажми «Create API key» и скопируй ключ.</li>
-          <li>Вставь его сюда и нажми «Сохранить».</li>
-        </ol>
-        <label>Ключ Gemini API<input type="password" class="ai-key" id="ai-key" placeholder="AIza…" autocomplete="off" spellcheck="false" value="${aiEsc(key)}"></label>
-        <label>Модель<input type="text" class="ai-key" id="ai-model" list="ai-models" autocomplete="off" spellcheck="false" value="${aiEsc(model)}"></label>
-        <datalist id="ai-models">${AI_MODELS.map(m => `<option value="${m}">`).join("")}</datalist>
-        <div class="ai-row">
-          <button type="button" class="btn" id="ai-save">Сохранить</button>
-          ${key ? `<button type="button" class="btn ghost" id="ai-del">Удалить ключ</button>` : `<button type="button" class="ai-link" id="ai-cancel">Не сейчас</button>`}
-        </div>
-        <p class="ai-note">🔒 Ключ хранится только в этом браузере (localStorage) и отправляется только в Google. На сайт, в GitHub и другим людям он не попадает. На бесплатном тарифе Google может использовать вопросы для улучшения своих моделей, поэтому не пиши в чат личные данные. Модель по умолчанию <code>${AI_DEFAULT_MODEL}</code> — всегда свежая быстрая Flash.</p>
-      </div>`;
-    document.getElementById("ai-save").addEventListener("click", () => {
-      const k = document.getElementById("ai-key").value.trim(), m = document.getElementById("ai-model").value.trim();
-      if (!k) { document.getElementById("ai-key").focus(); return; }
-      aiPut(AI_KEY, k); aiPut(AI_MODEL, m && m !== AI_DEFAULT_MODEL ? m : "");
-      if (!aiState) aiState = { ctx: aiContext(), hist: [], busy: false };
-      aiDraw("chat");
-    });
-    document.getElementById("ai-del")?.addEventListener("click", () => { aiPut(AI_KEY, ""); aiDraw("setup"); });
-    document.getElementById("ai-cancel")?.addEventListener("click", () => { aiState = null; aiDraw(); });
-    document.getElementById("ai-back")?.addEventListener("click", () => aiDraw("chat"));
-    document.getElementById("ai-key").focus({ preventScroll: true });
+      <div class="ai-head"><span class="ai-h">✨ Спросить ИИ</span></div>
+      <p class="ai-txt">ИИ (Google Gemini) ответит на вопрос про это задание: почему так, другие примеры, как сказать иначе. Для этого один раз вставь свой бесплатный ключ Gemini на странице настройки. Прогресс теста сохранится.</p>
+      <div class="ai-row"><a class="btn" href="${aiSetupUrl()}">Настроить ИИ</a><button type="button" class="ai-link" id="ai-cancel">Не сейчас</button></div>`;
+    document.getElementById("ai-cancel").addEventListener("click", () => { aiState = null; aiDraw(); });
     return;
   }
   const st = aiState;
   box.innerHTML = `
-    <div class="ai-head"><span class="ai-h">✨ Спросить ИИ</span><button type="button" class="ai-link" id="ai-cfg">⚙ ключ и модель</button></div>
-    <div class="ai-log" id="ai-log" aria-live="polite">${st.hist.map(m => `<div class="ai-msg ${m.role === "user" ? "me" : m.err ? "err" : "bot"}">${m.role === "user" ? `<p>${aiEsc(m.text)}</p>` : aiMd(m.text)}</div>`).join("")}${st.busy ? `<div class="ai-msg bot wait">ИИ думает…</div>` : ""}</div>
+    <div class="ai-head"><span class="ai-h">✨ Спросить ИИ</span><a class="ai-link" href="${aiSetupUrl()}">⚙ настройки ИИ</a></div>
+    <div class="ai-log" id="ai-log" aria-live="polite">${st.hist.map(m => `<div class="ai-msg ${m.role === "user" ? "me" : m.err ? "err" : "bot"}">${m.role === "user" ? `<p>${aiEsc(m.text)}</p>` : aiMd(m.text)}${m.err ? `<p><a class="ai-link" href="${aiSetupUrl()}">Проверить подключение на странице настроек</a></p>` : ""}</div>`).join("")}${st.busy ? `<div class="ai-msg bot wait">ИИ думает…</div>` : ""}</div>
     ${st.hist.length || st.busy ? "" : `<div class="ai-chips">${AI_ASKS.map(a => `<button type="button" class="ai-chip">${a}</button>`).join("")}</div>`}
     <form class="ai-form" id="ai-form" autocomplete="off">
       <textarea class="ai-in" id="ai-in" rows="1" placeholder="Твой вопрос про это задание…" aria-label="Вопрос ИИ" ${st.busy ? "disabled" : ""}></textarea>
       <button type="submit" class="btn" ${st.busy ? "disabled" : ""}>Спросить</button>
     </form>`;
-  document.getElementById("ai-cfg").addEventListener("click", () => aiDraw("setup"));
   box.querySelectorAll(".ai-chip").forEach(b => b.addEventListener("click", () => aiAsk(b.textContent)));
   const inp = document.getElementById("ai-in");
   document.getElementById("ai-form").addEventListener("submit", e => { e.preventDefault(); aiAsk(inp.value); });
@@ -1480,10 +1453,10 @@ async function aiAsk(text) {
   const st = aiState, box = document.getElementById("ai");
   text = String(text || "").trim();
   if (!st || st.busy || !text || !box) return;
-  const key = aiGet(AI_KEY), model = aiGet(AI_MODEL) || AI_DEFAULT_MODEL;
-  if (!key) return aiDraw("setup");
+  const key = aiCleanKey(aiGet(AI_KEY)), model = (aiGet(AI_MODEL) || AI_DEFAULT_MODEL).replace(/[^A-Za-z0-9._-]/g, "");
+  if (!key) { aiDraw(); return; }
   st.hist.push({ role: "user", text });
-  st.busy = true; aiDraw("chat");
+  st.busy = true; aiDraw();
   const msgs = st.hist.filter(m => !m.err);
   const contents = msgs.map((m, i) => ({ role: m.role, parts: [{ text: i === 0 ? `Данные вопроса:\n${st.ctx}\n\nМой вопрос: ${m.text}` : m.text }] }));
   let reply, err = false;
@@ -1497,22 +1470,25 @@ async function aiAsk(text) {
     if (!r.ok) {
       const m = (data.error && data.error.message) || "";
       err = true;
-      reply = r.status === 400 && /key/i.test(m) ? "Ключ не подошёл. Проверь его в настройках (⚙ ключ и модель)."
+      reply = r.status === 400 && /key/i.test(m) ? "Google не принял ключ. Вставь его заново на странице настроек ИИ."
         : r.status === 403 ? "Google не принял ключ (403). Проверь, что ключ скопирован целиком и Gemini API для него включён."
-        : r.status === 404 ? `Модель «${model}» не найдена. Выбери другую в настройках (⚙ ключ и модель).`
+        : r.status === 404 ? `Модель «${model}» не найдена. Выбери другую на странице настроек ИИ.`
         : r.status === 429 ? "Лимит бесплатных запросов на сейчас исчерпан. Подожди минуту и спроси снова."
-        : `Ошибка ${r.status}. ${m}`;
+        : `Google ответил ошибкой ${r.status}. ${m}`;
     } else {
       const cand = data.candidates && data.candidates[0];
       reply = ((cand && cand.content && cand.content.parts) || []).filter(p => !p.thought).map(p => p.text || "").join("").trim();
       if (!reply) { err = true; reply = "ИИ не дал ответа. Попробуй переформулировать вопрос."; }
     }
   } catch (e) {
-    err = true; reply = "Нет связи с Google. Проверь интернет и попробуй ещё раз.";
+    err = true;
+    const why = `${(e && e.name) || "Error"}: ${(e && e.message) || e}`;
+    reply = /ISO-8859-1|header/i.test(why) ? `В ключе лишние символы, браузер не может его отправить. Открой страницу настроек ИИ и вставь ключ заново.\n\nТекст ошибки: \`${why}\``
+      : `Запрос не дошёл до Google. Обычно это блокировщик рекламы, VPN или «экономия трафика» в браузере, либо пропал интернет. Попробуй ещё раз или в другом браузере.\n\nТекст ошибки: \`${why}\``;
   }
   if (aiState !== st) return; // the learner already moved on to the next question
   st.hist.push(err ? { role: "model", text: reply, err: true } : { role: "model", text: reply });
-  st.busy = false; aiDraw("chat");
+  st.busy = false; aiDraw();
 }
 // === /AI-PANEL JS ===
 </script>

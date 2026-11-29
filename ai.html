@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Настроить ИИ для тестов</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Alegreya:wght@600;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Settings for «Спросить ИИ» in the quizzes: the learner's own Gemini key + model, and a step-by-step connection test */
+:root {
+  --bg: #f3f5f8; --surface: #ffffff; --ink: #1b2433; --muted: #5c6878; --line: #d9dfe8;
+  --accent: #1f4e8c; --accent-soft: #e3ecf8; --good: #1d7a4a; --good-soft: #e2f3ea; --bad: #b23a2a; --bad-soft: #f9e6e2; --warm: #8a6410; --warm-soft: #fbf1d9;
+  --display: "Alegreya", Georgia, serif; --body: "Alegreya Sans", "Segoe UI", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11161e; --surface: #1a212c; --ink: #e6ebf2; --muted: #9aa6b6; --line: #2c3645;
+    --accent: #7fa8e6; --accent-soft: #1f2d42; --good: #5cc48c; --good-soft: #17301f; --bad: #ee8a7a; --bad-soft: #3a1f1b; --warm: #d9b45a; --warm-soft: #2e2716;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11161e; --surface: #1a212c; --ink: #e6ebf2; --muted: #9aa6b6; --line: #2c3645;
+  --accent: #7fa8e6; --accent-soft: #1f2d42; --good: #5cc48c; --good-soft: #17301f; --bad: #ee8a7a; --bad-soft: #3a1f1b; --warm: #d9b45a; --warm-soft: #2e2716;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.45;
+  padding: 24px max(16px, env(safe-area-inset-right, 0px)) 48px max(16px, env(safe-area-inset-left, 0px)); }
+.wrap { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+h1 { font-family: var(--display); font-size: 2rem; margin: 0; line-height: 1.15; }
+h2 { font-family: var(--display); font-size: 1.3rem; margin: 0; }
+p { margin: 0; }
+a { color: var(--accent); }
+.top-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.back { font-weight: 700; color: var(--accent); text-decoration: none; font-size: 0.95rem; padding: 10px 8px; margin: -10px 0 -10px -8px; }
+.back:hover { text-decoration: underline; }
+.theme-tg { font: inherit; font-size: 1rem; line-height: 1; width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.theme-tg:hover { border-color: var(--accent); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+ol { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 4px; }
+label { display: flex; flex-direction: column; gap: 5px; font-weight: 700; font-size: 0.9rem; color: var(--muted); }
+.in { font: inherit; font-family: var(--mono); font-size: 0.92rem; width: 100%; min-height: 44px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); }
+.in:focus { outline: 2px solid var(--accent); border-color: var(--accent); background: var(--surface); }
+.key-row { display: flex; gap: 8px; }
+.key-row .in { flex: 1; min-width: 0; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.btn { font: inherit; font-weight: 700; min-height: 44px; padding: 10px 18px; border-radius: 10px; border: none; cursor: pointer; background: var(--accent); color: var(--surface); text-decoration: none; display: inline-flex; align-items: center; }
+.btn.ghost { background: transparent; color: var(--accent); border: 1.5px solid var(--accent); }
+.btn:disabled { opacity: 0.6; cursor: default; }
+.btn:focus-visible, .in:focus-visible, .chip:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font: inherit; font-family: var(--mono); font-size: 0.82rem; min-height: 34px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.chip:hover { border-color: var(--accent); background: var(--accent-soft); }
+.state { font-size: 0.95rem; }
+.state b { font-family: var(--mono); font-weight: 500; }
+.note { font-size: 0.85rem; color: var(--muted); }
+.steps { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.step { border-radius: 10px; padding: 10px 12px; background: var(--bg); border-left: 4px solid var(--line); display: flex; flex-direction: column; gap: 4px; overflow-wrap: anywhere; }
+.step .t { font-weight: 700; }
+.step.ok { background: var(--good-soft); border-left-color: var(--good); }
+.step.bad { background: var(--bad-soft); border-left-color: var(--bad); }
+.step.warn { background: var(--warm-soft); border-left-color: var(--warm); }
+.step.run { color: var(--muted); font-style: italic; }
+.step code, .note code { font-family: var(--mono); font-size: 0.85em; }
+.answer { font-family: var(--display); font-size: 1.15rem; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top-row">
+    <a class="back" href="index.html">← Все тесты</a>
+    <button type="button" class="theme-tg" id="theme-tg" aria-label="Переключить тему" title="Светлая / тёмная тема">🌙</button>
+  </div>
+  <a class="back" id="back-quiz" href="index.html" hidden>← Вернуться к тесту</a>
+  <h1>Настроить ИИ для тестов</h1>
+  <p>После каждого ответа в тесте есть кнопка «✨ Спросить ИИ»: можно спросить, почему так, попросить ещё примеры или объяснить правило проще. Отвечает Google Gemini по твоему личному ключу. Ключ бесплатный, настроить его нужно один раз на этом устройстве.</p>
+
+  <section class="card">
+    <h2>1. Получи ключ</h2>
+    <ol>
+      <li>Открой <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> и войди в Google-аккаунт.</li>
+      <li>Нажми «Create API key» и скопируй ключ. Он начинается с <code>AIza</code>.</li>
+      <li>Вставь его ниже и нажми «Сохранить и проверить».</li>
+    </ol>
+  </section>
+
+  <section class="card">
+    <h2>2. Вставь ключ</h2>
+    <p class="state" id="state"></p>
+    <label for="key">Ключ Gemini API
+      <span class="key-row"><input type="password" class="in" id="key" placeholder="AIza…" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="btn ghost" id="show" aria-pressed="false">Показать</button></span>
+    </label>
+    <label for="model">Модель
+      <input type="text" class="in" id="model" list="models" autocomplete="off" autocapitalize="off" spellcheck="false">
+    </label>
+    <datalist id="models"></datalist>
+    <p class="note">По умолчанию <code>gemini-flash-latest</code>: Google сам держит под этим именем свежую быструю модель Flash. Менять нужно, только если проверка ниже скажет, что модель недоступна.</p>
+    <div class="row">
+      <button type="button" class="btn" id="save">Сохранить и проверить</button>
+      <button type="button" class="btn ghost" id="test">Проверить ещё раз</button>
+      <button type="button" class="btn ghost" id="del">Удалить ключ</button>
+    </div>
+    <p class="note">🔒 Ключ хранится только в этом браузере и отправляется только в Google (<code>generativelanguage.googleapis.com</code>). На сайт, в GitHub и другим людям он не попадает. На бесплатном тарифе Google может использовать вопросы для улучшения своих моделей, поэтому не пиши ИИ личные данные.</p>
+  </section>
+
+  <section class="card" id="diag" hidden>
+    <h2>3. Проверка подключения</h2>
+    <ul class="steps" id="steps"></ul>
+    <div class="chips" id="pick" hidden></div>
+  </section>
+</div>
+<script>
+const AI_KEY = "srpski-ai-key", AI_MODEL = "srpski-ai-model", AI_DEFAULT_MODEL = "gemini-flash-latest";
+const API = "https://generativelanguage.googleapis.com/v1beta/";
+const get = k => { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } };
+const put = (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); return true; } catch (e) { return false; } };
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+// same cleaning as in the quizzes: keys are plain ASCII, a phone paste can add spaces or invisible characters
+const cleanKey = k => String(k || "").replace(/[^A-Za-z0-9_-]/g, "");
+const cleanModel = m => String(m || "").trim().replace(/^models\//, "").replace(/[^A-Za-z0-9._-]/g, "");
+const $ = id => document.getElementById(id);
+
+// «← Вернуться к тесту» when opened from a quiz (only a page of this site)
+const back = new URLSearchParams(location.search).get("back");
+if (back && /^[a-z0-9-]+\.html$/.test(back) && back !== "index.html") { $("back-quiz").href = back; $("back-quiz").hidden = false; }
+
+function showState() {
+  const k = cleanKey(get(AI_KEY));
+  $("state").innerHTML = k ? `Сохранён ключ <b>${esc(k.slice(0, 6))}…${esc(k.slice(-4))}</b>, модель <b>${esc(get(AI_MODEL) || AI_DEFAULT_MODEL)}</b>.` : "Ключ пока не сохранён, поэтому в тестах кнопка «Спросить ИИ» ведёт сюда.";
+  $("test").hidden = !k; $("del").hidden = !k;
+}
+$("model").value = get(AI_MODEL) || AI_DEFAULT_MODEL;
+$("models").innerHTML = ["gemini-flash-latest", "gemini-flash-lite-latest"].map(m => `<option value="${m}">`).join("");
+showState();
+
+$("show").addEventListener("click", () => {
+  const on = $("key").type === "password";
+  $("key").type = on ? "text" : "password"; $("show").textContent = on ? "Скрыть" : "Показать"; $("show").setAttribute("aria-pressed", on);
+});
+$("del").addEventListener("click", () => { put(AI_KEY, ""); $("key").value = ""; $("diag").hidden = true; showState(); });
+$("save").addEventListener("click", () => {
+  const raw = $("key").value, k = cleanKey(raw), m = cleanModel($("model").value) || AI_DEFAULT_MODEL;
+  if (!raw.trim() && cleanKey(get(AI_KEY))) { put(AI_MODEL, m === AI_DEFAULT_MODEL ? "" : m); return runTest(); }
+  if (!raw.trim()) { $("key").focus(); return; }
+  runTest(raw, k, m);
+});
+$("test").addEventListener("click", () => { const m = cleanModel($("model").value) || AI_DEFAULT_MODEL; put(AI_MODEL, m === AI_DEFAULT_MODEL ? "" : m); showState(); runTest(); });
+
+let steps = [];
+function step(cls, title, body) { steps.push({ cls, title, body }); drawSteps(); return steps.length - 1; }
+function setStep(i, cls, title, body) { steps[i] = { cls, title, body }; drawSteps(); }
+function drawSteps() {
+  $("steps").innerHTML = steps.map(s => `<li class="step ${s.cls}"><span class="t">${s.cls === "ok" ? "✅" : s.cls === "bad" ? "❌" : s.cls === "warn" ? "⚠️" : "⏳"} ${s.title}</span>${s.body ? `<span>${s.body}</span>` : ""}</li>`).join("");
+}
+const netHint = e => `Браузер не смог отправить запрос: <code>${esc((e && e.name) || "Error")}: ${esc((e && e.message) || e)}</code>. Частые причины: блокировщик рекламы или «защита» в браузере, VPN, режим экономии трафика, нет интернета. Попробуй выключить блокировщик для этого сайта или открыть страницу в другом браузере (Chrome).`;
+
+async function call(path, key, body) {
+  const r = await fetch(API + path, body
+    ? { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body: JSON.stringify(body) }
+    : { headers: { "x-goog-api-key": key } });
+  const data = await r.json().catch(() => ({}));
+  return { r, data, msg: (data.error && data.error.message) || "", reason: ((data.error && data.error.details) || []).map(d => d.reason).filter(Boolean).join(" "), status: data.error && data.error.status };
+}
+function explain(res, model) {
+  const { r, msg, reason, status } = res, m = msg.toLowerCase(), raw = `<br><span class="note">Ответ Google: ${r.status} ${esc(status || "")} ${esc(msg)}</span>`;
+  if (/API_KEY_INVALID/.test(reason) || (r.status === 400 && /api key/.test(m))) return "Google не принял ключ: он неверный или удалён. Скопируй ключ в AI Studio ещё раз целиком." + raw;
+  if (/location is not supported|user location/.test(m)) return "Google считает, что ты в стране, где Gemini API недоступен. Если включён VPN, выключи его или выбери другую страну." + raw;
+  if (/API_KEY_HTTP_REFERRER_BLOCKED|referer|referrer/i.test(reason + m)) return "У ключа стоит ограничение по сайтам. В Google Cloud у этого ключа добавь сайт <code>srpski-trener.github.io/*</code> или сними ограничение." + raw;
+  if (/SERVICE_DISABLED|has not been used|is disabled/i.test(reason + m)) return "Для проекта этого ключа не включён Gemini API. Проще всего создать новый ключ прямо в AI Studio." + raw;
+  if (r.status === 403) return "Google отказал в доступе (403). Создай новый ключ в AI Studio и вставь его сюда." + raw;
+  if (r.status === 404) return `Модель <code>${esc(model)}</code> не найдена. Выбери одну из доступных ниже.` + raw;
+  if (r.status === 429) return "Слишком много запросов или закончился бесплатный лимит на сегодня. Подожди минуту и проверь снова." + raw;
+  return "Google вернул ошибку." + raw;
+}
+
+async function runTest(raw, typedKey, typedModel) {
+  steps = []; $("diag").hidden = false; $("pick").hidden = true;
+  ["save", "test", "del"].forEach(id => $(id).disabled = true);
+  try {
+    // 1. key format
+    let key = typedKey !== undefined ? typedKey : cleanKey(get(AI_KEY));
+    const model = typedModel || cleanModel(get(AI_MODEL)) || AI_DEFAULT_MODEL;
+    if (raw !== undefined) {
+      const removed = raw.length - typedKey.length;
+      if (!/^AIza[A-Za-z0-9_-]{30,}$/.test(key)) {
+        step("bad", "Формат ключа", key ? `Это не похоже на ключ Gemini: он начинается с <code>AIza</code> и длиной около 39 символов, а здесь ${key.length} симв., начало <code>${esc(key.slice(0, 4))}</code>. Скопируй ключ целиком ещё раз.` : "В поле нет ключа.");
+        return;
+      }
+      step("ok", "Формат ключа", `Ключ похож на ключ Gemini (${key.length} симв.).${removed ? ` Убрал лишние символы при вставке: ${removed} (пробелы, переносы строки или невидимые символы).` : ""}`);
+      put(AI_KEY, key); put(AI_MODEL, model === AI_DEFAULT_MODEL ? "" : model);
+      $("key").value = ""; showState();
+    } else if (!key) { step("bad", "Ключ", "Ключ не сохранён. Вставь его выше."); return; }
+    else step("ok", "Ключ", "Сохранённый ключ на месте.");
+
+    // 2. reach Google + key accepted: list the models this key can use
+    const s2 = step("run", "Связь с Google и ключ", "проверяю…");
+    let list;
+    try { list = await call("models?pageSize=1000", key); }
+    catch (e) { setStep(s2, "bad", "Связь с Google", netHint(e)); return; }
+    if (!list.r.ok) { setStep(s2, "bad", "Ключ", explain(list, model)); return; }
+    const names = (list.data.models || []).filter(m => (m.supportedGenerationMethods || []).includes("generateContent")).map(m => m.name.replace(/^models\//, ""));
+    setStep(s2, "ok", "Связь с Google и ключ", `Google принял ключ. Доступно моделей: ${names.length}.`);
+    const flash = names.filter(n => /flash/.test(n) && !/image|tts|audio|live|embedding|preview|exp/.test(n)).sort().reverse();
+    const picks = ["gemini-flash-latest", "gemini-flash-lite-latest", ...flash].filter((n, i, a) => a.indexOf(n) === i).slice(0, 10);
+    $("models").innerHTML = picks.map(m => `<option value="${esc(m)}">`).join("");
+
+    // 3. a real test question with the chosen model
+    const s3 = step("run", `Пробный вопрос модели ${esc(model)}`, "жду ответ…");
+    let res;
+    try { res = await call(`models/${encodeURIComponent(model)}:generateContent`, key, { contents: [{ role: "user", parts: [{ text: "Как по-сербски «Привет! Как дела?»? Ответь одной короткой фразой латиницей, без пояснений." }] }] }); }
+    catch (e) { setStep(s3, "bad", "Пробный вопрос", netHint(e)); return; }
+    if (!res.r.ok) {
+      setStep(s3, "bad", `Пробный вопрос модели ${esc(model)}`, explain(res, model));
+      if (res.r.status === 404 || res.r.status === 400) offerModels(picks);
+      return;
+    }
+    const cand = res.data.candidates && res.data.candidates[0];
+    const text = ((cand && cand.content && cand.content.parts) || []).filter(p => !p.thought).map(p => p.text || "").join("").trim();
+    if (!text) { setStep(s3, "warn", "Пробный вопрос", `Модель ответила пустым текстом${cand && cand.finishReason ? ` (${esc(cand.finishReason)})` : ""}. Попробуй другую модель ниже.`); offerModels(picks); return; }
+    setStep(s3, "ok", `Модель ${esc(model)} отвечает`, `<span class="answer">${esc(text)}</span>`);
+    step("ok", "Всё готово", back && !$("back-quiz").hidden ? `Можно <a href="${esc(back)}">вернуться к тесту</a> и нажать «✨ Спросить ИИ».` : `Открой любой тест, ответь на вопрос и нажми «✨ Спросить ИИ».`);
+  } finally {
+    ["save", "test", "del"].forEach(id => $(id).disabled = false);
+  }
+}
+function offerModels(picks) {
+  if (!picks.length) return;
+  $("pick").hidden = false;
+  $("pick").innerHTML = `<span class="note">Выбрать модель и проверить:</span>` + picks.map(m => `<button type="button" class="chip" data-m="${esc(m)}">${esc(m)}</button>`).join("");
+  $("pick").querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => {
+    $("model").value = b.dataset.m; put(AI_MODEL, b.dataset.m === AI_DEFAULT_MODEL ? "" : b.dataset.m); showState(); runTest();
+  }));
+}
+
+(() => {
+  const th = $("theme-tg");
+  const isDark = () => document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+  const sync = () => { const d = isDark(); th.textContent = d ? "☀️" : "🌙"; th.setAttribute("aria-pressed", d); };
+  try { const t = localStorage.getItem("srpski-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+  sync();
+  th.addEventListener("click", () => {
+    const next = isDark() ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("srpski-theme", next); } catch (e) {}
+    sync();
+  });
+})();
+</script>
+</body>
+</html>
