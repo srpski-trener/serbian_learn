@@ -10,7 +10,7 @@ description: Изменить главную страницу index.html сай�
 ## Тема = элемент `TOPICS` и рубрики `GROUPS`
 
 Темы (кроме микса) разделены на **4 рубрики** (`GROUPS`):
-- `verbs` — `⚡ Глаголы` (`biti`, `glagoli`, `se`)
+- `verbs` — `⚡ Глаголы` (`biti`, `glagoli`, `se`, `futur`, `perfekat`)
 - `cases` — `🧩 Род и падежи` (`rod`, `padezi`)
 - `phrase` — `💬 Построение фразы` (`obrasci`, `red`)
 - `life` — `🔢 Числа, деньги и письмо` (`brojevi`, `pisanje`)

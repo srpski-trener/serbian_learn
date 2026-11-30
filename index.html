@@ -149,7 +149,7 @@ h1 { font-family: var(--display); font-size: 2rem; margin: 0; line-height: 1.15;
   </div>
 
   <div class="list" id="p-books" role="tabpanel" aria-labelledby="t-books" hidden>
-    <a class="card" href="ucebnik.html"><span class="tt">По учебникам</span><span class="d">Уроки «Govori srpski 1», «Naučimo srpski 1» и учебника Ивановой: что в каждом уроке и в каком тесте это потренировать.</span></a>
+    <a class="card" href="ucebnik.html"><span class="tt">По учебникам</span><span class="d">Видеокурс «Сербский шаг за шагом (Корак по корак)», уроки «Govori srpski 1», «Naučimo srpski 1» и учебника Ивановой: что в каждом уроке и в каком тесте это потренировать.</span></a>
   </div>
 </div>
 
@@ -163,26 +163,26 @@ h1 { font-family: var(--display); font-size: 2rem; margin: 0; line-height: 1.15;
 <script>
 // k = quiz progress key prefix; n = questions in a full run; sh = cheat sheet page shown in the overlay
 const TOPICS = [
-  { f: "mix-quiz.html", k: "mix", t: "🎲 Все темы вперемешку", d: "50 случайных вопросов из всех тем (всего 889)", n: 50, mix: true,
+  { f: "mix-quiz.html", k: "mix", t: "🎲 Все темы вперемешку", d: "50 случайных вопросов из всех тем (всего 915)", n: 50, mix: true,
     sh: "pravila.html", sht: "Все шпаргалки" },
-  { f: "biti-quiz.html", k: "biti", g: "verbs", t: "Глагол biti", d: "sam, si, je, smo, ste, su · 93 вопроса", n: 93, sh: "pravila.html?only=biti",
+  { f: "biti-quiz.html", k: "biti", g: "verbs", t: "Глагол biti", d: "sam, si, je, smo, ste, su · 95 вопросов", n: 95, sh: "pravila.html?only=biti",
     m: "Настоящее время глагола «быть»: утверждение (Ja sam student), отрицание (nisam, nisi), вопросы и краткие ответы (Da li si…? Jesi li…? Jesam.), куда ставить sam и je. Можно выбрать одну тему." },
   { f: "glagoli-quiz.html", k: "glagoli", g: "verbs", t: "Глаголы по лицам", d: "radim, radiš, radi… · 61 вопрос", n: 61, sh: "pravila.html?only=glagoli",
     m: "19 частых глаголов в настоящем времени: три типа окончаний (gledam, radim, jedem), пропуск окончания или местоимения, неправильные глаголы (moći, hteti, ići, jesti)." },
   { f: "se-quiz.html", k: "se", g: "verbs", t: "Возвратные глаголы с se", d: "zovem se, sviđa mi se · 59 вопросов", n: 59, sh: "pravila.html?only=se",
     m: "Когда нужен se, а когда нет; форма глагола; где стоит se в предложении; безличное «izdaje se stan» (сдаётся квартира)." },
-  { f: "futur-quiz.html", k: "futur", g: "verbs", t: "Будущее время", d: "ja ću raditi, radiću, neću · 70 вопросов", n: 70, sh: "pravila.html?only=futur",
-    m: "Буду работать тремя способами: ja ću raditi, radiću, ja ću da radim. Глаголы на -ći (ići ću), отрицание neću, вопрос Hoćeš li…? и короткий ответ Hoću / Neću, его / её / их (ga, je, ih), «когда буду» (kad budem imao)." },
-  { f: "perfekat-quiz.html", k: "perfekat", g: "verbs", t: "Прошедшее время", d: "radio sam, nisam radio, jesi li? · 82 вопроса", n: 82, sh: "pravila.html?only=perfekat",
-    m: "Я работал / работала: ja sam radio, radio sam. Формы на -o / -la / -li по роду, отрицание nisam (может стоять первым), вопросы Da li si…? Jesi li…? Zar nisi…? и ответ Jesam / Nisam, особые формы (išao, došao, mogao, rekao, jeo), его / её / их (Video sam ga, Video ju je) и se (Vratio se)." },
-  { f: "rod-quiz.html", k: "rod", g: "cases", t: "Род и окончания", d: "moj / moja / moje, множественное число · 157 вопросов", n: 157, sh: "pravila.html?only=rod",
-    m: "Какого рода слово, moj / tvoj / naš, чей? (njegov, njen, njihov, čiji), множественное число (studenti, gradovi, ulice), из множественного в единственное, профессии для женщин (lekarka, učiteljica)." },
-  { f: "padezi-quiz.html", k: "padezi", g: "cases", t: "Падежи местоимений", d: "кому? кого? с кем? о ком? · 82 вопроса", n: 82, sh: "padezi-tablica.html?embed", sht: "Таблица падежей",
-    m: "Местоимения в падежах: meni / mi, mene / me, sa mnom, o njoj. Полная или краткая форма. Какой вопрос задать: kome? koga? s kim? o čemu?" },
+  { f: "futur-quiz.html", k: "futur", g: "verbs", t: "Будущее время", d: "ja ću raditi, radiću, neću · 76 вопросов", n: 76, sh: "pravila.html?only=futur",
+    m: "Буду работать тремя способами: ja ću raditi, radiću, ja ću da radim. Глаголы на -ći (ići ću), отрицание neću, вопрос Hoćeš li…? и короткий ответ Hoću / Neću, его / её / их и se (Čekaću je, Vratiću se), «когда буду» (kad budem imao)." },
+  { f: "perfekat-quiz.html", k: "perfekat", g: "verbs", t: "Прошедшее время", d: "radio sam, nisam radio, jesi li? · 88 вопросов", n: 88, sh: "pravila.html?only=perfekat",
+    m: "Я работал / работала: ja sam radio, radio sam. Формы на -o / -la / -li по роду, отрицание nisam (может стоять первым), вопросы Da li si…? Jesi li…? Zar nisi…? и ответ Jesam / Nisam, особые формы (išao, došao, mogao, rekao, jeo), «хотел сделать / нужно было» (hteo sam da…, trebalo je da…), его / её / их (Video sam ga, Video ju je) и se (Vratio se)." },
+  { f: "rod-quiz.html", k: "rod", g: "cases", t: "Род и окончания", d: "moj / moja / moje, множественное число · 161 вопрос", n: 161, sh: "pravila.html?only=rod",
+    m: "Какого рода слово, moj / tvoj / naš, чей? (njegov, njen, njihov, čiji), этот / тот (ovaj, taj, onaj и Ovo je…), множественное число (studenti, gradovi, ulice), из множественного в единственное, профессии для женщин (lekarka, učiteljica)." },
+  { f: "padezi-quiz.html", k: "padezi", g: "cases", t: "Падежи местоимений", d: "кому? кого? с кем? о ком? · 88 вопросов", n: 88, sh: "padezi-tablica.html?embed", sht: "Таблица падежей",
+    m: "Местоимения в падежах: meni / mi, mene / me, sa mnom, o njoj, разговорный дательный («Gde ti je sestra?»), отрицательные местоимения с предлогами (ni sa kim, ni o čemu). Полная или краткая форма. Какой вопрос задать: kome? koga? s kim? o čemu?" },
   { f: "obrasci-quiz.html", k: "obrasci", g: "phrase", t: "По образцу", d: "куда → где, кого → с кем · 89 упражнений", n: 89, sh: "pravila.html?only=obrasci",
     m: "Упражнения как в классических учебниках: замени форму по образцу (куда → где, кого → с кем, инфинитив → da, прошедшее время), чей это (Milanov, Draganin), u subotu / subotom, подтверди или возрази, родственники." },
-  { f: "red-quiz.html", k: "red", g: "phrase", t: "Порядок слов", d: "собери предложение из слов · 43 задания", n: 43, sh: "pravila.html?only=red",
-    m: "Собираешь предложение, нажимая на слова по порядку. Главное правило: короткие слова (sam, je, se, mi, ga, li) стоят на втором месте." },
+  { f: "red-quiz.html", k: "red", g: "phrase", t: "Порядок слов", d: "собери предложение из слов · 45 заданий", n: 45, sh: "pravila.html?only=red",
+    m: "Собираешь предложение, нажимая на слова по порядку. Главное правило: короткие слова (li, sam/ću, mi/ti, me/ga/je, se, je) стоят в «домике на втором месте» в строгой очереди." },
   { f: "brojevi-quiz.html", k: "brojevi", g: "life", t: "Числа, даты и деньги", d: "jedan, dva, dvadeset prvog · 90 вопросов", n: 90, sh: "pravila.html?only=brojevi",
     m: "Как читать числа (jedan, dva, dvadeset jedan, petsto, hiljadu), какое слово идёт после числа (dva stana, pet stanova), даты (dvadeset prvog oktobra), слова про деньги и платежи." },
   { f: "pisanje-quiz.html", k: "pisanje", g: "life", t: "Как правильно писать", d: "č и ć, đ и dž, запятые · 63 вопроса", n: 63, sh: "pravila.html?only=pisanje",

@@ -186,3 +186,19 @@
 - Секретные ключи ИИ (`srpski-ai-key`, `srpski-ai-or-key`) и данные самой сессии (`srpski-sync-*`) **не уходят в облако** и остаются строго локально.
 - При первом подключении нового устройства слова словаря и завершённые тесты (`:done`) аккуратно объединяются с облаком без потери локальных слов.
 - На странице `sync.html` (кнопка `☁️ Облако` в шапке `index.html` и карточка в «Справочнике»): вход через **Google** в один клик (`signInWithPopup` через модульный SDK только при нажатии на `sync.html`), резервный вход по Email/Password, публичный конфиг проекта `srpski-trener-sync` зашит в `DEFAULT_CFG` в `sync.js`, правила Firestore (`request.auth != null && request.auth.uid == userId` + валидация схемы и размера), диагностика входа и синхронизации.
+
+---
+
+## 11. Аудит и дополнение тем «Будущее время», «Прошедшее время», «Местоимения» и «biti» по курсу Юлии Сопильняк (30.11.2026) — сделано
+
+- **Исправлены неточности в шпаргалках `futur_cheat.html` и `perfekat_cheat.html`:**
+  - В `futur_cheat.html` убрана вводящая в заблуждение колонка «Полная форма: Ja hoću raditi (я (уж) буду работать)» (в утверждении `hoću` значит «я хочу», а для будущего времени полные формы `hoću, hoćeš…` используются в вопросах с `li`: `Hoćeš li raditi? — Hoću.`); добавлено правило о месте возвратной частицы `se` и кратких местоимений (`Ja ću se vratiti` vs `Vratiću se`, `Javiću ti se`, `Sutra ću ti ga dati`).
+  - В `perfekat_cheat.html` исправлена таблица «Вопрос и короткий ответ», где у всех местоимений стояло `Jesam / Nisam`: теперь для каждого лица показана его собственная полная форма (`Jesam/Nisam`, `Jesi/Nisi`, `Jeste/Niste`, `Jesmo/Nismo`, `Jesu/Nisu`) и пояснена смена лица при ответе собеседнику; добавлено правило «настоящее в прошедшем» (`Nisam mogao da dođem`, `Morali smo da čekamo`, безличное `Trebalo je da platim`) и пример `Svideo mi se stan` (выпадение `je` перед `se`).
+- **Расширены тесты (+26 новых заданий, всего в базе 915 вопросов):**
+  - `futur-quiz.html` (70 → 76): возвратные глаголы в будущем (`Vratiću se brzo`, `Mi ćemo se vratiti kasno`), дательные и двойные клитики (`Poslaću mu poruku`, `Ja ću ti pomoći`, `Javiću ti se sutra`, `Sutra ću ti ga dati`).
+  - `perfekat-quiz.html` (82 → 88): «настоящее в прошедшем» (`Morali smo da čekamo`, `Trebalo je da platim`, `Ona je htela da iznajmi`) и цепочки клитик (`On mi je pomogao`, `Dao sam mu ga juče`, `Svideo mi se stan`).
+  - `rod-quiz.html` (157 → 161) и `ROD_CHEAT`: указательные местоимения трёх расстояний (`ovaj / taj / onaj`) и разница между `Ovo je moja kuća` и `Ova kuća je velika`.
+  - `padezi-quiz.html` (82 → 88) и `pd_cheat.html`: разговорный дательный принадлежности (`Gde ti je sestra?`, `Stan mi je blizu centra`, `Kako vam je porodica?`) и отрицательные местоимения с предлогами внутри (`ni sa kim`, `ni o čemu`, `ni od koga`).
+  - `red-quiz.html` (43 → 45) и `RED_CHEAT`: объяснение «домика на втором месте» и строгой очереди клитик (`li → sam/ću → mi/ti → me/ga/je → se → je`).
+  - `biti-quiz.html` (93 → 95): длинная именная группа на первом месте перед `je` (`Moj novi stanodavac je iz Novog Sada`) и дательный принадлежности (`Gde ti je ključ?`).
+- **Обновлены `gramatika.html` и `ucebnik.html`:** в справочник грамматики добавлены разделы про «настоящее в прошедшем», вежливое `Vi ste bili`, дательный принадлежности и возвратные глаголы в будущем, а на страницу `ucebnik.html` добавлена таблица по видеокурсу Юлии Сопильняк «Сербский шаг за шагом (Корак по корак)» (уроки 1–43).

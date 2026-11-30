@@ -36,6 +36,9 @@ const items = [
   d("vi", "Pišem ___, a ne njemu.", "vama", ["vama", "vam", "vas"], "Я пишу вам, а не ему.", "Когда сравниваем (вам, а не ему), нужна полная форма с нажимом: vama."),
   d("oni", "Banka ___ šalje poruke.", "im", ["im", "ih", "njih"], "Банк присылает им сообщения.", "Присылает кому? Им: njima / im. ih — это «их» (кого?)."),
   d("oni", "Idem ka ___.", "njima", ["njima", "im", "njih"], "Я иду к ним.", "После предлога ka полная форма: ka njima."),
+  d("ti", "Gde ___ je sestra?", "ti", ["ti", "te", "tvoja"], "Где твоя сестра?", "Разговорный «дательный принадлежности»: вместо «Gde je tvoja sestra?» сербы очень часто ставят краткое дательное местоимение перед je: <b>Gde ti je sestra?</b> (букв. «Где тебе есть сестра?»)."),
+  d("ja", "Stan ___ je blizu centra.", "mi", ["mi", "me", "moj"], "Моя квартира близко от центра.", "Дательный принадлежности: <b>Stan mi je blizu centra</b> = Moj stan je blizu centra (букв. «Квартира мне есть близко от центра»)."),
+  d("vi", "Kako ___ je porodica?", "vam", ["vam", "vas", "vaša"], "Как ваша семья?", "Дательный принадлежности: <b>Kako vam je porodica?</b> (= Как ваша семья?). Краткое vam стоит перед je."),
 
   // --- 2: родительный, кого? чего? ---
   gn("ja", "Nema ___ kući.", "me", ["me", "mi", "meni"], "Меня нет дома.", "Нет кого? Меня: mene / me."),
@@ -107,6 +110,9 @@ const items = [
   p("Я вижу его, а не её.", ["Vidim njega, a ne nju.", "Vidim ga, a ne je.", "Ga vidim, a ne nju."], "Когда сравниваем, нужен нажим, значит полные формы: njega, nju."),
   p("Дай ему ключ!", ["Daj mu ključ!", "Daj ga ključ!", "Mu daj ključ!"], "Дай кому? Ему: mu. ga — это «его»."),
   p("Ты идёшь со мной?", ["Ideš li sa mnom?", "Ideš li sa mi?", "Ideš li sa mene?"], "sa + творительный: sa mnom."),
+  p("Я ни с кем не разговариваю.", ["Ni sa kim ne razgovaram.", "Sa nikim ne razgovaram.", "Nikim ne razgovaram."], "Отрицательное местоимение niko с предлогом sa разрывается на три слова: <b>ni sa kim</b> (как и в русском «ни с кем»). И перед глаголом остаётся второе отрицание ne."),
+  p("Мы ни о чём не знаем.", ["Ni o čemu ne znamo.", "O ničemu ne znamo.", "Ništa o čemu ne znamo."], "С предлогом o местоимение ništa разрывается: <b>ni o čemu</b> (ни о чём), а о человеке — <b>ni o kome</b> (ни о ком)."),
+  p("Я ни от кого не жду помощи.", ["Ni od koga ne čekam pomoć.", "Od nikoga ne čekam pomoć.", "Ni koga od ne čekam pomoć."], "С предлогом od местоимение niko разрывается: <b>ni od koga</b> (ни от кого)."),
 
   // --- 8: напиши сам ---
   { s: 8, k: "type", ru: "Он пишет мне сообщение.", a: ["On mi piše poruku.", "Piše mi poruku.", "On piše poruku meni.", "Meni on piše poruku."], g: { mi: ["P", "мне"] }, n: "Кому? — краткая форма дательного падежа от ja — mi (на втором месте): On mi piše poruku." },

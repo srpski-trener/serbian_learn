@@ -56,6 +56,10 @@ const items = [
   p("vi", "Kako je ___ ime?", 2, "Как ваше имя?", "ime среднего рода: vaše."),
   p("vi", "Ovo je ___ reč.", 1, "Это ваше слово.", "reč женского рода (хоть и на согласный): vaša."),
   p("vi", "Da li je ovo ___ kolega?", 0, "Это ваш коллега?", "kolega мужского рода: vaš."),
+  { s: 2, t: "Ovo je moja kuća. ___ kuća je velika.", a: "Ova", o: ["Ova", "Ovo", "Ovaj"], ru: "Это мой дом. Этот дом большой.", n: "Когда просто указываем «Это…» перед je — всегда неизменяемое <b>Ovo je…</b> (или To je…). А когда слово «этот/эта» стоит прямо перед существительным, оно согласуется по роду: kuća (жен. род) → <b>Ova kuća</b>." },
+  { s: 2, t: "Ovo je moj stan. ___ stan je skup.", a: "Ovaj", o: ["Ovaj", "Ova", "Ovo"], ru: "Это моя квартира. Эта квартира дорогая.", n: "Перед je — неизменяемое <b>Ovo je</b>, а перед существительным stan (муж. род) — <b>Ovaj stan</b>." },
+  { s: 2, t: "To su moja mesta. ___ mesta su zauzeta.", a: "Ta", o: ["Ta", "To", "Te"], ru: "То мои места. Те места заняты.", n: "Перед su — неизменяемое <b>To su…</b>, а перед существительным mesta (средний род мн. числа, от mesto) — <b>Ta mesta</b> (taj / ta / to → мн. ч. ti / te / ta)." },
+  { s: 2, t: "___ zgrada tamo je banka.", a: "Ona", o: ["Ona", "Onaj", "Ono"], ru: "То здание там — банк.", n: "Про предмет вдалеке («тот, та, то там») говорят <b>onaj / ona / ono</b>. zgrada женского рода → <b>Ona zgrada</b>." },
 
   // --- 3: множественное, мужской род (правила с урока 20.10); 4: женский и средний ---
   pl("student", "studenti", ["studenti", "studente", "studentovi"], "Это студент, а это студенты.", "Мужской род: -i. student → studenti."),
