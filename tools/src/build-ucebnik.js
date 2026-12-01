@@ -2,7 +2,7 @@
 const fs = require("fs");
 const D = __dirname + "/";
 const css = fs.readFileSync(D + "biti-quiz.html", "utf8").match(/<style>([\s\S]*?)<\/style>/)[1];
-const Q = { padezi: ["padezi-quiz.html", "Падежи"], padeziT: ["padezi.html", "Таблица падежей"], biti: ["biti-quiz.html", "biti"], glagoli: ["glagoli-quiz.html", "Глаголы по лицам"], se: ["se-quiz.html", "se"], brojevi: ["brojevi-quiz.html", "Числа и деньги"], pisanje: ["pisanje-quiz.html", "Правописание"], red: ["red-quiz.html", "Порядок слов"], rod: ["rod-quiz.html", "Род и окончания"], obrasci: ["obrasci-quiz.html", "По образцу"], futur: ["futur-quiz.html", "Будущее время"], perfekat: ["perfekat-quiz.html", "Прошедшее время"], gram: ["gramatika.html", "Справочник"], gramLeks: ["gramatika.html#leksika", "Справочник: слова"], gramPadezi: ["gramatika.html#padezi", "Справочник: падежи"] };
+const Q = { padezi: ["padezi-quiz.html", "Падежи"], padeziT: ["padezi.html", "Таблица падежей"], biti: ["biti-quiz.html", "biti"], glagoli: ["glagoli-quiz.html", "Глаголы по лицам"], se: ["se-quiz.html", "se"], brojevi: ["brojevi-quiz.html", "Числа и деньги"], pisanje: ["pisanje-quiz.html", "Правописание"], red: ["red-quiz.html", "Порядок слов"], rod: ["rod-quiz.html", "Род и окончания"], obrasci: ["obrasci-quiz.html", "По образцу"], futur: ["futur-quiz.html", "Будущее время"], perfekat: ["perfekat-quiz.html", "Прошедшее время"], gram: ["gramatika.html", "Справочник"], gramLeks: ["gramatika.html#leksika", "Справочник: слова"], gramPadezi: ["gramatika.html#padezi", "Справочник: падежи"], imenice: ["imenice-quiz.html", "Падежи слов"] };
 // [lesson, topic (Russian), grammar (as in the book), quizzes, coverage: 2 есть, 1 частично, 0 пока нет]
 const GS = [
   ["Вводный урок", "Алфавит, произношение", "Азбука и абецеда, правила произношения", ["pisanje"], 1],
@@ -11,7 +11,7 @@ const GS = [
   ["3. Šta radite?", "Языки и народы, мнение", "Настоящее время на -im, volim da učim, порядок слов, čiji / čija / čije", ["glagoli", "red"], 1],
   ["4. Gde i koliko?", "Место и время, числа", "Локатив (u / na), настоящее на -am и -em, числа 1–1000", ["glagoli", "brojevi"], 1],
   ["5. Koji, koliki, kakav?", "Календарь, погода, сравнения", "ovaj / taj / onaj, koji / kakav, род и число прилагательных, порядковые числа", ["brojevi"], 1],
-  ["6. Kada, kuda, koga, šta?", "Выходные, семья, сериалы", "Винительный падеж, imati / nemati, ići, trebati, moći, hteti", ["glagoli", "padezi"], 1],
+  ["6. Kada, kuda, koga, šta?", "Выходные, семья, сериалы", "Винительный падеж, imati / nemati, ići, trebati, moći, hteti", ["glagoli", "padezi", "imenice"], 2],
   ["7. Odakle?", "Рабочий день, воспоминания", "Родительный падеж, предлоги с ним, odakle si, koliko je sati", ["brojevi", "padezi"], 1],
   ["8. Sit gladnom ne veruje", "Еда, ресторан, оплата", "jesti / piti, творительный падеж, вид глагола (kupovati / kupiti)", ["glagoli", "brojevi", "padezi"], 1],
   ["9. Rođendan", "День рождения, подарки", "Дательный падеж, порядок слов, sviđati se, slati, dolaziti / doći", ["se", "red", "padezi"], 1],
@@ -34,7 +34,7 @@ const GS = [
 const NS = [
   ["1. Upoznavanje", "Знакомство, основные формулы", "jesam (утверждение, отрицание, вопрос), zvati se, личные местоимения, moj / tvoj", ["biti", "se", "glagoli", "rod"], 2],
   ["2. Predstavljanje, zanimanja, zemlje", "Профессии, страны", "Настоящее время, voleti / morati + da, локатив и родительный места (u Srbiji, iz Rusije), jesam", ["glagoli", "biti"], 1],
-  ["3. Hrana i piće, brojevi, boje", "Еда, магазин, ресторан, числа 1–1000", "Множественное число, ovaj / taj, числа, родительный части (malo hleba), прилагательные, винительный, treba da", ["rod", "brojevi"], 1],
+  ["3. Hrana i piće, brojevi, boje", "Еда, магазин, ресторан, числа 1–1000", "Множественное число, ovaj / taj, числа, родительный части (malo hleba), прилагательные, винительный, treba da", ["rod", "brojevi", "imenice"], 1],
   ["4. Brojevi, koliko je sati", "Обменник, время, ТВ", "Родительный множественного, вид глагола, местоимения (me, te, ga), модальные глаголы", ["brojevi", "red", "padezi"], 1],
   ["5. Porodica, telo, odeća", "Семья, внешность, одежда", "Притяжательные местоимения и прилагательные (njegov, njen, njihov, čiji), локатив множественного, сравнение прилагательных", ["rod"], 1],
   ["6. Stanovanje, nameštaj", "Квартира, мебель, техника", "Предлоги места + родительный, порядковые числа, cvet / cveće", ["brojevi"], 1],
@@ -46,15 +46,15 @@ const NS = [
 const IV = [
   ["1. Upoznavanje", "Знакомство", "biti в настоящем, oni / one / ona, nisam, притяжательные Milanov / Draganin", ["biti", "obrasci"], 2],
   ["2. Na terasi", "В гостях", "Запятые, частица se, imati / nemati, им. падеж ед. и мн. числа", ["se", "rod", "pisanje"], 2],
-  ["3. Razgovor s bakom", "Школа, языки", "Когда опускают ja / ti, ići, moći, вопрос с da li / li, винительный ед. числа", ["glagoli", "obrasci"], 1],
+  ["3. Razgovor s bakom", "Школа, языки", "Когда опускают ja / ti, ići, moći, вопрос с da li / li, винительный ед. числа", ["glagoli", "obrasci", "imenice"], 2],
   ["4. Dogovor za rođendan", "Планы на праздник", "voleti, da + глагол вместо инфинитива, местный ед. числа", ["glagoli", "obrasci"], 2],
   ["5. Izlet", "Поездка, дни недели", "u subotu / subotom, deca и braća, творительный ед. числа", ["obrasci", "rod"], 1],
-  ["6. Susret u prodavnici", "Магазин, подарки", "Мн. число мужского рода, родительный ед. числа", ["rod", "obrasci"], 2],
+  ["6. Susret u prodavnici", "Магазин, подарки", "Мн. число мужского рода, родительный ед. числа", ["rod", "obrasci", "imenice"], 2],
   ["7. Rođendan", "День рождения", "Дательный ед. числа, винительный мн. числа, sviđati se", ["obrasci", "se"], 1],
   ["8. Moja porodica", "Семья, родственники", "Числительные, родительный мн. числа, stric / ujak / tetka", ["brojevi", "obrasci"], 2],
   ["9. Radni dan", "Распорядок дня, время", "Который час, прошедшее время, склонение мужского и среднего рода", ["brojevi", "obrasci", "perfekat", "gramPadezi"], 1],
   ["10. Portreti", "Внешность, одежда, цвета", "Цвета, obući / staviti / nositi, склонение во мн. числе", ["gramLeks"], 0],
-  ["11. Moja kuća", "Дом, квартира", "iznad / ispod / iza + родительный, ima / nema, ne …, već …, склонение на -a", ["obrasci", "gram"], 1]
+  ["11. Moja kuća", "Дом, квартира", "iznad / ispod / iza + родительный, ima / nema, ne …, već …, склонение на -a", ["obrasci", "gram", "imenice"], 1]
 ];
 const JS = [
   ["Уроки 1–3", "Алфавит и чтение", "Кириллица (азбука), латиница (абецеда), правила произношения и ударения", ["pisanje"], 2],

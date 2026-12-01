@@ -11,6 +11,7 @@ QUIZZES = {
     "glagoli": "glagoli-quiz.html",
     "se": "se-quiz.html",
     "padezi": "padezi-quiz.html",
+    "imenice": "imenice-quiz.html",
     "rod": "rod-quiz.html",
     "obrasci": "obrasci-quiz.html",
     "red": "red-quiz.html",
@@ -38,6 +39,7 @@ HANDWRITTEN = [
 GENERATED = {
     "se-quiz.html": "build-quizzes.js",
     "padezi-quiz.html": "build-quizzes.js",
+    "imenice-quiz.html": "build-quizzes.js",
     "rod-quiz.html": "build-quizzes.js",
     "obrasci-quiz.html": "build-quizzes.js",
     "red-quiz.html": "build-quizzes.js",
