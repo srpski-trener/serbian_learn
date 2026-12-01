@@ -163,7 +163,7 @@ h1 { font-family: var(--display); font-size: 2rem; margin: 0; line-height: 1.15;
 <script>
 // k = quiz progress key prefix; n = questions in a full run; sh = cheat sheet page shown in the overlay
 const TOPICS = [
-  { f: "mix-quiz.html", k: "mix", t: "🎲 Все темы вперемешку", d: "50 случайных вопросов из всех тем (всего 915)", n: 50, mix: true,
+  { f: "mix-quiz.html", k: "mix", t: "🎲 Все темы вперемешку", d: "50 случайных вопросов из всех тем (всего 984)", n: 50, mix: true,
     sh: "pravila.html", sht: "Все шпаргалки" },
   { f: "biti-quiz.html", k: "biti", g: "verbs", t: "Глагол biti", d: "sam, si, je, smo, ste, su · 95 вопросов", n: 95, sh: "pravila.html?only=biti",
     m: "Настоящее время глагола «быть»: утверждение (Ja sam student), отрицание (nisam, nisi), вопросы и краткие ответы (Da li si…? Jesi li…? Jesam.), куда ставить sam и je. Можно выбрать одну тему." },
@@ -179,6 +179,8 @@ const TOPICS = [
     m: "Какого рода слово, moj / tvoj / naš, чей? (njegov, njen, njihov, čiji), этот / тот (ovaj, taj, onaj и Ovo je…), множественное число (studenti, gradovi, ulice), из множественного в единственное, профессии для женщин (lekarka, učiteljica)." },
   { f: "padezi-quiz.html", k: "padezi", g: "cases", t: "Падежи местоимений", d: "кому? кого? с кем? о ком? · 88 вопросов", n: 88, sh: "padezi-tablica.html?embed", sht: "Таблица падежей",
     m: "Местоимения в падежах: meni / mi, mene / me, sa mnom, o njoj, разговорный дательный («Gde ti je sestra?»), отрицательные местоимения с предлогами (ni sa kim, ni o čemu). Полная или краткая форма. Какой вопрос задать: kome? koga? s kim? o čemu?" },
+  { f: "imenice-quiz.html", k: "imenice", g: "cases", t: "Падежи слов: что? чего?", d: "jednu kafu, čašu vode, nema hleba · 69 вопросов", n: 69, sh: "pravila.html?only=imenice",
+    m: "Винительный и родительный падеж существительных в быту: хочу что? (kafu, račun, pivo), жду кого? (brata, majstora, tatu), jedan / jedna / jedno, нет чего? (nema vode, nema problema), сколько чего? (čašu vode, malo hleba), где подлежащее, а где дополнение (Koliko košta kafa?)." },
   { f: "obrasci-quiz.html", k: "obrasci", g: "phrase", t: "По образцу", d: "куда → где, кого → с кем · 89 упражнений", n: 89, sh: "pravila.html?only=obrasci",
     m: "Упражнения как в классических учебниках: замени форму по образцу (куда → где, кого → с кем, инфинитив → da, прошедшее время), чей это (Milanov, Draganin), u subotu / subotom, подтверди или возрази, родственники." },
   { f: "red-quiz.html", k: "red", g: "phrase", t: "Порядок слов", d: "собери предложение из слов · 45 заданий", n: 45, sh: "pravila.html?only=red",

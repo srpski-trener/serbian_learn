@@ -37,6 +37,7 @@ const SECTIONS = [
   ["glagoli", "Глаголы по лицам", body("glagoli-quiz.html") + QA_RADE, "glagoli-quiz.html"],
   ["rod", "Род и окончания", body("rod-quiz.html"), "rod-quiz.html"],
   ["padezi", "Падежи: местоимения и «где?»", body("padezi-quiz.html") + QA_LOK, "padezi-quiz.html"],
+  ["imenice", "Падежи слов: что? кого? чего?", body("imenice-quiz.html"), "imenice-quiz.html"],
   ["obrasci", "По образцу", body("obrasci-quiz.html"), "obrasci-quiz.html"],
   ["se", "Возвратные глаголы с se", body("se-quiz.html"), "se-quiz.html"],
   ["futur", "Будущее время", body("futur-quiz.html") + QA_FUT, "futur-quiz.html"],

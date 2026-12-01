@@ -1,0 +1,1751 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Тренажёр: что? кого? чего?</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Alegreya:wght@600;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: one narrow column, a card for the current sentence, choice buttons below, feedback panel under them */
+:root {
+  --bg: #f3f5f8;
+  --surface: #ffffff;
+  --ink: #1b2433;
+  --muted: #5c6878;
+  --line: #d9dfe8;
+  --accent: #1f4e8c;
+  --accent-soft: #e3ecf8;
+  --good: #1d7a4a;
+  --good-soft: #e2f3ea;
+  --bad: #b23a2a;
+  --stress: #d4231b;
+  --bad-soft: #f9e6e2;
+  --display: "Alegreya", Georgia, serif;
+  --body: "Alegreya Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --pos-v: #b4532a; --pos-p: #2f5fb3; --pos-n: #8a6410; --pos-a: #7b3fa0;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11161e; --surface: #1a212c; --ink: #e6ebf2; --muted: #9aa6b6; --line: #2c3645;
+    --accent: #7fa8e6; --accent-soft: #1f2d42; --good: #5cc48c; --good-soft: #17301f; --bad: #ee8a7a; --bad-soft: #3a1f1b; --stress: #ff6b5e; --pos-v: #f0a07a; --pos-p: #8fb3f0; --pos-n: #d9b45a; --pos-a: #c79be6;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11161e; --surface: #1a212c; --ink: #e6ebf2; --muted: #9aa6b6; --line: #2c3645;
+  --accent: #7fa8e6; --accent-soft: #1f2d42; --good: #5cc48c; --good-soft: #17301f; --bad: #ee8a7a; --bad-soft: #3a1f1b; --stress: #ff6b5e; --pos-v: #f0a07a; --pos-p: #8fb3f0; --pos-n: #d9b45a; --pos-a: #c79be6;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 24px 48px;
+}
+.wrap { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+header { display: flex; flex-direction: column; gap: 4px; }
+h1 { font-family: var(--display); font-size: 2rem; line-height: 1.15; margin: 0; text-wrap: balance; }
+h1 em { font-style: normal; color: var(--accent); }
+.sub { color: var(--muted); margin: 0; }
+
+details.cheat { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+details.cheat summary { cursor: pointer; padding: 12px 16px; font-weight: 700; }
+details.cheat summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 10px; }
+.cheat-body { padding: 0 16px 16px; display: flex; flex-direction: column; gap: 12px; }
+.tbl { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 500; }
+td.f { font-family: var(--mono); font-size: 0.95rem; color: var(--accent); }
+.rules { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; }
+.rules b { font-family: var(--mono); font-weight: 500; }
+
+.bar { display: flex; align-items: center; gap: 12px; font-size: 0.9rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.track { flex: 1; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.fill { height: 100%; background: var(--accent); width: 0; transition: width .25s ease; }
+.stage-tag { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); font-weight: 700; }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 22px 20px; display: flex; flex-direction: column; gap: 10px; }
+.sentence { font-family: var(--display); font-size: 1.65rem; line-height: 1.3; margin: 0; text-wrap: balance; }
+.hint { font-family: var(--body); font-size: 1rem; color: var(--muted); font-weight: 500; }
+.blank { display: inline-block; min-width: 3.2em; border-bottom: 2px solid var(--accent); text-align: center; color: var(--accent); }
+.blank.ok { color: var(--good); border-color: var(--good); }
+.blank.no { color: var(--bad); border-color: var(--bad); }
+.ru { color: var(--muted); margin: 0; }
+.ru[hidden] { display: none; }
+
+.opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.opts.wide { grid-template-columns: 1fr; }
+.opt {
+  font: inherit; font-family: var(--mono); font-size: 1.05rem; padding: 12px 10px; border-radius: 10px;
+  border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer;
+  display: flex; align-items: center; gap: 8px; justify-content: center; min-width: 0;
+}
+.opts.wide .opt { justify-content: flex-start; font-family: var(--body); font-size: 1.1rem; text-align: left; }
+.opt .k { font-size: 0.75rem; color: var(--muted); font-family: var(--mono); }
+.opt:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+.opt:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.opt:disabled { cursor: default; }
+.opt.ok { border-color: var(--good); background: var(--good-soft); color: var(--good); }
+.opt.no { border-color: var(--bad); background: var(--bad-soft); color: var(--bad); }
+
+.fb { border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.fb.ok { background: var(--good-soft); }
+.fb.no { background: var(--bad-soft); }
+.fb h3 { margin: 0; font-size: 1.05rem; }
+.fb.ok h3 { color: var(--good); }
+.fb.no h3 { color: var(--bad); }
+.fb p { margin: 0; }
+.fb code { font-family: var(--mono); font-size: 0.92em; }
+
+.actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.btn {
+  font: inherit; font-weight: 700; padding: 11px 20px; border-radius: 10px; border: none; cursor: pointer;
+  background: var(--accent); color: var(--surface);
+}
+.btn.ghost { background: transparent; color: var(--accent); border: 1.5px solid var(--accent); }
+.btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.keys { font-size: 0.85rem; color: var(--muted); }
+
+.result { display: flex; flex-direction: column; gap: 14px; }
+.score { font-family: var(--display); font-size: 3rem; line-height: 1; margin: 0; font-variant-numeric: tabular-nums; }
+.score small { font-size: 1.2rem; color: var(--muted); font-family: var(--body); }
+.miss { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.miss li { border-left: 3px solid var(--bad); padding: 4px 0 4px 12px; }
+.miss .s { font-family: var(--display); font-size: 1.15rem; }
+.miss .s b { color: var(--good); }
+.miss .r { color: var(--muted); font-size: 0.92rem; }
+.script { display: inline-flex; border: 1.5px solid var(--accent); border-radius: 999px; overflow: hidden; align-self: flex-start; margin-top: 8px; }
+.script button { font: inherit; font-weight: 700; padding: 6px 16px; border: none; background: transparent; color: var(--accent); cursor: pointer; }
+.script button[aria-pressed="true"] { background: var(--accent); color: var(--surface); }
+.script button:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
+.tr { color: var(--muted); font-size: 0.9em; }
+.trn { display: block; font-family: var(--body); font-size: 0.8rem; color: var(--muted); font-weight: 400; text-transform: none; letter-spacing: 0; }
+.trn.in { display: inline; font-size: 0.92em; }
+.inf { display: block; font-family: var(--mono); font-size: 0.85rem; color: var(--ink); text-transform: none; letter-spacing: 0; font-weight: 500; }
+.trn-tg { align-self: flex-start; display: inline-flex; gap: 6px; align-items: center; font-size: 0.9rem; color: var(--muted); cursor: pointer; }
+:has(> .trn-tg input:not(:checked)) .trn { display: none; }
+@media (max-width: 420px) { .cheat-body:has(> .trn-tg) :is(td, th), section.rule:has(> .trn-tg) :is(td, th) { padding-left: 3px; padding-right: 3px; } .cheat-body:has(> .trn-tg) td.f, section.rule:has(> .trn-tg) td.f { font-size: 0.82rem; } }
+.cheat-body:has(> .trn-tg) :is(td, th) { white-space: normal; }
+.cheat-body:has(> .trn-tg) :is(td, th), section.rule:has(> .trn-tg) :is(td, th) { font-size: 0.86rem; line-height: 1.42; }
+.cheat-body:has(> .trn-tg) th, section.rule:has(> .trn-tg) th { font-size: 0.74rem; }
+.cheat-body:has(> .trn-tg) td.f, section.rule:has(> .trn-tg) td.f { font-size: 0.86rem; }
+.inf-note { display: block; text-transform: none; letter-spacing: 0; font-size: 0.72rem; font-weight: 400; }
+.parse { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; }
+.parse-h { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: flex; flex-direction: column; padding: 6px 10px; border-radius: 8px; background: var(--bg); border-top: 3px solid var(--line); min-width: 0; }
+.chip .cw { font-family: var(--display); font-size: 1.1rem; line-height: 1.2; }
+.chip .cp { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+.chip .cr { font-size: 0.85rem; color: var(--muted); }
+.chip.pos-V { border-top-color: var(--pos-v); } .chip.pos-V .cp { color: var(--pos-v); }
+.chip.pos-P { border-top-color: var(--pos-p); } .chip.pos-P .cp { color: var(--pos-p); }
+.chip.pos-N { border-top-color: var(--pos-n); } .chip.pos-N .cp { color: var(--pos-n); }
+.chip.pos-A { border-top-color: var(--pos-a); } .chip.pos-A .cp { color: var(--pos-a); }
+.ab { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.ab-c { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 8px; background: var(--bg); min-width: 0; }
+.ab-l, .ab-y { font-family: var(--display); font-size: 1.25rem; line-height: 1.2; }
+.ab-l { color: var(--accent); }
+.ab-r { font-size: 0.85rem; color: var(--muted); }
+header details.cheat { margin-top: 10px; }
+.chip { font: inherit; color: inherit; text-align: left; border: none; cursor: pointer; }
+.chip:hover:not(:disabled) { background: var(--accent-soft); }
+.chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.chip:disabled { cursor: default; }
+.chip .cs { font-size: 0.72rem; color: var(--accent); font-weight: 700; }
+.chip.saved .cs { color: var(--good); }
+.parse-h a { color: var(--accent); }
+.back { align-self: flex-start; font-weight: 700; color: var(--accent); text-decoration: none; font-size: 0.95rem; margin: -10px 0 -4px -8px; padding: 10px 8px; }
+.back:hover { text-decoration: underline; text-underline-offset: 3px; }
+.back:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.st { position: relative; display: inline-block; line-height: 1; }
+.st::after { content: ""; position: absolute; left: 50%; top: 0.02em; width: 0.17em; height: 0.26em; margin-left: -0.05em; background: var(--stress); clip-path: polygon(62% 0, 100% 14%, 22% 100%, 6% 92%); pointer-events: none; }
+.st.up::after { top: -0.17em; }
+.st.i::after { top: -0.27em; }
+.st.i.cy::after { top: 0.02em; }
+.nw { white-space: nowrap; }
+.topics { display: flex; flex-wrap: wrap; gap: 8px; }
+.topics button { font: inherit; font-weight: 700; font-size: 0.92rem; padding: 6px 14px; border: 1.5px solid var(--accent); border-radius: 999px; background: transparent; color: var(--accent); cursor: pointer; }
+.topics button[aria-pressed="true"] { background: var(--accent); color: var(--surface); }
+.topics button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.topics .n { font-weight: 400; opacity: 0.75; margin-left: 6px; }
+.nostress .st::after { display: none; }
+.nostress .st-note { display: none; }
+/* Stress toggle: a calm switch; only the small dot is red (same red as the stress marks), so it does not look like an error */
+.stress-tg { font: inherit; font-weight: 700; padding: 6px 14px; border: 1.5px solid var(--accent); border-radius: 999px; background: var(--surface); color: var(--muted); cursor: pointer; align-self: flex-start; margin-top: 8px; display: inline-flex; align-items: center; gap: 7px; }
+.stress-tg[aria-pressed]::before { content: ""; flex: none; width: 0.55em; height: 0.55em; border-radius: 50%; background: var(--line); box-shadow: inset 0 0 0 1.5px var(--muted); }
+.stress-tg[aria-pressed="true"] { color: var(--ink); }
+.stress-tg[aria-pressed="true"]::before { background: var(--stress); box-shadow: none; }
+.stress-tg:not([aria-pressed]) { border-color: var(--accent); color: var(--accent); }
+.stress-tg:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+@media (max-width: 420px) { .sentence { font-size: 1.4rem; } h1 { font-size: 1.7rem; } }
+@media (prefers-reduced-motion: reduce) { .fill { transition: none; } }
+/* Quiz flow: the verdict sits right under the question, «Дальше» stays pinned to the bottom of the screen */
+#app { display: flex; flex-direction: column; gap: 12px; }
+.next-bar { position: sticky; bottom: 0; z-index: 5; padding: 14px 0 max(12px, env(safe-area-inset-bottom, 0px)); background: linear-gradient(to bottom, transparent, var(--bg) 40%); }
+.next-bar:empty { display: none; }
+.tbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.tbar .script, .tbar .stress-tg { margin-top: 0; align-self: auto; }
+.top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.theme-tg { font: inherit; font-size: 1rem; line-height: 1; width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.theme-tg:hover { border-color: var(--accent); }
+.theme-tg:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wrap:has(> #app) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 10px; align-items: start; }
+.wrap:has(> #app) > :not(details.cheat) { grid-column: 1 / -1; }
+.wrap:has(> #app) > details.cheat[open] { grid-column: 1 / -1; }
+.wrap:has(> #app) > details.cheat { min-width: 0; }
+.mix-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+.mix-tabs button { font: inherit; font-weight: 700; font-size: 0.85rem; padding: 5px 11px; border-radius: 999px; border: 1.5px solid var(--accent); background: transparent; color: var(--accent); cursor: pointer; }
+.mix-tabs button[aria-selected="true"] { background: var(--accent); color: var(--surface); }
+.mix-pane[hidden] { display: none; }
+.mix-pane { display: flex; flex-direction: column; gap: 12px; }
+.mix-pane > .cheat-body { padding: 0; }
+@media (min-width: 1080px) {
+  .wrap:has(> #app):has(> #cheat[open]) { max-width: 1280px; grid-template-columns: minmax(0, 1fr) minmax(480px, 600px); gap: 18px 24px; }
+  .wrap:has(> #app):has(> #cheat[open]) > #abc,
+  .wrap:has(> #app):has(> #cheat[open]) > #topics,
+  .wrap:has(> #app):has(> #cheat[open]) > #app { grid-column: 1; }
+  .wrap:has(> #app):has(> #cheat[open]) > #cheat[open] { grid-column: 2; grid-row: 2 / span 4; position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; }
+}
+@media (hover: none) { .keys:not(.tap) { display: none; } }
+/* Phone: compact header, topics in one swipeable row, so the question fits on the first screen */
+@media (max-width: 600px) {
+  .wrap, .wrap:has(> #app) { gap: 10px 8px; }
+  body.q-active header .sub { display: none; }
+  .hide-m { display: none; }
+  details.cheat summary { padding: 9px 10px; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tbar { gap: 6px; }
+  .tbar .script button, .tbar .stress-tg { padding: 6px 8px; font-size: 0.82rem; }
+  .topics { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 2px 16px;
+    -webkit-mask-image: linear-gradient(to right, #000 85%, transparent); mask-image: linear-gradient(to right, #000 85%, transparent); }
+  .topics::-webkit-scrollbar { display: none; }
+  .topics button { flex: none; white-space: nowrap; }
+  .topics.at-end { -webkit-mask-image: none; mask-image: none; }
+  .next-bar .btn { width: 100%; }
+}
+.type-form { display: flex; flex-direction: column; gap: 10px; margin-top: 2px; }
+.type-in { font: inherit; font-family: var(--display); font-size: 1.25rem; width: 100%; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); }
+.type-in:focus { outline: 2px solid var(--accent); border-color: var(--accent); background: var(--surface); }
+.type-in.ok { border-color: var(--good); background: var(--good-soft); }
+.type-in.no { border-color: var(--bad); background: var(--bad-soft); }
+.char-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.char-bar[hidden], .actions[hidden] { display: none; }
+.ch-btn { font: inherit; font-family: var(--display); font-weight: 700; font-size: 1.05rem; min-width: 36px; height: 36px; padding: 0 9px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.ch-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+.ch-sep { width: 1px; height: 22px; background: var(--line); margin: 0 2px; }
+.row-lbl { font-weight: 600; color: var(--ink); white-space: nowrap; }
+.row-lbl .sub-lbl { display: block; font-size: 0.75rem; font-weight: 400; color: var(--muted); }
+.rule-list { display: flex; flex-direction: column; gap: 5px; }
+.rule-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; }
+.end-tag { font-family: var(--mono); font-size: 0.78rem; font-weight: 700; color: var(--accent); background: var(--accent-soft); padding: 1px 6px; border-radius: 5px; white-space: nowrap; flex: none; }
+.end-note { font-size: 0.78rem; color: var(--muted); white-space: nowrap; }
+.ex { white-space: nowrap; display: inline-block; }
+.w { font-family: var(--mono); font-size: 0.85rem; font-weight: 500; color: var(--accent); }
+.rod-mob { display: none; }
+.mob-card-grp { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--bg); display: flex; flex-direction: column; gap: 7px; }
+.mob-card-title { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+.mob-card-sec { display: flex; flex-direction: column; gap: 4px; font-size: 0.84rem; }
+.mob-card-lbl { font-size: 0.75rem; font-weight: 700; color: var(--muted); }
+.rod-short { margin: 0; padding-left: 1.15em; display: flex; flex-direction: column; gap: 6px; font-size: 0.86rem; line-height: 1.45; }
+.rod-subtbl td, .rod-subtbl th { white-space: normal !important; vertical-align: top; }
+.rod-subtbl td:first-child { width: 1%; white-space: nowrap !important; font-weight: 600; color: var(--ink); }
+.rod-subtbl.stack .ex { margin-right: 10px; }
+@media (max-width: 600px) {
+  .rod-pc { display: none; }
+  .rod-mob { display: flex; flex-direction: column; gap: 8px; }
+  .rod-subtbl td:first-child { white-space: normal !important; width: 34%; }
+  .rod-subtbl.stack tr { display: block; padding: 4px 0; }
+  .rod-subtbl.stack thead th:first-child { display: block; }
+  .rod-subtbl.stack thead th:last-child { display: none; }
+  .rod-subtbl.stack td { display: block; width: auto !important; border: 0; padding-top: 2px; padding-bottom: 2px; }
+  .rod-subtbl.stack tr + tr { border-top: 1px solid var(--line); }
+  .rod-subtbl.stack .ex { display: block; }
+}
+/* === AI-PANEL CSS: «Спросить ИИ» (одинаковый блок в biti-quiz.html и glagoli-quiz.html) === */
+.card.ai { gap: 10px; padding: 14px 16px; }
+.card.ai:has(> .ai-open:only-child) { padding: 0; border: none; background: none; }
+.ai-open { align-self: flex-start; font: inherit; font-weight: 700; font-size: 0.95rem; min-height: 40px; padding: 8px 16px; border-radius: 999px; border: 1.5px solid var(--accent); background: var(--surface); color: var(--accent); cursor: pointer; }
+.ai-open:hover { background: var(--accent-soft); }
+.ai-open:focus-visible, .ai-chip:focus-visible, .ai-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ai-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ai-h { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; }
+.ai-link { font: inherit; font-size: 0.85rem; background: none; border: none; padding: 4px 2px; color: var(--accent); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.ai-log { display: flex; flex-direction: column; gap: 8px; }
+.ai-msg { border-radius: 10px; padding: 10px 12px; line-height: 1.45; overflow-wrap: anywhere; }
+.ai-msg p, .ai-msg ul, .ai-msg ol { margin: 0 0 6px; }
+.ai-msg > :last-child { margin-bottom: 0; }
+.ai-msg ul, .ai-msg ol { padding-left: 1.2em; }
+.ai-msg code { font-family: var(--mono); font-size: 0.9em; }
+.ai-msg.me { align-self: flex-end; max-width: 88%; background: var(--accent); color: var(--surface); }
+.ai-msg.bot { background: var(--bg); border: 1px solid var(--line); }
+.ai-msg.err { background: var(--bad-soft); color: var(--ink); }
+.ai-msg.wait { color: var(--muted); font-style: italic; }
+.ai-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ai-chip { font: inherit; font-size: 0.88rem; min-height: 36px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.ai-chip:hover { border-color: var(--accent); background: var(--accent-soft); }
+.ai-form { display: flex; gap: 8px; align-items: flex-end; }
+.ai-in { font: inherit; font-size: 1rem; flex: 1; min-width: 0; min-height: 44px; max-height: 160px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); resize: vertical; }
+.ai-in:focus { outline: 2px solid var(--accent); border-color: var(--accent); background: var(--surface); }
+.ai-form .btn { flex: none; min-height: 44px; }
+
+.ai-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ai a.btn { text-decoration: none; display: inline-flex; align-items: center; }
+.ai-txt { margin: 0; }
+/* === /AI-PANEL CSS === */
+/* === CTX-SHEET CSS: шпаргалка соседней темы у вопроса (одинаковый блок в biti-quiz.html и glagoli-quiz.html) === */
+.ctx-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.ctx-btn { font: inherit; font-size: 0.92rem; font-weight: 600; min-height: 40px; padding: 6px 14px; border-radius: 999px; border: 1.5px solid var(--accent); background: var(--surface); color: var(--accent); cursor: pointer; text-align: left; }
+.ctx-btn:hover { background: var(--accent-soft); }
+.ctx-btn:focus-visible, .ctx-x:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ctx-btn .ctx-w { font-family: var(--mono); font-weight: 500; }
+.ctx-ov { position: fixed; inset: 0; z-index: 40; background: rgba(10, 16, 26, 0.55); display: flex; justify-content: center; align-items: center; padding: 24px; }
+.ctx-ov[hidden] { display: none; }
+.ctx-sheet { background: var(--bg); width: 100%; max-width: 1120px; height: 100%; max-height: 900px; border-radius: 14px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,0.3); }
+.ctx-h { display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 16px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.ctx-h b { flex: 1; font-family: var(--display); font-size: 1.15rem; }
+.ctx-h a { font-weight: 700; font-size: 0.88rem; color: var(--accent); }
+.ctx-x { font: inherit; font-size: 1.4rem; line-height: 1; width: 40px; height: 40px; flex: none; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
+.ctx-sheet iframe { flex: 1; border: 0; width: 100%; background: var(--bg); }
+body.ctx-lock { overflow: hidden; }
+.part { display: flex; flex-direction: column; gap: 12px; }
+@media (max-width: 600px) {
+  .ctx-ov { padding: 0; align-items: flex-end; }
+  .ctx-sheet { max-height: none; height: 94%; border-radius: 14px 14px 0 0; }
+  .ctx-h b { font-size: 1.02rem; }
+}
+/* === /CTX-SHEET CSS === */
+.built { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; min-height: 52px; padding: 8px 10px; border: 1.5px dashed var(--line); border-radius: 10px; }
+.built.ok { border: 1.5px solid var(--good); background: var(--good-soft); }
+.built.no { border: 1.5px solid var(--bad); background: var(--bad-soft); }
+.built .ph { color: var(--muted); align-self: center; }
+.built .end { font-family: var(--display); font-size: 1.3rem; margin-left: -6px; }
+.tiles { display: flex; flex-wrap: wrap; gap: 8px; }
+.tiles[hidden], .actions[hidden] { display: none; }
+.tile { font: inherit; font-family: var(--display); font-size: 1.25rem; padding: 6px 14px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.tile:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+.tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tiles .tile:disabled { visibility: hidden; }
+.built .tile { border-color: var(--accent); }
+.built .tile:disabled { cursor: default; border-color: transparent; background: transparent; padding-inline: 2px; }
+.btn:disabled { opacity: 0.45; cursor: default; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="top-row noconv">
+      <a class="back noconv" href="index.html">← Все тесты</a>
+      <button type="button" class="theme-tg noconv" id="theme-tg" aria-label="Переключить тему" title="Светлая / тёмная тема">🌙</button>
+    </div>
+    <h1>Падежи слов: <em>что? чего?</em></h1>
+    <p class="sub">Винительный и родительный падеж существительных в быту: Dajte mi jednu kafu, Čekam majstora, Nema vode, Čašu vode, molim. Если ошибёшься, будет объяснение.</p>
+    <div class="tbar noconv">
+      <div class="script noconv" role="group" aria-label="Алфавит">
+        <button id="sc-mix" aria-pressed="true">Вперемешку</button>
+        <button id="sc-lat" aria-pressed="false">Latinica</button>
+        <button id="sc-cyr" aria-pressed="false">Ћирилица</button>
+      </div>
+      <button class="stress-tg noconv" id="stress-tg" aria-pressed="true" title="Показать или скрыть ударения">Ударения<span class="hide-m">: вкл</span></button>
+    </div>
+  </header>
+
+  <details class="cheat noconv" id="abc">
+    <summary>Алфавит<span class="hide-m">: латиница, кириллица и как звучит</span></summary>
+    <div class="cheat-body">
+      <p class="sub">30 букв, одна буква = один звук. Порядок как в сербской азбуке.</p>
+      <div class="ab"><div class="ab-c"><span class="ab-l">A a</span><span class="ab-y">А а</span><span class="ab-r">а</span></div><div class="ab-c"><span class="ab-l">B b</span><span class="ab-y">Б б</span><span class="ab-r">б</span></div><div class="ab-c"><span class="ab-l">V v</span><span class="ab-y">В в</span><span class="ab-r">в</span></div><div class="ab-c"><span class="ab-l">G g</span><span class="ab-y">Г г</span><span class="ab-r">г</span></div><div class="ab-c"><span class="ab-l">D d</span><span class="ab-y">Д д</span><span class="ab-r">д</span></div><div class="ab-c"><span class="ab-l">Đ đ</span><span class="ab-y">Ђ ђ</span><span class="ab-r">мягкое «дь», почти «джь»</span></div><div class="ab-c"><span class="ab-l">E e</span><span class="ab-y">Е е</span><span class="ab-r">э</span></div><div class="ab-c"><span class="ab-l">Ž ž</span><span class="ab-y">Ж ж</span><span class="ab-r">ж</span></div><div class="ab-c"><span class="ab-l">Z z</span><span class="ab-y">З з</span><span class="ab-r">з</span></div><div class="ab-c"><span class="ab-l">I i</span><span class="ab-y">И и</span><span class="ab-r">и</span></div><div class="ab-c"><span class="ab-l">J j</span><span class="ab-y">Ј ј</span><span class="ab-r">й</span></div><div class="ab-c"><span class="ab-l">K k</span><span class="ab-y">К к</span><span class="ab-r">к</span></div><div class="ab-c"><span class="ab-l">L l</span><span class="ab-y">Л л</span><span class="ab-r">л</span></div><div class="ab-c"><span class="ab-l">Lj lj</span><span class="ab-y">Љ љ</span><span class="ab-r">ль</span></div><div class="ab-c"><span class="ab-l">M m</span><span class="ab-y">М м</span><span class="ab-r">м</span></div><div class="ab-c"><span class="ab-l">N n</span><span class="ab-y">Н н</span><span class="ab-r">н</span></div><div class="ab-c"><span class="ab-l">Nj nj</span><span class="ab-y">Њ њ</span><span class="ab-r">нь</span></div><div class="ab-c"><span class="ab-l">O o</span><span class="ab-y">О о</span><span class="ab-r">о (не «а»)</span></div><div class="ab-c"><span class="ab-l">P p</span><span class="ab-y">П п</span><span class="ab-r">п</span></div><div class="ab-c"><span class="ab-l">R r</span><span class="ab-y">Р р</span><span class="ab-r">р, бывает гласной: srpski</span></div><div class="ab-c"><span class="ab-l">S s</span><span class="ab-y">С с</span><span class="ab-r">с</span></div><div class="ab-c"><span class="ab-l">T t</span><span class="ab-y">Т т</span><span class="ab-r">т</span></div><div class="ab-c"><span class="ab-l">Ć ć</span><span class="ab-y">Ћ ћ</span><span class="ab-r">мягкое «чь»</span></div><div class="ab-c"><span class="ab-l">U u</span><span class="ab-y">У у</span><span class="ab-r">у</span></div><div class="ab-c"><span class="ab-l">F f</span><span class="ab-y">Ф ф</span><span class="ab-r">ф</span></div><div class="ab-c"><span class="ab-l">H h</span><span class="ab-y">Х х</span><span class="ab-r">х</span></div><div class="ab-c"><span class="ab-l">C c</span><span class="ab-y">Ц ц</span><span class="ab-r">ц</span></div><div class="ab-c"><span class="ab-l">Č č</span><span class="ab-y">Ч ч</span><span class="ab-r">твёрдое «ч»</span></div><div class="ab-c"><span class="ab-l">Dž dž</span><span class="ab-y">Џ џ</span><span class="ab-r">твёрдое «дж»</span></div><div class="ab-c"><span class="ab-l">Š š</span><span class="ab-y">Ш ш</span><span class="ab-r">ш</span></div></div>
+    </div>
+  </details>
+
+  <details class="cheat" id="cheat">
+    <summary>Шпаргалка<span class="hide-m">: что? кого? чего?</span></summary>
+    <div class="cheat-body">
+      <label class="trn-tg"><input type="checkbox" checked> Показывать перевод</label>
+      <div class="tbl">
+        <table class="rod-subtbl">
+          <thead><tr><th>Слово</th><th>Им.<br>кто? что?</th><th>Вин.<br>кого? что?</th><th>Род.<br>чего?</th></tr></thead>
+          <tbody>
+            <tr><td>Жен. на -a<br><span class="end-note" style="white-space: normal">вин. -u, род. -e</span></td><td class="f">kafa<span class="trn">кофе</span></td><td class="f">kafu<span class="trn">кофе</span></td><td class="f">kafe<span class="trn">кофе</span></td></tr>
+            <tr><td>Муж., предмет<br><span class="end-note" style="white-space: normal">вин. как есть, род. + -a</span></td><td class="f">hleb<span class="trn">хлеб</span></td><td class="f">hleb<span class="trn">хлеб</span></td><td class="f">hleba<span class="trn">хлеба</span></td></tr>
+            <tr><td>Муж., человек<br><span class="end-note" style="white-space: normal">вин. и род. + -a</span></td><td class="f">brat<span class="trn">брат</span></td><td class="f">brata<span class="trn">брата</span></td><td class="f">brata<span class="trn">брата</span></td></tr>
+            <tr><td>Мужчина на -a<br><span class="end-note" style="white-space: normal">как жен.: -u, -e</span></td><td class="f">tata<span class="trn">папа</span></td><td class="f">tatu<span class="trn">папу</span></td><td class="f">tate<span class="trn">папы</span></td></tr>
+            <tr><td>Средний род<br><span class="end-note" style="white-space: normal">вин. как есть, род. -a</span></td><td class="f">pivo<span class="trn">пиво</span></td><td class="f">pivo<span class="trn">пиво</span></td><td class="f">piva<span class="trn">пива</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="tbl">
+        <table class="rod-subtbl">
+          <thead><tr><th>«Один»</th><th>Мужской</th><th>Женский</th><th>Средний</th></tr></thead>
+          <tbody>
+            <tr><td>Кто? что?</td><td class="f">jedan sok<span class="trn">один сок</span></td><td class="f">jedna kafa<span class="trn">один кофе</span></td><td class="f">jedno pivo<span class="trn">одно пиво</span></td></tr>
+            <tr><td>Кого? что?</td><td class="f">jedan sok<br>jednog brata<span class="trn">один сок, одного брата</span></td><td class="f">jednu kafu<span class="trn">один кофе</span></td><td class="f">jedno pivo<span class="trn">одно пиво</span></td></tr>
+            <tr><td>Кого? чего?</td><td class="f">jednog<span class="trn">одного</span></td><td class="f">jedne<span class="trn">одной</span></td><td class="f">jednog<span class="trn">одного</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul class="rules">
+        <li><strong>Род — по сербскому слову</strong>, а не по русскому переводу: <b>kafa</b><span class="trn in"> (кофе)</span>, <b>čaša</b><span class="trn in"> (стакан)</span>, <b>limunada</b><span class="trn in"> (лимонад)</span> — женский род, потому что на -a.</li>
+        <li><strong>Винительный — что? кого?</strong> после <b>želim, imam, vidim, čekam, tražim, plaćam, zovem, dajte mi</b>: <b>Želim kafu.</b><span class="trn in"> (Я хочу кофе.)</span> <b>Čekam majstora.</b><span class="trn in"> (Я жду мастера.)</span></li>
+        <li><strong>Родительный — чего?</strong> после <b>nema</b><span class="trn in"> (нет)</span> и после количества: <b>Nema vode.</b><span class="trn in"> (Нет воды.)</span> <b>malo hleba</b><span class="trn in"> (немного хлеба)</span>, <b>parče torte</b><span class="trn in"> (кусок торта)</span>, <b>Nema problema.</b><span class="trn in"> (Без проблем.)</span></li>
+        <li><strong>Два падежа в одной фразе</strong>: <b>Dajte mi čašu vode.</b><span class="trn in"> (Дайте мне стакан воды.)</span> čašu — что даёте? vode — стакан чего?</li>
+        <li><strong>Подлежащее не меняется</strong>: <b>Koliko košta kafa?</b><span class="trn in"> (Сколько стоит кофе?)</span> <b>Gde je tata?</b><span class="trn in"> (Где папа?)</span> <b>Treba mi soba.</b><span class="trn in"> (Мне нужна комната.)</span></li>
+        <li><strong>Не переноси русский падеж</strong>: <b>zovem mamu</b><span class="trn in"> (звоню маме)</span>, <b>plaćam kiriju</b><span class="trn in"> (плачу за квартиру)</span>. После <b>ne</b> + глагол — тоже винительный: <b>ne pijem kafu</b><span class="trn in"> (не пью кофе)</span>.</li>
+        <li>Подробно: <a href="gramatika.html#akuz">«Грамматика» → винительный</a> и <a href="gramatika.html#gen">родительный</a>.</li>
+      </ul>
+    </div>
+  </details>
+
+
+  <div class="topics noconv" id="topics" role="group" aria-label="Тема"></div>
+  <main id="app"></main>
+</div>
+
+<script>
+const ITEMS = [{"s":"Винительный: что?","t":"Dajte mi jednu ___.","ru":"Дайте мне один кофе.","o":["kafu","kafa","kafe"],"ai":0,"h":"kafa","g":{"mi":["P","мне"]},"why":["<p>Правильно: <code>{{sr:kafu}}</code></p><p>kafa — женский род (на -a), хотя по-русски «кофе» мужского. Дайте что? Винительный: -a меняется на -u: <b>kafu</b>. Как по-русски «дайте воду».</p>","<p>Правильно: <code>{{sr:kafu}}</code></p><p>kafa — женский род (на -a), хотя по-русски «кофе» мужского. Дайте что? Винительный: -a меняется на -u: <b>kafu</b>. Как по-русски «дайте воду».</p>","<p>Правильно: <code>{{sr:kafu}}</code></p><p>kafa — женский род (на -a), хотя по-русски «кофе» мужского. Дайте что? Винительный: -a меняется на -u: <b>kafu</b>. Как по-русски «дайте воду».</p>"]},{"s":"Винительный: что?","t":"Želim ___.","ru":"Я хочу лимонад.","o":["limunadu","limunada","limunade"],"ai":0,"h":"limunada","why":["<p>Правильно: <code>{{sr:limunadu}}</code></p><p>limunada — женский род (на -a), хотя «лимонад» по-русски мужского. Хочу что? <b>limunadu</b>. Род всегда смотрим по сербскому слову.</p>","<p>Правильно: <code>{{sr:limunadu}}</code></p><p>limunada — женский род (на -a), хотя «лимонад» по-русски мужского. Хочу что? <b>limunadu</b>. Род всегда смотрим по сербскому слову.</p>","<p>Правильно: <code>{{sr:limunadu}}</code></p><p>limunada — женский род (на -a), хотя «лимонад» по-русски мужского. Хочу что? <b>limunadu</b>. Род всегда смотрим по сербскому слову.</p>"]},{"s":"Винительный: что?","t":"Plaćam ___ na kraju meseca.","ru":"Я плачу за квартиру в конце месяца.","o":["kiriju","kirija","kirije"],"ai":0,"h":"kirija","why":["<p>Правильно: <code>{{sr:kiriju}}</code></p><p>По-русски «плачу <i>за</i> квартиру», а по-сербски без предлога: плачу что? <b>kiriju</b> (винительный, -a → -u).</p>","<p>Правильно: <code>{{sr:kiriju}}</code></p><p>По-русски «плачу <i>за</i> квартиру», а по-сербски без предлога: плачу что? <b>kiriju</b> (винительный, -a → -u).</p>","<p>Правильно: <code>{{sr:kiriju}}</code></p><p>По-русски «плачу <i>за</i> квартиру», а по-сербски без предлога: плачу что? <b>kiriju</b> (винительный, -a → -u).</p>"]},{"s":"Винительный: что?","t":"Tražim ___ u centru.","ru":"Я ищу комнату в центре.","o":["sobu","soba","sobe"],"ai":0,"h":"soba","why":["<p>Правильно: <code>{{sr:sobu}}</code></p><p>Ищу что? soba — женский род: <b>sobu</b>. sobe — это «комнаты» (родительный или мн. число).</p>","<p>Правильно: <code>{{sr:sobu}}</code></p><p>Ищу что? soba — женский род: <b>sobu</b>. sobe — это «комнаты» (родительный или мн. число).</p>","<p>Правильно: <code>{{sr:sobu}}</code></p><p>Ищу что? soba — женский род: <b>sobu</b>. sobe — это «комнаты» (родительный или мн. число).</p>"]},{"s":"Винительный: что?","t":"Kupujem ___ i mleko.","ru":"Я покупаю рогалик и молоко.","o":["kiflu","kifla","kifle"],"ai":0,"h":"kifla","why":["<p>Правильно: <code>{{sr:kiflu}}</code></p><p>Покупаю что? kifla — женский род: <b>kiflu</b>. А mleko — средний род, в винительном не меняется.</p>","<p>Правильно: <code>{{sr:kiflu}}</code></p><p>Покупаю что? kifla — женский род: <b>kiflu</b>. А mleko — средний род, в винительном не меняется.</p>","<p>Правильно: <code>{{sr:kiflu}}</code></p><p>Покупаю что? kifla — женский род: <b>kiflu</b>. А mleko — средний род, в винительном не меняется.</p>"]},{"s":"Винительный: что?","t":"Dajte mi ___, molim vas.","ru":"Дайте мне счёт, пожалуйста.","o":["račun","računa","računu"],"ai":0,"h":"račun","g":{"mi":["P","мне"]},"why":["<p>Правильно: <code>{{sr:račun}}</code></p><p>račun — мужской род, предмет. В винительном предметы мужского рода <b>не меняются</b>: račun. Окончание -a получают только люди и животные (brata).</p>","<p>Правильно: <code>{{sr:račun}}</code></p><p>račun — мужской род, предмет. В винительном предметы мужского рода <b>не меняются</b>: račun. Окончание -a получают только люди и животные (brata).</p>","<p>Правильно: <code>{{sr:račun}}</code></p><p>račun — мужской род, предмет. В винительном предметы мужского рода <b>не меняются</b>: račun. Окончание -a получают только люди и животные (brata).</p>"]},{"s":"Винительный: что?","t":"Tražim ___.","ru":"Я ищу ключ.","o":["ključ","ključa","ključu"],"ai":0,"h":"ključ","why":["<p>Правильно: <code>{{sr:ključ}}</code></p><p>ključ — предмет мужского рода: не меняется. ključa — это «ключа» (родительный: nema ključa — нет ключа).</p>","<p>Правильно: <code>{{sr:ključ}}</code></p><p>ključ — предмет мужского рода: не меняется. ključa — это «ключа» (родительный: nema ključa — нет ключа).</p>","<p>Правильно: <code>{{sr:ključ}}</code></p><p>ključ — предмет мужского рода: не меняется. ključa — это «ключа» (родительный: nema ključa — нет ключа).</p>"]},{"s":"Винительный: что?","t":"Naručujem ___.","ru":"Я заказываю пиво.","o":["pivo","piva","pivu"],"ai":0,"h":"pivo","why":["<p>Правильно: <code>{{sr:pivo}}</code></p><p>pivo — средний род (на -o). В винительном не меняется: <b>pivo</b>. piva — это «пива», родительный (čaša piva — стакан пива).</p>","<p>Правильно: <code>{{sr:pivo}}</code></p><p>pivo — средний род (на -o). В винительном не меняется: <b>pivo</b>. piva — это «пива», родительный (čaša piva — стакан пива).</p>","<p>Правильно: <code>{{sr:pivo}}</code></p><p>pivo — средний род (на -o). В винительном не меняется: <b>pivo</b>. piva — это «пива», родительный (čaša piva — стакан пива).</p>"]},{"s":"Винительный: что?","t":"Pijem ___ sa limunom.","ru":"Я пью чай с лимоном.","o":["čaj","čaja","čaju"],"ai":0,"h":"čaj","why":["<p>Правильно: <code>{{sr:čaj}}</code></p><p>čaj — предмет мужского рода: в винительном не меняется.</p>","<p>Правильно: <code>{{sr:čaj}}</code></p><p>čaj — предмет мужского рода: в винительном не меняется.</p>","<p>Правильно: <code>{{sr:čaj}}</code></p><p>čaj — предмет мужского рода: в винительном не меняется.</p>"]},{"s":"Винительный: что?","t":"Plaćam internet i ___.","ru":"Я плачу за интернет и электричество.","o":["struju","struja","struje"],"ai":0,"h":"struja","why":["<p>Правильно: <code>{{sr:struju}}</code></p><p>struja — женский род: <b>struju</b>. internet — предмет мужского рода, не меняется.</p>","<p>Правильно: <code>{{sr:struju}}</code></p><p>struja — женский род: <b>struju</b>. internet — предмет мужского рода, не меняется.</p>","<p>Правильно: <code>{{sr:struju}}</code></p><p>struja — женский род: <b>struju</b>. internet — предмет мужского рода, не меняется.</p>"]},{"s":"Винительный: что?","t":"Ne pijem ___ uveče.","ru":"Я не пью кофе вечером.","o":["kafu","kafe","kafa"],"ai":0,"h":"kafa","why":["<p>Правильно: <code>{{sr:kafu}}</code></p><p>После <b>ne</b> + глагол в сербском обычно тот же винительный: ne pijem <b>kafu</b>. Родительный ставят после <b>nema</b> (нет): nema kafe.</p>","<p>Правильно: <code>{{sr:kafu}}</code></p><p>После <b>ne</b> + глагол в сербском обычно тот же винительный: ne pijem <b>kafu</b>. Родительный ставят после <b>nema</b> (нет): nema kafe.</p>","<p>Правильно: <code>{{sr:kafu}}</code></p><p>После <b>ne</b> + глагол в сербском обычно тот же винительный: ne pijem <b>kafu</b>. Родительный ставят после <b>nema</b> (нет): nema kafe.</p>"]},{"s":"Винительный: кого?","t":"Vidim ___.","ru":"Я вижу брата.","o":["brata","brat","bratu"],"ai":0,"h":"brat","why":["<p>Правильно: <code>{{sr:brata}}</code></p><p>brat — человек мужского рода. В винительном добавляется -a: <b>brata</b>. Как в русском: вижу брата.</p>","<p>Правильно: <code>{{sr:brata}}</code></p><p>brat — человек мужского рода. В винительном добавляется -a: <b>brata</b>. Как в русском: вижу брата.</p>","<p>Правильно: <code>{{sr:brata}}</code></p><p>brat — человек мужского рода. В винительном добавляется -a: <b>brata</b>. Как в русском: вижу брата.</p>"]},{"s":"Винительный: кого?","t":"Čekam ___.","ru":"Я жду мастера.","o":["majstora","majstor","majstoru"],"ai":0,"h":"majstor","why":["<p>Правильно: <code>{{sr:majstora}}</code></p><p>Жду кого? majstor — человек мужского рода: + -a, <b>majstora</b>.</p>","<p>Правильно: <code>{{sr:majstora}}</code></p><p>Жду кого? majstor — человек мужского рода: + -a, <b>majstora</b>.</p>","<p>Правильно: <code>{{sr:majstora}}</code></p><p>Жду кого? majstor — человек мужского рода: + -a, <b>majstora</b>.</p>"]},{"s":"Винительный: кого?","t":"Zovem ___.","ru":"Я зову официанта.","o":["konobara","konobar","konobaru"],"ai":0,"h":"konobar","why":["<p>Правильно: <code>{{sr:konobara}}</code></p><p>Зову кого? konobar — человек: <b>konobara</b>. Предмет остался бы без изменений (zovem taksi).</p>","<p>Правильно: <code>{{sr:konobara}}</code></p><p>Зову кого? konobar — человек: <b>konobara</b>. Предмет остался бы без изменений (zovem taksi).</p>","<p>Правильно: <code>{{sr:konobara}}</code></p><p>Зову кого? konobar — человек: <b>konobara</b>. Предмет остался бы без изменений (zovem taksi).</p>"]},{"s":"Винительный: кого?","t":"Čekam ___.","ru":"Я жду друга.","o":["prijatelja","prijatelj","prijatelju"],"ai":0,"h":"prijatelj","why":["<p>Правильно: <code>{{sr:prijatelja}}</code></p><p>prijatelj — человек: + -a. Форма совпадает с родительным (nema prijatelja — нет друга), как и в русском: жду друга / нет друга.</p>","<p>Правильно: <code>{{sr:prijatelja}}</code></p><p>prijatelj — человек: + -a. Форма совпадает с родительным (nema prijatelja — нет друга), как и в русском: жду друга / нет друга.</p>","<p>Правильно: <code>{{sr:prijatelja}}</code></p><p>prijatelj — человек: + -a. Форма совпадает с родительным (nema prijatelja — нет друга), как и в русском: жду друга / нет друга.</p>"]},{"s":"Винительный: кого?","t":"Vidim ___.","ru":"Я вижу сестру.","o":["sestru","sestra","sestre"],"ai":0,"h":"sestra","why":["<p>Правильно: <code>{{sr:sestru}}</code></p><p>sestra — женский род: -a → -u, <b>sestru</b>. Как в русском: вижу сестру.</p>","<p>Правильно: <code>{{sr:sestru}}</code></p><p>sestra — женский род: -a → -u, <b>sestru</b>. Как в русском: вижу сестру.</p>","<p>Правильно: <code>{{sr:sestru}}</code></p><p>sestra — женский род: -a → -u, <b>sestru</b>. Как в русском: вижу сестру.</p>"]},{"s":"Винительный: кого?","t":"Vidim ___.","ru":"Я вижу папу.","o":["tatu","tata","tate"],"ai":0,"h":"tata","why":["<p>Правильно: <code>{{sr:tatu}}</code></p><p>tata — мужчина, но слово на -a. Такие слова меняются как женские: <b>tatu</b>. Как по-русски «вижу папу».</p>","<p>Правильно: <code>{{sr:tatu}}</code></p><p>tata — мужчина, но слово на -a. Такие слова меняются как женские: <b>tatu</b>. Как по-русски «вижу папу».</p>","<p>Правильно: <code>{{sr:tatu}}</code></p><p>tata — мужчина, но слово на -a. Такие слова меняются как женские: <b>tatu</b>. Как по-русски «вижу папу».</p>"]},{"s":"Винительный: кого?","t":"Poznajem ___.","ru":"Я знаю соседа.","o":["komšiju","komšija","komšije"],"ai":0,"h":"komšija","why":["<p>Правильно: <code>{{sr:komšiju}}</code></p><p>komšija (сосед) — мужчина, но на -a, поэтому -a → -u: <b>komšiju</b>. Как tata → tatu.</p>","<p>Правильно: <code>{{sr:komšiju}}</code></p><p>komšija (сосед) — мужчина, но на -a, поэтому -a → -u: <b>komšiju</b>. Как tata → tatu.</p>","<p>Правильно: <code>{{sr:komšiju}}</code></p><p>komšija (сосед) — мужчина, но на -a, поэтому -a → -u: <b>komšiju</b>. Как tata → tatu.</p>"]},{"s":"Винительный: кого?","t":"Čekam ___ ispred zgrade.","ru":"Я жду хозяина перед зданием.","o":["gazdu","gazda","gazde"],"ai":0,"h":"gazda","why":["<p>Правильно: <code>{{sr:gazdu}}</code></p><p>gazda (хозяин квартиры) — на -a: в винительном <b>gazdu</b>.</p>","<p>Правильно: <code>{{sr:gazdu}}</code></p><p>gazda (хозяин квартиры) — на -a: в винительном <b>gazdu</b>.</p>","<p>Правильно: <code>{{sr:gazdu}}</code></p><p>gazda (хозяин квартиры) — на -a: в винительном <b>gazdu</b>.</p>"]},{"s":"Винительный: кого?","t":"Pitam ___.","ru":"Я спрашиваю коллегу.","o":["kolegu","kolega","kolege"],"ai":0,"h":"kolega","why":["<p>Правильно: <code>{{sr:kolegu}}</code></p><p>Спрашиваю кого? kolega на -a → <b>kolegu</b>, как tata → tatu.</p>","<p>Правильно: <code>{{sr:kolegu}}</code></p><p>Спрашиваю кого? kolega на -a → <b>kolegu</b>, как tata → tatu.</p>","<p>Правильно: <code>{{sr:kolegu}}</code></p><p>Спрашиваю кого? kolega на -a → <b>kolegu</b>, как tata → tatu.</p>"]},{"s":"Винительный: кого?","t":"Zovem ___ svaki dan.","ru":"Я звоню маме каждый день.","o":["mamu","mami","mama"],"ai":0,"h":"mama","why":["<p>Правильно: <code>{{sr:mamu}}</code></p><p>По-русски «звоню маме» (кому?), а сербский zvati требует кого?: винительный <b>mamu</b>. Буквально «зову маму». mami — это «маме» (дательный), здесь не подходит.</p>","<p>Правильно: <code>{{sr:mamu}}</code></p><p>По-русски «звоню маме» (кому?), а сербский zvati требует кого?: винительный <b>mamu</b>. Буквально «зову маму». mami — это «маме» (дательный), здесь не подходит.</p>","<p>Правильно: <code>{{sr:mamu}}</code></p><p>По-русски «звоню маме» (кому?), а сербский zvati требует кого?: винительный <b>mamu</b>. Буквально «зову маму». mami — это «маме» (дательный), здесь не подходит.</p>"]},{"s":"Винительный: кого?","t":"Imam ___ i ćerku.","ru":"У меня есть сын и дочь.","o":["sina","sin","sinu"],"ai":0,"h":"sin","why":["<p>Правильно: <code>{{sr:sina}}</code></p><p>Imam (у меня есть) + винительный: что? кого? sin — человек мужского рода: <b>sina</b>. ćerka — женский род: ćerku.</p>","<p>Правильно: <code>{{sr:sina}}</code></p><p>Imam (у меня есть) + винительный: что? кого? sin — человек мужского рода: <b>sina</b>. ćerka — женский род: ćerku.</p>","<p>Правильно: <code>{{sr:sina}}</code></p><p>Imam (у меня есть) + винительный: что? кого? sin — человек мужского рода: <b>sina</b>. ćerka — женский род: ćerku.</p>"]},{"s":"Винительный: кого?","k":"pick","q":"Как правильно?","ru":"Я жду автобус и брата.","o":["Čekam autobus i brata.","Čekam autobusa i brata.","Čekam autobus i brat."],"ai":0,"why":["<p>Правильно: <code>{{sr:Čekam autobus i brata.}}</code></p><p>autobus — предмет мужского рода: не меняется. brat — человек: <b>brata</b>.</p>","<p>Правильно: <code>{{sr:Čekam autobus i brata.}}</code></p><p>autobus — предмет мужского рода: не меняется. brat — человек: <b>brata</b>.</p>","<p>Правильно: <code>{{sr:Čekam autobus i brata.}}</code></p><p>autobus — предмет мужского рода: не меняется. brat — человек: <b>brata</b>.</p>"]},{"s":"Один: jedan, jedna, jedno","t":"___ kafa košta dvesta dinara.","ru":"Один кофе стоит двести динаров.","o":["Jedna","Jednu","Jedan","Jedno"],"ai":0,"h":"kafa","why":["<p>Правильно: <code>{{sr:Jedna}}</code></p><p>kafa — женский род, значит <b>jedna</b>. Кофе здесь подлежащее (что стоит?), поэтому именительный: jedna kafa, а не jednu.</p>","<p>Правильно: <code>{{sr:Jedna}}</code></p><p>kafa — женский род, значит <b>jedna</b>. Кофе здесь подлежащее (что стоит?), поэтому именительный: jedna kafa, а не jednu.</p>","<p>Правильно: <code>{{sr:Jedna}}</code></p><p>kafa — женский род, значит <b>jedna</b>. Кофе здесь подлежащее (что стоит?), поэтому именительный: jedna kafa, а не jednu.</p>","<p>Правильно: <code>{{sr:Jedna}}</code></p><p>kafa — женский род, значит <b>jedna</b>. Кофе здесь подлежащее (что стоит?), поэтому именительный: jedna kafa, а не jednu.</p>"]},{"s":"Один: jedan, jedna, jedno","t":"Želim ___ sok.","ru":"Я хочу один сок.","o":["jedan","jednu","jedno","jedna"],"ai":0,"h":"sok","why":["<p>Правильно: <code>{{sr:jedan}}</code></p><p>sok — предмет мужского рода: <b>jedan</b>, и в винительном он не меняется.</p>","<p>Правильно: <code>{{sr:jedan}}</code></p><p>sok — предмет мужского рода: <b>jedan</b>, и в винительном он не меняется.</p>","<p>Правильно: <code>{{sr:jedan}}</code></p><p>sok — предмет мужского рода: <b>jedan</b>, и в винительном он не меняется.</p>","<p>Правильно: <code>{{sr:jedan}}</code></p><p>sok — предмет мужского рода: <b>jedan</b>, и в винительном он не меняется.</p>"]},{"s":"Один: jedan, jedna, jedno","t":"Želim ___ pivo.","ru":"Я хочу одно пиво.","o":["jedno","jedan","jednu","jedna"],"ai":0,"h":"pivo","why":["<p>Правильно: <code>{{sr:jedno}}</code></p><p>pivo — средний род: <b>jedno</b>. В винительном не меняется.</p>","<p>Правильно: <code>{{sr:jedno}}</code></p><p>pivo — средний род: <b>jedno</b>. В винительном не меняется.</p>","<p>Правильно: <code>{{sr:jedno}}</code></p><p>pivo — средний род: <b>jedno</b>. В винительном не меняется.</p>","<p>Правильно: <code>{{sr:jedno}}</code></p><p>pivo — средний род: <b>jedno</b>. В винительном не меняется.</p>"]},{"s":"Один: jedan, jedna, jedno","t":"Dajte mi ___ čašu vode.","ru":"Дайте мне один стакан воды.","o":["jednu","jedna","jedan","jedno"],"ai":0,"h":"čaša","g":{"mi":["P","мне"]},"why":["<p>Правильно: <code>{{sr:jednu}}</code></p><p>čaša — женский род, хотя «стакан» по-русски мужского. Дайте что? Винительный: <b>jednu čašu</b>. Вместе со словом меняется и «один».</p>","<p>Правильно: <code>{{sr:jednu}}</code></p><p>čaša — женский род, хотя «стакан» по-русски мужского. Дайте что? Винительный: <b>jednu čašu</b>. Вместе со словом меняется и «один».</p>","<p>Правильно: <code>{{sr:jednu}}</code></p><p>čaša — женский род, хотя «стакан» по-русски мужского. Дайте что? Винительный: <b>jednu čašu</b>. Вместе со словом меняется и «один».</p>","<p>Правильно: <code>{{sr:jednu}}</code></p><p>čaša — женский род, хотя «стакан» по-русски мужского. Дайте что? Винительный: <b>jednu čašu</b>. Вместе со словом меняется и «один».</p>"]},{"s":"Один: jedan, jedna, jedno","t":"Imam ___ brata.","ru":"У меня есть один брат.","o":["jednog","jedan","jednu","jedno"],"ai":0,"h":"brat","why":["<p>Правильно: <code>{{sr:jednog}}</code></p><p>brat — человек мужского рода: в винительном меняется и слово (brata), и «один» (<b>jednog</b>). С предметом было бы jedan: imam jedan stan.</p>","<p>Правильно: <code>{{sr:jednog}}</code></p><p>brat — человек мужского рода: в винительном меняется и слово (brata), и «один» (<b>jednog</b>). С предметом было бы jedan: imam jedan stan.</p>","<p>Правильно: <code>{{sr:jednog}}</code></p><p>brat — человек мужского рода: в винительном меняется и слово (brata), и «один» (<b>jednog</b>). С предметом было бы jedan: imam jedan stan.</p>","<p>Правильно: <code>{{sr:jednog}}</code></p><p>brat — человек мужского рода: в винительном меняется и слово (brata), и «один» (<b>jednog</b>). С предметом было бы jedan: imam jedan stan.</p>"]},{"s":"Один: jedan, jedna, jedno","t":"Imam ___ sestru.","ru":"У меня одна сестра.","o":["jednu","jedna","jednog"],"ai":0,"h":"sestra","why":["<p>Правильно: <code>{{sr:jednu}}</code></p><p>sestra — женский род, винительный: <b>jednu sestru</b>.</p>","<p>Правильно: <code>{{sr:jednu}}</code></p><p>sestra — женский род, винительный: <b>jednu sestru</b>.</p>","<p>Правильно: <code>{{sr:jednu}}</code></p><p>sestra — женский род, винительный: <b>jednu sestru</b>.</p>"]},{"s":"Один: jedan, jedna, jedno","t":"Imamo ___ dete.","ru":"У нас один ребёнок.","o":["jedno","jednog","jedan"],"ai":0,"h":"dete","why":["<p>Правильно: <code>{{sr:jedno}}</code></p><p>dete (ребёнок) по-сербски среднего рода: <b>jedno dete</b>. В винительном не меняется.</p>","<p>Правильно: <code>{{sr:jedno}}</code></p><p>dete (ребёнок) по-сербски среднего рода: <b>jedno dete</b>. В винительном не меняется.</p>","<p>Правильно: <code>{{sr:jedno}}</code></p><p>dete (ребёнок) по-сербски среднего рода: <b>jedno dete</b>. В винительном не меняется.</p>"]},{"s":"Один: jedan, jedna, jedno","t":"U stanu je samo ___ soba.","ru":"В квартире только одна комната.","o":["jedna","jednu","jedan"],"ai":0,"h":"soba","why":["<p>Правильно: <code>{{sr:jedna}}</code></p><p>Комната здесь подлежащее (что есть в квартире?), поэтому именительный: <b>jedna soba</b>.</p>","<p>Правильно: <code>{{sr:jedna}}</code></p><p>Комната здесь подлежащее (что есть в квартире?), поэтому именительный: <b>jedna soba</b>.</p>","<p>Правильно: <code>{{sr:jedna}}</code></p><p>Комната здесь подлежащее (что есть в квартире?), поэтому именительный: <b>jedna soba</b>.</p>"]},{"s":"Один: jedan, jedna, jedno","t":"Treba mi ___ ključ.","ru":"Мне нужен один ключ.","o":["jedan","jednog","jednu"],"ai":0,"h":"ključ","g":{"mi":["P","мне"]},"why":["<p>Правильно: <code>{{sr:jedan}}</code></p><p>Treba mi — «мне нужен». Ключ здесь подлежащее, поэтому <b>jedan ključ</b>. jednog — только для людей в винительном и для родительного.</p>","<p>Правильно: <code>{{sr:jedan}}</code></p><p>Treba mi — «мне нужен». Ключ здесь подлежащее, поэтому <b>jedan ključ</b>. jednog — только для людей в винительном и для родительного.</p>","<p>Правильно: <code>{{sr:jedan}}</code></p><p>Treba mi — «мне нужен». Ключ здесь подлежащее, поэтому <b>jedan ključ</b>. jednog — только для людей в винительном и для родительного.</p>"]},{"s":"Нет чего? nema + родительный","t":"Nema ___.","ru":"Нет воды.","o":["vode","vodu","voda"],"ai":0,"h":"voda","why":["<p>Правильно: <code>{{sr:vode}}</code></p><p>После <b>nema</b> (нет) — родительный: нет чего? У женского рода -a → <b>-e</b>: vode. По-русски «воды» с -ы, по-сербски с -e.</p>","<p>Правильно: <code>{{sr:vode}}</code></p><p>После <b>nema</b> (нет) — родительный: нет чего? У женского рода -a → <b>-e</b>: vode. По-русски «воды» с -ы, по-сербски с -e.</p>","<p>Правильно: <code>{{sr:vode}}</code></p><p>После <b>nema</b> (нет) — родительный: нет чего? У женского рода -a → <b>-e</b>: vode. По-русски «воды» с -ы, по-сербски с -e.</p>"]},{"s":"Нет чего? nema + родительный","t":"U prodavnici nema ___.","ru":"В магазине нет хлеба.","o":["hleba","hleb","hlebu"],"ai":0,"h":"hleb","why":["<p>Правильно: <code>{{sr:hleba}}</code></p><p>Нет чего? Мужской род + -a: <b>hleba</b>. Как по-русски «нет хлеба».</p>","<p>Правильно: <code>{{sr:hleba}}</code></p><p>Нет чего? Мужской род + -a: <b>hleba</b>. Как по-русски «нет хлеба».</p>","<p>Правильно: <code>{{sr:hleba}}</code></p><p>Нет чего? Мужской род + -a: <b>hleba</b>. Как по-русски «нет хлеба».</p>"]},{"s":"Нет чего? nema + родительный","t":"U frižideru nema ___.","ru":"В холодильнике нет пива.","o":["piva","pivo","pivu"],"ai":0,"h":"pivo","why":["<p>Правильно: <code>{{sr:piva}}</code></p><p>Средний род в родительном: -o → <b>-a</b>, piva. Как по-русски «нет пива».</p>","<p>Правильно: <code>{{sr:piva}}</code></p><p>Средний род в родительном: -o → <b>-a</b>, piva. Как по-русски «нет пива».</p>","<p>Правильно: <code>{{sr:piva}}</code></p><p>Средний род в родительном: -o → <b>-a</b>, piva. Как по-русски «нет пива».</p>"]},{"s":"Нет чего? nema + родительный","t":"Opet nema ___!","ru":"Опять нет электричества!","o":["struje","struju","struja"],"ai":0,"h":"struja","why":["<p>Правильно: <code>{{sr:struje}}</code></p><p>Нет чего? struja — женский род: <b>struje</b>.</p>","<p>Правильно: <code>{{sr:struje}}</code></p><p>Нет чего? struja — женский род: <b>struje</b>.</p>","<p>Правильно: <code>{{sr:struje}}</code></p><p>Нет чего? struja — женский род: <b>struje</b>.</p>"]},{"s":"Нет чего? nema + родительный","t":"U stanu nema ___.","ru":"В квартире нет интернета.","o":["interneta","internet","internetu"],"ai":0,"h":"internet","why":["<p>Правильно: <code>{{sr:interneta}}</code></p><p>Мужской род в родительном + -a: <b>interneta</b>.</p>","<p>Правильно: <code>{{sr:interneta}}</code></p><p>Мужской род в родительном + -a: <b>interneta</b>.</p>","<p>Правильно: <code>{{sr:interneta}}</code></p><p>Мужской род в родительном + -a: <b>interneta</b>.</p>"]},{"s":"Нет чего? nema + родительный","t":"Izvinite, nema ___.","ru":"Извините, сахара нет.","o":["šećera","šećer","šećeru"],"ai":0,"h":"šećer","why":["<p>Правильно: <code>{{sr:šećera}}</code></p><p>Нет чего? šećer — мужской род: <b>šećera</b>.</p>","<p>Правильно: <code>{{sr:šećera}}</code></p><p>Нет чего? šećer — мужской род: <b>šećera</b>.</p>","<p>Правильно: <code>{{sr:šećera}}</code></p><p>Нет чего? šećer — мужской род: <b>šećera</b>.</p>"]},{"s":"Нет чего? nema + родительный","t":"U zgradi nema ___.","ru":"В здании нет лифта.","o":["lifta","lift","liftu"],"ai":0,"h":"lift","why":["<p>Правильно: <code>{{sr:lifta}}</code></p><p>Мужской род + -a: <b>lifta</b>.</p>","<p>Правильно: <code>{{sr:lifta}}</code></p><p>Мужской род + -a: <b>lifta</b>.</p>","<p>Правильно: <code>{{sr:lifta}}</code></p><p>Мужской род + -a: <b>lifta</b>.</p>"]},{"s":"Нет чего? nema + родительный","t":"Nema ___, sve je u redu.","ru":"Без проблем, всё в порядке.","o":["problema","problem","probleme"],"ai":0,"h":"problem","why":["<p>Правильно: <code>{{sr:problema}}</code></p><p><b>Nema problema</b> — буквально «нет проблемы» (родительный: problem → problema). Очень частая фраза, по-русски «без проблем».</p>","<p>Правильно: <code>{{sr:problema}}</code></p><p><b>Nema problema</b> — буквально «нет проблемы» (родительный: problem → problema). Очень частая фраза, по-русски «без проблем».</p>","<p>Правильно: <code>{{sr:problema}}</code></p><p><b>Nema problema</b> — буквально «нет проблемы» (родительный: problem → problema). Очень частая фраза, по-русски «без проблем».</p>"]},{"s":"Нет чего? nema + родительный","t":"Nema više ___.","ru":"Кофе больше нет.","o":["kafe","kafu","kafa"],"ai":0,"h":"kafa","why":["<p>Правильно: <code>{{sr:kafe}}</code></p><p>nema više — «больше нет», дальше родительный: <b>kafe</b>. Сравни: pijem kafu (что пью?) — nema kafe (чего нет?).</p>","<p>Правильно: <code>{{sr:kafe}}</code></p><p>nema više — «больше нет», дальше родительный: <b>kafe</b>. Сравни: pijem kafu (что пью?) — nema kafe (чего нет?).</p>","<p>Правильно: <code>{{sr:kafe}}</code></p><p>nema više — «больше нет», дальше родительный: <b>kafe</b>. Сравни: pijem kafu (что пью?) — nema kafe (чего нет?).</p>"]},{"s":"Нет чего? nema + родительный","t":"Danas nema ___.","ru":"Сегодня хозяина нет.","o":["gazde","gazdu","gazda"],"ai":0,"h":"gazda","why":["<p>Правильно: <code>{{sr:gazde}}</code></p><p>gazda — на -a, и в родительном у него <b>-e</b>, как у женских слов: gazde.</p>","<p>Правильно: <code>{{sr:gazde}}</code></p><p>gazda — на -a, и в родительном у него <b>-e</b>, как у женских слов: gazde.</p>","<p>Правильно: <code>{{sr:gazde}}</code></p><p>gazda — на -a, и в родительном у него <b>-e</b>, как у женских слов: gazde.</p>"]},{"s":"Нет чего? nema + родительный","t":"Nema ___ kod kuće.","ru":"Брата нет дома.","o":["brata","brat","bratu"],"ai":0,"h":"brat","why":["<p>Правильно: <code>{{sr:brata}}</code></p><p>Нет кого? Родительный. У людей мужского рода он совпадает с винительным: <b>brata</b> (и vidim brata, и nema brata).</p>","<p>Правильно: <code>{{sr:brata}}</code></p><p>Нет кого? Родительный. У людей мужского рода он совпадает с винительным: <b>brata</b> (и vidim brata, и nema brata).</p>","<p>Правильно: <code>{{sr:brata}}</code></p><p>Нет кого? Родительный. У людей мужского рода он совпадает с винительным: <b>brata</b> (и vidim brata, и nema brata).</p>"]},{"s":"Сколько чего? стакан воды","t":"Čašu ___, molim.","ru":"Стакан воды, пожалуйста.","o":["vode","vodu","voda"],"ai":0,"h":"voda","why":["<p>Правильно: <code>{{sr:vode}}</code></p><p>Тут сразу два падежа: <b>čašu</b> — винительный (что прошу?), <b>vode</b> — родительный (стакан чего?). Как в русском «стакан воды», только окончание -e.</p>","<p>Правильно: <code>{{sr:vode}}</code></p><p>Тут сразу два падежа: <b>čašu</b> — винительный (что прошу?), <b>vode</b> — родительный (стакан чего?). Как в русском «стакан воды», только окончание -e.</p>","<p>Правильно: <code>{{sr:vode}}</code></p><p>Тут сразу два падежа: <b>čašu</b> — винительный (что прошу?), <b>vode</b> — родительный (стакан чего?). Как в русском «стакан воды», только окончание -e.</p>"]},{"s":"Сколько чего? стакан воды","t":"Šolju ___, molim.","ru":"Чашку кофе, пожалуйста.","o":["kafe","kafu","kafa"],"ai":0,"h":"kafa","why":["<p>Правильно: <code>{{sr:kafe}}</code></p><p>šolja (чашка) — чего? Кофе: родительный <b>kafe</b>. Сама чашка в винительном: šolju.</p>","<p>Правильно: <code>{{sr:kafe}}</code></p><p>šolja (чашка) — чего? Кофе: родительный <b>kafe</b>. Сама чашка в винительном: šolju.</p>","<p>Правильно: <code>{{sr:kafe}}</code></p><p>šolja (чашка) — чего? Кофе: родительный <b>kafe</b>. Сама чашка в винительном: šolju.</p>"]},{"s":"Сколько чего? стакан воды","t":"Flašu ___, molim vas.","ru":"Бутылку вина, пожалуйста.","o":["vina","vino","vinu"],"ai":0,"h":"vino","why":["<p>Правильно: <code>{{sr:vina}}</code></p><p>Бутылку чего? vino — средний род: <b>vina</b>.</p>","<p>Правильно: <code>{{sr:vina}}</code></p><p>Бутылку чего? vino — средний род: <b>vina</b>.</p>","<p>Правильно: <code>{{sr:vina}}</code></p><p>Бутылку чего? vino — средний род: <b>vina</b>.</p>"]},{"s":"Сколько чего? стакан воды","t":"Daj mi malo ___.","ru":"Дай мне немного хлеба.","o":["hleba","hleb","hlebu"],"ai":0,"h":"hleb","g":{"mi":["P","мне"]},"why":["<p>Правильно: <code>{{sr:hleba}}</code></p><p><b>malo</b> (немного) + родительный: malo hleba. Как по-русски «немного хлеба».</p>","<p>Правильно: <code>{{sr:hleba}}</code></p><p><b>malo</b> (немного) + родительный: malo hleba. Как по-русски «немного хлеба».</p>","<p>Правильно: <code>{{sr:hleba}}</code></p><p><b>malo</b> (немного) + родительный: malo hleba. Как по-русски «немного хлеба».</p>"]},{"s":"Сколько чего? стакан воды","t":"Hoćeš li parče ___?","ru":"Хочешь кусок торта?","o":["torte","tortu","torta"],"ai":0,"h":"torta","why":["<p>Правильно: <code>{{sr:torte}}</code></p><p>parče (кусок) — чего? torta — женский род: <b>torte</b>.</p>","<p>Правильно: <code>{{sr:torte}}</code></p><p>parče (кусок) — чего? torta — женский род: <b>torte</b>.</p>","<p>Правильно: <code>{{sr:torte}}</code></p><p>parče (кусок) — чего? torta — женский род: <b>torte</b>.</p>"]},{"s":"Сколько чего? стакан воды","t":"Kupi litar ___.","ru":"Купи литр молока.","o":["mleka","mleko","mleku"],"ai":0,"h":"mleko","why":["<p>Правильно: <code>{{sr:mleka}}</code></p><p>Литр чего? mleko — средний род: <b>mleka</b>.</p>","<p>Правильно: <code>{{sr:mleka}}</code></p><p>Литр чего? mleko — средний род: <b>mleka</b>.</p>","<p>Правильно: <code>{{sr:mleka}}</code></p><p>Литр чего? mleko — средний род: <b>mleka</b>.</p>"]},{"s":"Сколько чего? стакан воды","t":"Čaj sa malo ___, molim.","ru":"Чай с капелькой мёда, пожалуйста.","o":["meda","med","medu"],"ai":0,"h":"med","why":["<p>Правильно: <code>{{sr:meda}}</code></p><p>malo + родительный: <b>malo meda</b> (немного мёда).</p>","<p>Правильно: <code>{{sr:meda}}</code></p><p>malo + родительный: <b>malo meda</b> (немного мёда).</p>","<p>Правильно: <code>{{sr:meda}}</code></p><p>malo + родительный: <b>malo meda</b> (немного мёда).</p>"]},{"s":"Подлежащее или дополнение?","t":"Koliko košta ___?","ru":"Сколько стоит кофе?","o":["kafa","kafu","kafe"],"ai":0,"h":"kafa","why":["<p>Правильно: <code>{{sr:kafa}}</code></p><p>Что стоит? Кофе — <b>подлежащее</b>, оно всегда в именительном: kafa. Винительный (kafu) нужен, только когда кофе берут, хотят, пьют.</p>","<p>Правильно: <code>{{sr:kafa}}</code></p><p>Что стоит? Кофе — <b>подлежащее</b>, оно всегда в именительном: kafa. Винительный (kafu) нужен, только когда кофе берут, хотят, пьют.</p>","<p>Правильно: <code>{{sr:kafa}}</code></p><p>Что стоит? Кофе — <b>подлежащее</b>, оно всегда в именительном: kafa. Винительный (kafu) нужен, только когда кофе берут, хотят, пьют.</p>"]},{"s":"Подлежащее или дополнение?","t":"Gde je ___?","ru":"Где папа?","o":["tata","tatu","tate"],"ai":0,"h":"tata","why":["<p>Правильно: <code>{{sr:tata}}</code></p><p>Кто где? Папа — подлежащее: именительный <b>tata</b>. tatu — когда папу видят, ждут, зовут (vidim tatu).</p>","<p>Правильно: <code>{{sr:tata}}</code></p><p>Кто где? Папа — подлежащее: именительный <b>tata</b>. tatu — когда папу видят, ждут, зовут (vidim tatu).</p>","<p>Правильно: <code>{{sr:tata}}</code></p><p>Кто где? Папа — подлежащее: именительный <b>tata</b>. tatu — когда папу видят, ждут, зовут (vidim tatu).</p>"]},{"s":"Подлежащее или дополнение?","t":"___ je na stolu.","ru":"Стакан на столе.","o":["Čaša","Čašu","Čaše"],"ai":0,"h":"čaša","why":["<p>Правильно: <code>{{sr:Čaša}}</code></p><p>Что на столе? Стакан — подлежащее: <b>čaša</b>.</p>","<p>Правильно: <code>{{sr:Čaša}}</code></p><p>Что на столе? Стакан — подлежащее: <b>čaša</b>.</p>","<p>Правильно: <code>{{sr:Čaša}}</code></p><p>Что на столе? Стакан — подлежащее: <b>čaša</b>.</p>"]},{"s":"Подлежащее или дополнение?","t":"Dajte mi ___.","ru":"Дайте мне стакан.","o":["čašu","čaša","čaše"],"ai":0,"h":"čaša","g":{"mi":["P","мне"]},"why":["<p>Правильно: <code>{{sr:čašu}}</code></p><p>Дайте что? Здесь стакан — дополнение: винительный <b>čašu</b>. Подлежащее (кто даёт?) — «вы», оно спрятано в форме dajte.</p>","<p>Правильно: <code>{{sr:čašu}}</code></p><p>Дайте что? Здесь стакан — дополнение: винительный <b>čašu</b>. Подлежащее (кто даёт?) — «вы», оно спрятано в форме dajte.</p>","<p>Правильно: <code>{{sr:čašu}}</code></p><p>Дайте что? Здесь стакан — дополнение: винительный <b>čašu</b>. Подлежащее (кто даёт?) — «вы», оно спрятано в форме dajte.</p>"]},{"s":"Подлежащее или дополнение?","t":"___ je hladna.","ru":"Вода холодная.","o":["Voda","Vodu","Vode"],"ai":0,"h":"voda","why":["<p>Правильно: <code>{{sr:Voda}}</code></p><p>Что холодное? Вода — подлежащее: <b>voda</b>.</p>","<p>Правильно: <code>{{sr:Voda}}</code></p><p>Что холодное? Вода — подлежащее: <b>voda</b>.</p>","<p>Правильно: <code>{{sr:Voda}}</code></p><p>Что холодное? Вода — подлежащее: <b>voda</b>.</p>"]},{"s":"Подлежащее или дополнение?","t":"___ dolazi sutra.","ru":"Хозяин приходит завтра.","o":["Gazda","Gazdu","Gazde"],"ai":0,"h":"gazda","why":["<p>Правильно: <code>{{sr:Gazda}}</code></p><p>Кто приходит? Хозяин — подлежащее: <b>gazda</b>. Сравни: čekam gazdu (жду кого?).</p>","<p>Правильно: <code>{{sr:Gazda}}</code></p><p>Кто приходит? Хозяин — подлежащее: <b>gazda</b>. Сравни: čekam gazdu (жду кого?).</p>","<p>Правильно: <code>{{sr:Gazda}}</code></p><p>Кто приходит? Хозяин — подлежащее: <b>gazda</b>. Сравни: čekam gazdu (жду кого?).</p>"]},{"s":"Подлежащее или дополнение?","t":"Treba mi ___ sa terasom.","ru":"Мне нужна комната с террасой.","o":["soba","sobu","sobe"],"ai":0,"h":"soba","g":{"mi":["P","мне"]},"why":["<p>Правильно: <code>{{sr:soba}}</code></p><p>Treba mi — «мне нужна». Что нужно? Комната — подлежащее: <b>soba</b>. Как в русском: «мне нужна комната», а не «комнату».</p>","<p>Правильно: <code>{{sr:soba}}</code></p><p>Treba mi — «мне нужна». Что нужно? Комната — подлежащее: <b>soba</b>. Как в русском: «мне нужна комната», а не «комнату».</p>","<p>Правильно: <code>{{sr:soba}}</code></p><p>Treba mi — «мне нужна». Что нужно? Комната — подлежащее: <b>soba</b>. Как в русском: «мне нужна комната», а не «комнату».</p>"]},{"s":"Как правильно?","k":"pick","q":"Как правильно?","ru":"Я хочу чашку кофе.","o":["Želim šolju kafe.","Želim šolja kafe.","Želim šolju kafu.","Želim šolje kafu."],"ai":0,"why":["<p>Правильно: <code>{{sr:Želim šolju kafe.}}</code></p><p>Хочу что? <b>šolju</b> (винительный). Чашку чего? <b>kafe</b> (родительный).</p>","<p>Правильно: <code>{{sr:Želim šolju kafe.}}</code></p><p>Хочу что? <b>šolju</b> (винительный). Чашку чего? <b>kafe</b> (родительный).</p>","<p>Правильно: <code>{{sr:Želim šolju kafe.}}</code></p><p>Хочу что? <b>šolju</b> (винительный). Чашку чего? <b>kafe</b> (родительный).</p>","<p>Правильно: <code>{{sr:Želim šolju kafe.}}</code></p><p>Хочу что? <b>šolju</b> (винительный). Чашку чего? <b>kafe</b> (родительный).</p>"]},{"s":"Как правильно?","k":"pick","q":"Как правильно?","ru":"Я хочу один стакан пива.","o":["Želim jednu čašu piva.","Želim jedna čaša piva.","Želim jednu čašu pivo.","Želim jednog čašu piva."],"ai":0,"why":["<p>Правильно: <code>{{sr:Želim jednu čašu piva.}}</code></p><p>čaša — женский род. Хочу что? <b>jednu čašu</b>. Стакан чего? <b>piva</b>.</p>","<p>Правильно: <code>{{sr:Želim jednu čašu piva.}}</code></p><p>čaša — женский род. Хочу что? <b>jednu čašu</b>. Стакан чего? <b>piva</b>.</p>","<p>Правильно: <code>{{sr:Želim jednu čašu piva.}}</code></p><p>čaša — женский род. Хочу что? <b>jednu čašu</b>. Стакан чего? <b>piva</b>.</p>","<p>Правильно: <code>{{sr:Želim jednu čašu piva.}}</code></p><p>čaša — женский род. Хочу что? <b>jednu čašu</b>. Стакан чего? <b>piva</b>.</p>"]},{"s":"Как правильно?","k":"pick","q":"Как правильно?","ru":"Нет ни воды, ни хлеба.","o":["Nema ni vode ni hleba.","Nema ni vodu ni hleb.","Nema ni voda ni hleb."],"ai":0,"why":["<p>Правильно: <code>{{sr:Nema ni vode ni hleba.}}</code></p><p>После nema оба слова в родительном: <b>vode</b>, <b>hleba</b>.</p>","<p>Правильно: <code>{{sr:Nema ni vode ni hleba.}}</code></p><p>После nema оба слова в родительном: <b>vode</b>, <b>hleba</b>.</p>","<p>Правильно: <code>{{sr:Nema ni vode ni hleba.}}</code></p><p>После nema оба слова в родительном: <b>vode</b>, <b>hleba</b>.</p>"]},{"s":"Как правильно?","k":"pick","q":"Как правильно?","ru":"Я вижу брата, но пива нет.","o":["Vidim brata, ali nema piva.","Vidim brat, ali nema pivo.","Vidim brata, ali nema pivo."],"ai":0,"why":["<p>Правильно: <code>{{sr:Vidim brata, ali nema piva.}}</code></p><p>Вижу кого? <b>brata</b> (винительный). Нет чего? <b>piva</b> (родительный).</p>","<p>Правильно: <code>{{sr:Vidim brata, ali nema piva.}}</code></p><p>Вижу кого? <b>brata</b> (винительный). Нет чего? <b>piva</b> (родительный).</p>","<p>Правильно: <code>{{sr:Vidim brata, ali nema piva.}}</code></p><p>Вижу кого? <b>brata</b> (винительный). Нет чего? <b>piva</b> (родительный).</p>"]},{"s":"Как правильно?","k":"pick","q":"Как правильно?","ru":"Я звоню маме.","o":["Zovem mamu.","Zovem mami.","Zovem mama."],"ai":0,"why":["<p>Правильно: <code>{{sr:Zovem mamu.}}</code></p><p>zvati — кого? Винительный: <b>mamu</b>. Русское «звоню маме» (кому?) сюда не переносится.</p>","<p>Правильно: <code>{{sr:Zovem mamu.}}</code></p><p>zvati — кого? Винительный: <b>mamu</b>. Русское «звоню маме» (кому?) сюда не переносится.</p>","<p>Правильно: <code>{{sr:Zovem mamu.}}</code></p><p>zvati — кого? Винительный: <b>mamu</b>. Русское «звоню маме» (кому?) сюда не переносится.</p>"]},{"s":"Как правильно?","k":"pick","q":"Как правильно?","ru":"Я хочу кофе с молоком.","o":["Želim kafu sa mlekom.","Želim kafa sa mlekom.","Želim kafu sa mleko."],"ai":0,"why":["<p>Правильно: <code>{{sr:Želim kafu sa mlekom.}}</code></p><p>Хочу что? <b>kafu</b>. С чем? sa + творительный: <b>sa mlekom</b>.</p>","<p>Правильно: <code>{{sr:Želim kafu sa mlekom.}}</code></p><p>Хочу что? <b>kafu</b>. С чем? sa + творительный: <b>sa mlekom</b>.</p>","<p>Правильно: <code>{{sr:Želim kafu sa mlekom.}}</code></p><p>Хочу что? <b>kafu</b>. С чем? sa + творительный: <b>sa mlekom</b>.</p>"]},{"s":"Напиши сам","k":"type","ru":"Я хочу стакан воды.","a":["Želim čašu vode.","Ja želim čašu vode.","Hoću čašu vode.","Ja hoću čašu vode."],"o":["Želim čašu vode.","Ja želim čašu vode.","Hoću čašu vode.","Ja hoću čašu vode."],"ai":0,"n":"Хочу что? čašu (винительный). Стакан чего? vode (родительный): Želim čašu vode."},{"s":"Напиши сам","k":"type","ru":"Нет хлеба.","a":["Nema hleba."],"o":["Nema hleba."],"ai":0,"n":"После nema — родительный: hleb → hleba."},{"s":"Напиши сам","k":"type","ru":"Я вижу сестру.","a":["Vidim sestru.","Ja vidim sestru."],"o":["Vidim sestru.","Ja vidim sestru."],"ai":0,"n":"Вижу кого? sestra → sestru."},{"s":"Напиши сам","k":"type","ru":"Один сок, пожалуйста.","a":["Jedan sok, molim.","Jedan sok, molim vas."],"o":["Jedan sok, molim.","Jedan sok, molim vas."],"ai":0,"n":"sok — предмет мужского рода: jedan sok, не меняется."},{"s":"Напиши сам","k":"type","ru":"Я жду мастера.","a":["Čekam majstora.","Ja čekam majstora."],"o":["Čekam majstora.","Ja čekam majstora."],"ai":0,"n":"Жду кого? majstor — человек мужского рода: majstora."},{"s":"Напиши сам","k":"type","ru":"Дайте мне счёт, пожалуйста.","a":["Dajte mi račun, molim vas.","Dajte mi račun, molim.","Molim vas, dajte mi račun."],"o":["Dajte mi račun, molim vas.","Dajte mi račun, molim.","Molim vas, dajte mi račun."],"ai":0,"g":{"mi":["P","мне"]},"n":"račun — предмет мужского рода, в винительном не меняется: Dajte mi račun."}];
+const STAGE_ORDER = ["Винительный: что?","Винительный: кого?","Один: jedan, jedna, jedno","Нет чего? nema + родительный","Сколько чего? стакан воды","Подлежащее или дополнение?","Как правильно?","Напиши сам"], PICK_N = 0;
+const NONE = "без se";
+function fillOf(q) { const f = q.f !== undefined ? q.f : q.o[q.ai]; return f === NONE ? "" : f; }
+const whyHTML = (q, i) => q.why[i].replace(/\{\{sr:(.*?)\}\}/g, (_, t) => stressHTML(t, null, false));
+function setMixPane(k) {
+  const box = document.getElementById("cheat");
+  if (!box || !box.querySelector(".mix-tabs")) return;
+  box.querySelectorAll(".mix-tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.mkey === k));
+  box.querySelectorAll(".mix-pane").forEach(p => { p.hidden = p.dataset.mkey !== k; });
+}
+function syncMixCheat(q) { if (q && q.s && q.s.includes(" · ")) setMixPane(q.s.split(" · ")[0]); }
+document.getElementById("cheat")?.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest(".mix-tabs button");
+  if (b) setMixPane(b.dataset.mkey);
+});
+// Word-order items: tap the words in order, then check against every accepted order
+const capFirst = x => x.charAt(0).toUpperCase() + x.slice(1);
+const normS = x => x.toLowerCase().replace(/[.,?!]/g, "").replace(/\s+/g, " ").trim();
+let built = [];
+function renderOrder(q) {
+  document.body.classList.toggle("q-active", idx > 0);
+  syncMixCheat(q);
+  built = [];
+  let order = shuffle(q.w.map((_, i) => i));
+  if (q.w.length > 1 && q.a.some(x => normS(x) === normS(order.map(i => q.w[i]).join(" ")))) order = order.slice(1).concat(order[0]);
+  app.innerHTML = `
+    <div class="bar"><span>${idx + 1} / ${queue.length}</span><div class="track"><div class="fill" style="width:${idx / queue.length * 100}%"></div></div><span>✓ ${correct}</span></div>
+    <section class="card" aria-live="polite">
+      <span class="stage-tag">${q.s}</span>
+      <p class="sentence noconv">Собери: «${q.ru}»</p>
+      <div class="built" id="built"></div>
+      <div id="fb"></div>
+      <div id="parse"></div>
+    </section>
+    <div class="tiles" id="tiles">${order.map(i => `<button class="tile" data-i="${i}">${stressHTML(q.w[i], null, false)}</button>`).join("")}</div>
+    <div class="actions" id="oact"><button class="btn" id="check" disabled>Проверить</button><button class="btn ghost" id="undo" disabled>Убрать последнее</button></div>
+    <div class="next-bar" id="nextbar"></div>
+    <p class="keys tap noconv">Нажимай на слова по порядку. Слово в собранной строке можно нажать, чтобы убрать его.</p>`;
+  app.querySelectorAll("#tiles .tile").forEach(b => b.addEventListener("click", () => {
+    if (answered || b.disabled) return;
+    built.push(+b.dataset.i); b.disabled = true; drawBuilt(q);
+  }));
+  document.getElementById("check").addEventListener("click", () => checkOrder(q));
+  document.getElementById("undo").addEventListener("click", () => { if (built.length) unbuild(q, built.length - 1); });
+  drawBuilt(q);
+  applyScript(app);
+}
+function unbuild(q, k) {
+  const i = built.splice(k, 1)[0];
+  document.querySelector(`#tiles .tile[data-i="${i}"]`).disabled = false;
+  drawBuilt(q);
+}
+function drawBuilt(q) {
+  const el = document.getElementById("built");
+  el.innerHTML = built.length
+    ? built.map((i, k) => `<button class="tile in" data-k="${k}">${stressHTML(k === 0 ? capFirst(q.w[i]) : q.w[i], null, false)}</button>`).join("") + (built.length === q.w.length ? `<span class="end">${q.end}</span>` : "")
+    : `<span class="ph noconv">Нажимай на слова ниже</span>`;
+  el.querySelectorAll(".tile").forEach(b => b.addEventListener("click", () => { if (!answered) unbuild(q, +b.dataset.k); }));
+  const full = built.length === q.w.length;
+  document.getElementById("check").disabled = !full;
+  document.getElementById("undo").disabled = !built.length;
+  applyScript(el);
+  if (full) document.getElementById("check").focus();
+}
+function checkOrder(q) {
+  if (answered) return;
+  answered = true;
+  const said = built.map(i => q.w[i]).join(" ");
+  const hit = q.a.findIndex(x => normS(x) === normS(said)), ok = hit >= 0;
+  document.getElementById("tiles").hidden = true;
+  document.getElementById("oact").hidden = true;
+  const el = document.getElementById("built");
+  el.classList.add(ok ? "ok" : "no");
+  el.querySelectorAll(".tile").forEach(b => b.disabled = true);
+  const shown = ok ? q.a[hit] : q.a[0];
+  document.getElementById("parse").innerHTML = breakdownHTML(shown, q.g);
+  const others = q.a.filter(x => x !== shown);
+  const alt = others.length ? `<p>Можно и так: ${others.map(x => `<code>${stressHTML(x, null, false)}</code>`).join(", ")}</p>` : "";
+  let html;
+  if (ok) {
+    correct++;
+    html = `<div class="fb ok"><h3>Верно!</h3>${alt}</div>`;
+  } else {
+    misses.push(q);
+    html = `<div class="fb no"><h3>Не совсем</h3><p>Правильно: <code>${stressHTML(q.a[0], null, false)}</code></p>${alt}${q.n ? `<p>${q.n}</p>` : ""}${clipNote(q.a[0])}</div>`;
+  }
+  const last = idx === queue.length - 1;
+  document.getElementById("fb").innerHTML = html;
+  document.getElementById("nextbar").innerHTML = `<button class="btn" id="next">${last ? "Результат" : "Дальше"}</button>`;
+  const nb = document.getElementById("next");
+  nb.addEventListener("click", next);
+  applyScript(app);
+  if (last) { clearProg(); try { localStorage.setItem("srpski-last", JSON.stringify({ k: PROG_KEY.replace(/-progress$/, ""), i: queue.length, n: queue.length })); } catch (e) {} } else saveProg(idx + 1);
+  showVerdict();
+  nb.focus({ preventScroll: true });
+}
+
+const HRU = { ja: "я", ti: "ты", on: "он", ona: "она", mi: "мы", vi: "вы", oni: "они", ono: "оно", one: "они (ж.)", Vi: "Вы, вежливо" };
+// Short (clipped) words: an error explanation also shows the full form, how it reads and where the stress is
+const CLIP = {
+  sad: ["sada", "са́да", "сейчас"], kad: ["kada", "ка́да", "когда"], tad: ["tada", "та́да", "тогда"],
+  al: ["ali", "а́ли", "но"], il: ["ili", "и́ли", "или"],
+  me: ["mene", "ме́не", "меня"], te: ["tebe", "те́бе", "тебя"], ga: ["njega", "нье́га", "его"], mu: ["njemu", "нье́му", "ему"],
+  ju: ["nju", "нью", "её"], joj: ["njoj", "ньой", "ей"], ih: ["njih", "ньих", "их"], im: ["njima", "ньи́ма", "им"],
+  nam: ["nama", "на́ма", "нам"], vam: ["vama", "ва́ма", "вам"],
+  "ću": ["hoću", "хо́чу", "буду"], "ćeš": ["hoćeš", "хо́чешь", "будешь"], "će": ["hoće", "хо́че", "будет, будут"], "ćemo": ["hoćemo", "хо́чемо", "будем"], "ćete": ["hoćete", "хо́чете", "будете"]
+};
+function clipNote(text) {
+  const seen = new Set(), out = [];
+  for (const w of String(text).replace(/<br>/g, " ").toLowerCase().split(/[^a-zčćšžđ]+/)) {
+    if (!CLIP[w] || seen.has(w)) continue;
+    seen.add(w);
+    const [f, rd, tr] = CLIP[w];
+    out.push(`<p class="clip"><code>${esc(w)}</code> — краткая форма. Полная форма: <code>${stressHTML(f, null, false)}</code> (читается «${rd}»), значение то же: «${tr}».</p>`);
+  }
+  return out.join("");
+}
+// Word-by-word breakdown shown after each answer. P pronoun, V verb, N noun, A adjective, D adverb, R preposition, C conjunction, T particle, M numeral, Q question word
+const POS = { P: "мест.", V: "глагол", N: "сущ.", A: "прил.", D: "нареч.", R: "предлог", C: "союз", T: "частица", M: "числ.", Q: "вопр. слово" };
+const LEX = {
+  "flašu": ["N", "бутылку"], gazdu: ["N", "хозяина (вин. п.)"], hladna: ["A", "холодная"], hleba: ["N", "хлеба"], interneta: ["N", "интернета"], izvinite: ["V", "извините"], kafe: ["N", "кофе (род. п.)"], kiflu: ["N", "рогалик (вин. п.)"], kolegu: ["N", "коллегу"], "komšiju": ["N", "соседа (вин. п.)"], konobara: ["N", "официанта"], kraju: ["N", "конце"], lifta: ["N", "лифта"], limunadu: ["N", "лимонад (вин. п.)"], limunom: ["N", "лимоном"], litar: ["N", "литр"], mamu: ["N", "маму"], meda: ["N", "мёда"], mlekom: ["N", "молоком"], "naručujem": ["V", "заказываю"], opet: ["D", "опять"], "parče": ["N", "кусок"], pijem: ["V", "пью"], pitam: ["V", "спрашиваю"], piva: ["N", "пива"], pivo: ["N", "пиво"], poznajem: ["V", "знаю (кого-то)"], problema: ["N", "проблемы"], sina: ["N", "сына"], sobu: ["N", "комнату"], sok: ["N", "сок"], struje: ["N", "электричества"], tatu: ["N", "папу"], terasom: ["N", "террасой"], torte: ["N", "торта"], vina: ["N", "вина"], "više": ["D", "больше"], voda: ["N", "вода"], vode: ["N", "воды"], zgradi: ["N", "здании"], "ćerku": ["N", "дочь (вин. п.)"], "čaša": ["N", "стакан"], "čašu": ["N", "стакан (вин. п.)"], "šolju": ["N", "чашку"],
+  bila: ["V", "была"], bile: ["V", "были (ж.)"], bili: ["V", "были"], celu: ["A", "всю (вин. п.)"], ceo: ["A", "весь, целый"], dala: ["V", "дала"], dao: ["V", "дал"], dati: ["V", "дать"], devojke: ["N", "девушки"], dobili: ["V", "получили"], "došao": ["V", "пришёл"], "došle": ["V", "пришли (ж.)"], dugo: ["D", "долго"], fabrici: ["N", "фабрике (мест. п.)"], formular: ["N", "анкета, бланк"], gledali: ["V", "смотрели"], htela: ["V", "хотела"], hteli: ["V", "хотели"], "izašla": ["V", "вышла"], iznajmi: ["V", "снимет (после da)"], izvini: ["V", "извини"], "išao": ["V", "шёл, ходил"], "išli": ["V", "шли, ходили"], kasno: ["D", "поздно"], kupili: ["V", "купили"], kupio: ["V", "купил"], maju: ["N", "мае (мест. п.)"], morali: ["V", "должны были"], "nešto": ["P", "что-то, что-нибудь"], "otišli": ["V", "ушли"], pilo: ["V", "пило"], pitala: ["V", "спросила"], platila: ["V", "заплатила"], platili: ["V", "заплатили"], platimo: ["V", "заплатим (после da)"], platio: ["V", "заплатил"], pomogao: ["V", "помог"], popunili: ["V", "заполнили"], porodica: ["N", "семья"], "poslaću": ["V", "отправлю"], poslu: ["N", "работе (мест. п.)"], pre: ["R", "до; назад (pre sat vremena — час назад)"], preselili: ["V", "переехали (с se)"], radila: ["V", "работала"], radile: ["V", "работали (ж.)"], radio: ["V", "работал"], rekla: ["V", "сказала"], spavalo: ["V", "спало"], stanarinu: ["N", "квартплату (вин. п.)"], stigao: ["V", "пришёл, прибыл"], svideo: ["V", "понравился (с se)"], ta: ["P", "эта, эти (ср. р.)"], trajao: ["V", "длился"], trebalo: ["V", "нужно было"], velika: ["A", "большая"], videla: ["V", "видела"], video: ["V", "видел"], vratila: ["V", "вернула (с se — вернулась)"], vratiti: ["V", "вернуться (с se)"], "vratiću": ["V", "вернусь (с se)"], zaboravila: ["V", "забыла"], zauzeta: ["A", "занята, заняты (ср. р.)"], znamo: ["V", "знаем"], zvali: ["V", "звали, звонили"], zvao: ["V", "звал, звонил"], "živeli": ["V", "жили"],
+  ako: ["C", "если"], bake: ["N", "бабушки (род. п.)"], "biću": ["V", "буду"], blizu: ["R", "рядом с, близко"], bojler: ["N", "бойлер"], budemo: ["V", "будем (после kad / ako)"], "budeš": ["V", "будешь (после kad / ako)"], dobiti: ["V", "получить"], "dođemo": ["V", "придём (после da)"], "dođu": ["V", "придут (после da)"], "frižider": ["N", "холодильник"], "hoće": ["V", "будет (полная форма); хочет"], "hoćemo": ["V", "будем (полная форма); хотим"], "hoćete": ["V", "будете (полная форма); хотите"], imala: ["V", "имела"], imao: ["V", "имел"], "javićemo": ["V", "сообщим"], "javiću": ["V", "сообщу, дам знать"], kasnije: ["D", "позже"], "kiša": ["N", "дождь"], klimu: ["N", "кондиционер (вин. п.)"], "ključeve": ["N", "ключи (вин. п.)"], kupiti: ["V", "купить"], "kupiću": ["V", "куплю"], majstor: ["N", "мастер"], menjati: ["V", "менять"], "moći": ["V", "мочь"], nedelju: ["N", "воскресенье (вин. п.)"], "neće": ["V", "не будет, не будут"], "obećavam": ["V", "обещаю"], oko: ["R", "насчёт, вокруг"], "ostaćemo": ["V", "останемся"], ove: ["P", "этой, этого (род. п.)"], padala: ["V", "шла, падала (о дожде)"], pitati: ["V", "спросить"], "platiću": ["V", "заплачу"], "platiš": ["V", "заплатишь"], popraviti: ["V", "починить"], posla: ["N", "работы (род. п.)"], pozovemo: ["V", "вызовем, позовём"], "pozvaćemo": ["V", "пригласим, позовём"], "pozvaću": ["V", "позову, позвоню"], raditi: ["V", "работать"], "radiću": ["V", "буду работать"], stanodavca: ["N", "хозяина квартиры (вин. п.)"], stigli: ["V", "приехали, прибыли"], "stići": ["V", "прибыть, приехать"], useliti: ["V", "въехать"], "uveče": ["D", "вечером"], uzeti: ["V", "взять"], "večeras": ["D", "сегодня вечером"], "večeru": ["N", "ужин (вин. п.)"], "videćemo": ["V", "увидим"], vozom: ["N", "поездом"], zakasniti: ["V", "опоздать"], "završila": ["V", "закончила"], "završio": ["V", "закончил"], zovi: ["V", "позвони"], zvati: ["V", "звать, звонить"], "zvaćeš": ["V", "позвонишь"], "zvaću": ["V", "позвоню"], "će": ["V", "будет, будут (вспом.)"], "ćemo": ["V", "будем (вспом.)"], "ćete": ["V", "будете (вспом.)"], "ćeš": ["V", "будешь (вспом.)"], "čekati": ["V", "ждать"], "čekaću": ["V", "буду ждать"], "živećemo": ["V", "будем жить"],
+  stola: ["N", "стола"],
+  gotovinu: ["N", "наличные (вин. п.)"],
+  gotovine: ["N", "наличных (род. п.)"],
+  paket: ["N", "посылку, пакет"],
+  "čeka": ["V", "ждёт"],
+  ispred: ["R", "перед"],
+  zgrade: ["N", "здания"],
+  koje: ["Q", "какое"],
+  dajte: ["V", "дайте"],
+  meni: ["P", "мне"],
+  "šaljem": ["V", "отправляю"],
+  poruku: ["N", "сообщение (вин. п.)"],
+  tebi: ["P", "тебе"],
+  lako: ["D", "легко"],
+  joj: ["P", "ей"],
+  ka: ["R", "к"],
+  njoj: ["P", "ей, о ней"],
+  gladno: ["A", "голодное, голодный"],
+  stanodavac: ["N", "хозяин квартиры"],
+  "šalje": ["V", "отправляет"],
+  nama: ["P", "нам, нами"],
+  lepo: ["D", "хорошо, красиво"],
+  "pomoći": ["V", "помочь"],
+  vama: ["P", "вам, вами"],
+  njemu: ["P", "ему, о нём"],
+  im: ["P", "им"],
+  njima: ["P", "им, ними"],
+  me: ["P", "меня"],
+  mene: ["P", "меня"],
+  toplo: ["D", "тепло"],
+  tebe: ["P", "тебя"],
+  njega: ["P", "его, него"],
+  nje: ["P", "её, неё (род. п.)"],
+  idi: ["V", "иди, уходи"],
+  ih: ["P", "их"],
+  njih: ["P", "их, них"],
+  velik: ["A", "большой"],
+  "čujete": ["V", "слышите"],
+  te: ["P", "тебя"],
+  "znaš": ["V", "знаешь"],
+  nju: ["P", "её (вин. п.)"],
+  "plače": ["V", "плачет"],
+  uzmi: ["V", "возьми"],
+  "čekaju": ["V", "ждут"],
+  mnom: ["P", "мной"],
+  tobom: ["P", "тобой"],
+  njim: ["P", "ним"],
+  njom: ["P", "ней (с ней)"],
+  idite: ["V", "идите"],
+  "priča": ["V", "говорит, рассказывает"],
+  o: ["R", "о"],
+  "čuo": ["V", "слышал"],
+  "pričamo": ["V", "говорим"],
+  brinem: ["V", "забочусь"],
+  mislite: ["V", "думаете"],
+  mnogo: ["D", "много"],
+  kome: ["Q", "кому"],
+  "pišeš": ["V", "пишешь"],
+  mami: ["N", "маме"],
+  koga: ["Q", "кого"],
+  "čekaš": ["V", "ждёшь"],
+  "čitaš": ["V", "читаешь"],
+  knjigu: ["N", "книгу"],
+  "pričate": ["V", "говорите"],
+  "komšiji": ["N", "соседе"],
+  filmu: ["N", "фильме"],
+  "čega": ["Q", "чего"],
+  "frižideru": ["N", "холодильнике"],
+  bio: ["V", "был"],
+  lekara: ["N", "врача"],
+  "raduješ": ["V", "радуешься"],
+  odmoru: ["N", "отдыху"],
+  "čim": ["Q", "чем"],
+  olovkom: ["N", "карандашом"],
+  daj: ["V", "дай"],
+  milanova: ["A", "Милана (чья? ж.)"],
+  milanov: ["A", "Милана (чей?)"],
+  milanovi: ["A", "Милана (чьи?)"],
+  milanovog: ["A", "Милана (род. п.)"],
+  draganin: ["A", "Драганы (чей?)"],
+  draganinom: ["A", "Драганы (местн. п.)"],
+  tatin: ["A", "папин"],
+  mamina: ["A", "мамина"],
+  markovo: ["A", "Марко (чьё?)"],
+  bakina: ["A", "бабушкин"],
+  "stričev": ["A", "дядин (брата отца)"],
+  vukov: ["A", "Вука (чей?)"],
+  brat: ["N", "брат"],
+  auto: ["N", "машина"],
+  portret: ["N", "портрет"],
+  "rečnik": ["N", "словарь"],
+  izlet: ["N", "экскурсия, поездка"],
+  ustajem: ["V", "встаю"],
+  bazen: ["N", "бассейн"],
+  zatvoren: ["A", "закрыт"],
+  ponedeljkom: ["D", "по понедельникам"],
+  "doći": ["V", "прийти"],
+  "ću": ["V", "буду (вспом. для будущего)"],
+  petak: ["N", "пятница"],
+  pijaca: ["N", "рынок"],
+  podne: ["N", "полдень"],
+  sredu: ["N", "среду"],
+  deset: ["M", "десять"],
+  imaju: ["V", "имеют"],
+  moskve: ["N", "Москвы"],
+  "našu": ["P", "нашу"],
+  "kuću": ["N", "дом (вин. п.)"],
+  "našoj": ["P", "нашей"],
+  malu: ["A", "маленькую"],
+  piceriju: ["N", "пиццерию"],
+  maloj: ["A", "маленькой"],
+  piceriji: ["N", "пиццерии"],
+  veliku: ["A", "большую"],
+  terasu: ["N", "террасу"],
+  velikoj: ["A", "большой"],
+  terasi: ["N", "террасе"],
+  gosti: ["N", "гости"],
+  "rođendanu": ["N", "дне рождения"],
+  vidim: ["V", "вижу"],
+  "našeg": ["P", "нашего"],
+  suseda: ["N", "соседа"],
+  "pričam": ["V", "говорю, рассказываю"],
+  s: ["R", "с"],
+  "našim": ["P", "нашим"],
+  susedom: ["N", "соседом"],
+  novog: ["A", "нового"],
+  prijatelja: ["N", "друга"],
+  novim: ["A", "новым"],
+  prijateljem: ["N", "другом"],
+  svoju: ["P", "свою"],
+  sestru: ["N", "сестру"],
+  svojom: ["P", "своей"],
+  sestrom: ["N", "сестрой"],
+  baku: ["N", "бабушку"],
+  putujem: ["V", "еду, путешествую"],
+  bakom: ["N", "бабушкой"],
+  putujemo: ["V", "ездим"],
+  autobusom: ["N", "автобусом"],
+  karticu: ["N", "карту"],
+  milan: ["N", "Милан (имя)"],
+  "želi": ["V", "хочет"],
+  kupi: ["V", "купит"],
+  lep: ["A", "красивый"],
+  notes: ["N", "блокнот"],
+  prodavnici: ["N", "магазине"],
+  prodavnica: ["N", "магазин"], prodavnicu: ["N", "магазин (куда?)"], kuhinju: ["N", "кухню (куда?)"], knjizi: ["N", "книге"], stavljam: ["V", "кладу"],
+  jednog: ["M", "одного"],
+  lepog: ["A", "красивого"],
+  notesa: ["N", "блокнота"],
+  "mlađi": ["A", "младший"],
+  "mlađeg": ["A", "младшего"],
+  prijateljicu: ["N", "подругу"],
+  svoje: ["P", "своей, свои"],
+  prijateljice: ["N", "подруги"],
+  majka: ["N", "мать"],
+  izlazi: ["V", "выходит"],
+  kuhinje: ["N", "кухни"],
+  mleka: ["N", "молока"],
+  poklon: ["N", "подарок"],
+  veseloj: ["A", "весёлой"],
+  sestri: ["N", "сестре"],
+  "pišem": ["V", "пишу"],
+  dobrom: ["A", "хорошему"],
+  drugu: ["N", "другу"],
+  dajem: ["V", "даю"],
+  "našem": ["P", "нашему"],
+  stanodavcu: ["N", "хозяину квартиры"],
+  dragani: ["N", "Драгане"],
+  mu: ["P", "ему"],
+  "lančić": ["N", "цепочка"],
+  filma: ["N", "фильма"],
+  kupila: ["V", "купила"],
+  lepe: ["A", "красивые"],
+  haljine: ["N", "платья"],
+  gradu: ["N", "городе"],
+  dobrih: ["A", "хороших"],
+  bioskopa: ["N", "кинотеатров"],
+  velike: ["A", "большие"],
+  razredu: ["N", "классе"],
+  slobodna: ["A", "свободные"],
+  "želim": ["V", "хочу"],
+  gledati: ["V", "смотреть"],
+  gledam: ["V", "смотрю"],
+  dragana: ["N", "Драгана (имя)"],
+  pozvati: ["V", "пригласить"],
+  pozove: ["V", "пригласит"],
+  "možemo": ["V", "можем"],
+  "ići": ["V", "идти"],
+  moram: ["V", "должен"],
+  platiti: ["V", "заплатить"],
+  biti: ["V", "быть"],
+  dosadno: ["D", "скучно"],
+  bude: ["V", "будет (после da)"],
+  budem: ["V", "буду (после da)"],
+  sladoled: ["N", "мороженое"],
+  "juče": ["D", "вчера"],
+  jeo: ["V", "ел"],
+  "dođem": ["V", "приду"],
+  mogao: ["V", "мог"],
+  "išla": ["V", "ходила, шла"],
+  "kažem": ["V", "говорю"],
+  istinu: ["N", "правду"],
+  rekao: ["V", "сказал"],
+  vratio: ["V", "вернулся"],
+  nalazim: ["V", "нахожу"],
+  "našao": ["V", "нашёл"],
+  "došla": ["V", "пришла"],
+  periferiji: ["N", "окраине"],
+  "ličim": ["V", "похож"],
+  dedu: ["N", "деда"],
+  prizemlju: ["N", "первом этаже"],
+  voli: ["V", "любит"],
+  tako: ["D", "так"],
+  "niša": ["N", "Ниша (город)"],
+  mame: ["N", "мамы"],
+  ujak: ["N", "дядя (брат матери)"],
+  mog: ["P", "моего"],
+  stric: ["N", "дядя (брат отца)"],
+  tetka: ["N", "тётя"],
+  strica: ["N", "дяди (брата отца)"],
+  strina: ["N", "тётя (жена брата отца)"],
+  ujaka: ["N", "дяди (брата матери)"],
+  ujna: ["N", "тётя (жена брата матери)"],
+  tetke: ["N", "тёти"],
+  "teča": ["N", "дядя (муж тёти)"],
+  mama: ["N", "мама"], spava: ["V", "спит"], njegove: ["P", "его"], igračke: ["N", "игрушки"], studentkinje: ["N", "студентки"], koja: ["P", "какая, которая"], adresa: ["N", "адрес"],
+  rusija: ["N", "Россия"], zemlja: ["N", "страна, земля"], drug: ["N", "друг, товарищ"], italija: ["N", "Италия"], država: ["N", "государство, страна"], london: ["N", "Лондон"],
+  moji: ["P", "мои"], pismo: ["N", "письмо"], pisma: ["N", "письма"], koferi: ["N", "чемоданы"], sokovi: ["N", "соки"], drugarice: ["N", "подруги"], kakvo: ["P", "какое"], kola: ["N", "машина (мн. ч. ср. рода)"],
+  njegov: ["P", "его"], njegova: ["P", "его"], njegovi: ["P", "его"], njen: ["P", "её"], njena: ["P", "её"], njeno: ["P", "её"], njene: ["P", "её"],
+  njihov: ["P", "их"], njihova: ["P", "их"], njihove: ["P", "их"], čiji: ["P", "чей"], čija: ["P", "чья"], čije: ["P", "чьё, чьи"],
+  park: ["N", "парк"], parkovi: ["N", "парки"], klub: ["N", "клуб"], klubovi: ["N", "клубы"], jezik: ["N", "язык"], jezici: ["N", "языки"], ljudi: ["N", "люди"],
+  knjiga: ["N", "книга"],
+  telefoni: ["N", "телефоны"], kompjuter: ["N", "компьютер"], kompjuteri: ["N", "компьютеры"], trg: ["N", "площадь"], trgovi: ["N", "площади"], most: ["N", "мост"], mostovi: ["N", "мосты"], poslovi: ["N", "работы, дела"],
+  miš: ["N", "мышь"], miševi: ["N", "мыши"], nož: ["N", "нож"], noževi: ["N", "ножи"], kolege: ["N", "коллеги"], tata: ["N", "папа"], tate: ["N", "папы"], deda: ["N", "дедушка"], dede: ["N", "дедушки"],
+  ministar: ["N", "министр"], ministri: ["N", "министры"], sastanci: ["N", "встречи"], orah: ["N", "орех"], orasi: ["N", "орехи"], knjige: ["N", "книги"], stolice: ["N", "стулья"], reči: ["N", "слова"], mesta: ["N", "места"], sela: ["N", "деревни"], mora: ["N", "моря"],
+  udžbenik: ["N", "учебник"], ranac: ["N", "рюкзак"], stolica: ["N", "стул"], olovka: ["N", "карандаш"], tabla: ["N", "доска"], učionica: ["N", "класс (комната)"], mesto: ["N", "место"], slovo: ["N", "буква"],
+  ime: ["N", "имя"], prezime: ["N", "фамилия"], more: ["N", "море"], posao: ["N", "работа"], kolega: ["N", "коллега"], taksi: ["N", "такси"], reč: ["N", "слово"], stvar: ["N", "вещь"], so: ["N", "соль"],
+  torba: ["N", "сумка"], sveska: ["N", "тетрадь"], selo: ["N", "деревня"], profesor: ["N", "преподаватель"], stranac: ["N", "иностранец"], stranci: ["N", "иностранцы"], učenik: ["N", "ученик"], učenici: ["N", "ученики"],
+  dijalog: ["N", "диалог"], dijalozi: ["N", "диалоги"], grad: ["N", "город"], gradovi: ["N", "города"], stolovi: ["N", "столы"], broj: ["N", "номер, число"], brojevi: ["N", "номера, числа"], dani: ["N", "дни"],
+  đak: ["N", "школьник"], đaci: ["N", "школьники"], turista: ["N", "турист"], ulica: ["N", "улица"], ulice: ["N", "улицы"], torbe: ["N", "сумки"], stvari: ["N", "вещи"], slova: ["N", "буквы"], imena: ["N", "имена"], prezimena: ["N", "фамилии"],
+  lekar: ["N", "врач"], lekarka: ["N", "врач (женщина)"], profesorka: ["N", "преподавательница"], učitelj: ["N", "учитель"], učiteljica: ["N", "учительница"], konobar: ["N", "официант"], konobarica: ["N", "официантка"],
+  kuvar: ["N", "повар"], kuvarica: ["N", "повариха"], pevač: ["N", "певец"], pevačica: ["N", "певица"], učenica: ["N", "ученица"], službenik: ["N", "служащий"], službenica: ["N", "служащая"], studentkinja: ["N", "студентка"],
+  ekonomista: ["N", "экономист"], ekonomistkinja: ["N", "экономист (женщина)"], policajac: ["N", "полицейский"], policajka: ["N", "полицейская"], komšinica: ["N", "соседка"], koleginica: ["N", "коллега (женщина)"],
+  programer: ["N", "программист"], programerka: ["N", "программистка"], penzioner: ["N", "пенсионер"], penzionerka: ["N", "пенсионерка"],
+  moje: ["P", "моё"], tvoje: ["P", "твоё"], naš: ["P", "наш"], naša: ["P", "наша"], naše: ["P", "наше"], vaša: ["P", "ваша"], a: ["C", "а"],
+  vas: ["P", "вас (molim vas = пожалуйста)"],
+  jedan: ["M", "один"], jedna: ["M", "одна"], jedno: ["M", "одно"], jednu: ["M", "одну"], dva: ["M", "два"], tri: ["M", "три"], četiri: ["M", "четыре"],
+  jedanaest: ["M", "одиннадцать"], dvanaest: ["M", "двенадцать"], četrnaest: ["M", "четырнадцать"], petnaest: ["M", "пятнадцать"], šesnaest: ["M", "шестнадцать"], devetnaest: ["M", "девятнадцать"],
+  dvadeset: ["M", "двадцать"], trideset: ["M", "тридцать"], četrdeset: ["M", "сорок"], pedeset: ["M", "пятьдесят"], šezdeset: ["M", "шестьдесят"], devedeset: ["M", "девяносто"],
+  sto: ["M", "сто"], dvesta: ["M", "двести"], trista: ["M", "триста"], četiristo: ["M", "четыреста"], petsto: ["M", "пятьсот"], devetsto: ["M", "девятьсот"],
+  hiljadu: ["M", "тысячу"], hiljade: ["M", "тысячи (после 2–4)"], hiljada: ["M", "тысяча, тысяч"],
+  petog: ["M", "пятого"], drugog: ["M", "второго"], trećeg: ["M", "третьего"], trećem: ["M", "третьем"], dvadesetog: ["M", "двадцатого"], devetnaesti: ["M", "девятнадцатый"], devedesete: ["M", "девяностого"], šesta: ["M", "шестая"], "21": ["M", "21. = dvadeset prvi (21-й)"],
+  soba: ["N", "комната"], sobi: ["N", "комнате"], krevet: ["N", "кровать"], brata: ["N", "брата (brat = брат)"], mačke: ["N", "кошки"], autobus: ["N", "автобус"], minuta: ["N", "минут"], sin: ["N", "сын"],
+  godina: ["N", "год, лет"], godinu: ["N", "год (один)"], godine: ["N", "года"], meseci: ["N", "месяцев"], mesec: ["N", "месяц"], mesecu: ["N", "месяце (u mesecu = в месяце)"],
+  zgrada: ["N", "здание, дом"], spratova: ["N", "этажей"], spratu: ["N", "этаже"], kurs: ["N", "курс"], grupi: ["N", "группе"], dinara: ["N", "динаров, динара"], sat: ["N", "час"], sata: ["N", "часа"], sati: ["N", "часов"],
+  baka: ["N", "бабушка"], kafa: ["N", "кофе"], depozit: ["N", "залог, депозит"], telefon: ["N", "телефон"], agencija: ["N", "агентство"], stanova: ["N", "квартир"], hotel: ["N", "гостиница"], evro: ["N", "евро"],
+  sastanak: ["N", "встреча"], zahtev: ["N", "заявление, запрос"], oktobra: ["N", "октября"], oktobar: ["N", "октябрь"], maja: ["N", "мая"], novembra: ["N", "ноября"], januara: ["N", "января"], decembra: ["N", "декабря"], avgusta: ["N", "августа"], mart: ["N", "март"],
+  karte: ["N", "билеты"], para: ["N", "денег (от pare)"], pare: ["N", "деньги (разг.)"], novac: ["N", "деньги"], kartici: ["N", "карте"], računu: ["N", "счёте"], plaćanje: ["N", "оплата, платёж"], kirije: ["N", "аренды"],
+  uplata: ["N", "платёж, поступление денег"], struju: ["N", "электричество"], kusur: ["N", "сдача"], bankomat: ["N", "банкомат"], proviziju: ["N", "комиссию"], odsto: ["N", "процент(ов)"], uplatnicu: ["N", "квитанцию для оплаты"], pošti: ["N", "почте"],
+  kuća: ["N", "дом"], noć: ["N", "ночь"], pomoć: ["N", "помощь"], ćerka: ["N", "дочь"], čaj: ["N", "чай"], šećera: ["N", "сахара"], ključ: ["N", "ключ"], čovek: ["N", "человек"], rođendan: ["N", "день рождения"], džepu: ["N", "кармане"],
+  potpis: ["N", "подпись"], ulaz: ["N", "вход"], ispit: ["N", "экзамен"], pitanje: ["N", "вопрос"], torta: ["N", "торт"], oca: ["N", "отца"], predsednik: ["N", "президент"], biblioteka: ["N", "библиотека"], odeljenje: ["N", "отдел"], strance: ["N", "иностранцев"], kasi: ["N", "кассе"],
+  rus: ["N", "русский (человек)"], srpkinja: ["N", "сербка"], srbiji: ["N", "Сербии"], božić: ["N", "Рождество"], gospodine: ["N", "господин (обращение)"], petroviću: ["N", "Петрович (обращение)"], vremena: ["N", "времени"], redu: ["N", "порядке (u redu = в порядке)"],
+  hleb: ["N", "хлеб"], mleko: ["N", "молоко"], studenti: ["N", "студенты"], beograd: ["N", "Белград"],
+  imam: ["V", "имею, у меня есть"], dolazi: ["V", "приходит"], platite: ["V", "заплатите"], traje: ["V", "длится"], košta: ["V", "стоит (о цене)"], koštaju: ["V", "стоят (о цене)"], treba: ["V", "нужно"], čekam: ["V", "жду"],
+  poslat: ["V", "отправлен"], rođen: ["V", "родился (rođen sam)"], selim: ["V", "перевожу (selim se = переезжаю)"], važi: ["V", "действует"], stanujem: ["V", "живу (снимаю жильё)"], stigla: ["V", "пришла, прибыла"], stiže: ["V", "приходит, прибывает"],
+  izvolite: ["V", "пожалуйста, вот (когда даёшь)"], podignem: ["V", "сниму (деньги), подниму"], uzima: ["V", "берёт"], popunite: ["V", "заполните"], govorim: ["V", "говорю"], molim: ["V", "прошу (molim vas = пожалуйста)"], potpišite: ["V", "подпишите"],
+  pošaljite: ["V", "пришлите"], idemo: ["V", "идём, едем"], neću: ["V", "не хочу, не буду"], zaboravite: ["V", "забудьте"], razgovaram: ["V", "разговариваю"], kasni: ["V", "опаздывает"], mislim: ["V", "думаю"], javi: ["V", "сообщи, позвони"],
+  dođeš: ["V", "придёшь"], kupujem: ["V", "покупаю"], daje: ["V", "даёт"],
+  nedeljno: ["D", "в неделю"], tamo: ["D", "туда, там"], uvek: ["D", "всегда"], hladno: ["D", "холодно"], teško: ["A", "трудное, тяжело"], moguće: ["A", "возможно"],
+  ova: ["P", "эта, этот"], sebe: ["P", "себя (kod sebe = с собой)"], vaš: ["P", "ваш"], taj: ["P", "этот, тот"], tvoj: ["P", "твой"], njegovog: ["P", "его"], ko: ["Q", "кто"], vam: ["P", "вам"], niko: ["P", "никто"], kim: ["P", "кем (ni sa kim = ни с кем)"], sve: ["P", "всё"], ga: ["P", "его"], kakav: ["Q", "какой"],
+  svakog: ["P", "каждого (svakog meseca = каждый месяц)"], srećan: ["A", "счастливый"], srećna: ["A", "счастливая"], laku: ["A", "спокойной (laku noć)"], besplatan: ["A", "бесплатный"], slatka: ["A", "сладкая"], gradska: ["A", "городская"], nova: ["A", "новая"],
+  poštovani: ["A", "уважаемый"], nevažno: ["A", "неважное"], bolestan: ["A", "больной"], dobar: ["A", "хороший"], veliki: ["A", "большой"], najbliži: ["A", "ближайший"],
+  bez: ["R", "без"], ili: ["C", "или"], zato: ["C", "поэтому (zato što = потому что)"], što: ["C", "что (zato što = потому что)"], kad: ["C", "когда"], ni: ["T", "ни"], hvala: ["T", "спасибо"], čemu: ["P", "чем (nema na čemu = не за что)"], zdravo: ["T", "привет"],
+  jesmo: ["V", "есть (мы), долгая форма"], srbije: ["N", "Сербии"], naši: ["P", "наши"], tvoji: ["P", "твои"], to: ["P", "это"], plaćeni: ["A", "оплачены"], skupa: ["A", "дорогая"],
+  problem: ["N", "проблема"], muž: ["N", "муж"], cenu: ["N", "цену"], koliko: ["Q", "сколько"],
+  zoveš: ["V", "зовёшь (kako se zoveš = как тебя зовут)"], zove: ["V", "зовёт (zove se = его/её зовут)"], zovemo: ["V", "зовём"], zovu: ["V", "зовут"],
+  budim: ["V", "бужу (budim se = просыпаюсь)"], budiš: ["V", "будишь (budiš se = просыпаешься)"], budi: ["V", "будит (budi se = просыпается)"], budite: ["V", "будите"],
+  tušira: ["V", "моет под душем (tušira se = принимает душ)"], selimo: ["V", "перевозим (selimo se = переезжаем)"], sele: ["V", "перевозят (sele se = переезжают)"], seli: ["V", "перевозит (seli se = переезжает)"], seliš: ["V", "перевозишь (seliš se = переезжаешь)"],
+  useljavaju: ["V", "вселяют (useljavaju se = въезжают)"], useljavamo: ["V", "вселяем (useljavamo se = въезжаем)"], useljavate: ["V", "вселяете (useljavate se = въезжаете)"], useljava: ["V", "вселяет (useljava se = въезжает)"],
+  odmaram: ["V", "отдыхаю (с se)"], odmaraš: ["V", "отдыхаешь (с se)"], odmara: ["V", "отдыхает (с se)"], odmaramo: ["V", "отдыхаем (с se)"], odmarate: ["V", "отдыхаете (с se)"], odmaraju: ["V", "отдыхают (с se)"],
+  sećam: ["V", "помню (с se)"], sećaš: ["V", "помнишь (с se)"], seća: ["V", "помнит (с se)"], sećaju: ["V", "помнят (с se)"],
+  igra: ["V", "играет"], igraš: ["V", "играешь"], igramo: ["V", "играем"], igraju: ["V", "играют"],
+  počinje: ["V", "начинается"], završava: ["V", "заканчивает (završava se = заканчивается)"], ostajem: ["V", "остаюсь"], nadam: ["V", "надеюсь (с se)"], smeješ: ["V", "смеёшься (с se)"],
+  bavi: ["V", "занимается (с se)"], bavim: ["V", "занимаюсь (с se)"], baviš: ["V", "занимаешься (с se)"], bave: ["V", "занимаются (с se)"],
+  osećam: ["V", "чувствую (osećam se = чувствую себя)"], osećaš: ["V", "чувствуешь (osećaš se = чувствуешь себя)"], oseća: ["V", "чувствует"], osećate: ["V", "чувствуете"],
+  šetam: ["V", "гуляю"], plašim: ["V", "пугаю (plašim se = боюсь)"], vraćam: ["V", "возвращаю (vraćam se = возвращаюсь)"], vraća: ["V", "возвращает (vraća se = возвращается)"], vraćamo: ["V", "возвращаем"], vraćate: ["V", "возвращаете"], vraćaju: ["V", "возвращают"],
+  dešava: ["V", "происходит (с se)"], vidimo: ["V", "видим (vidimo se = увидимся)"], vidite: ["V", "видите"], vide: ["V", "видят"], vidiš: ["V", "видишь"],
+  sviđa: ["V", "нравится (с se)"], izdaje: ["V", "сдаёт (izdaje se = сдаётся)"], kaže: ["V", "говорит, скажет (kaže se = говорится)"], puši: ["V", "курит (puši se = курят)"],
+  plaća: ["V", "платит (plaća se = оплачивается)"], plaćam: ["V", "плачу"], ide: ["V", "идёт (ide se = идут, добираются)"], iznajmljuju: ["V", "сдают (iznajmljuju se = сдаются)"],
+  ovo: ["P", "это"], svako: ["P", "каждый"], prvog: ["M", "первый (какого?)"], sedam: ["M", "семь"], osam: ["M", "восемь"], šest: ["M", "шесть"],
+  zašto: ["Q", "почему"], kada: ["Q", "когда"], zar: ["T", "разве (zar ne = не так ли)"],
+  ujutru: ["D", "утром"], vikendom: ["D", "по выходным"], subotom: ["D", "по субботам"], rano: ["D", "рано"], jako: ["D", "очень"], unapred: ["D", "заранее"], samo: ["D", "только"], brzo: ["D", "быстро"], posle: ["R", "после"],
+  subotu: ["N", "субботу"], marka: ["N", "Марко (кого?)"], parku: ["N", "парке"], momci: ["N", "парни"], fudbal: ["N", "футбол"], film: ["N", "фильм"], čas: ["N", "урок"],
+  sportom: ["N", "спортом"], veče: ["N", "вечер"], pasa: ["N", "собак"], sestra: ["N", "сестра"], dvorištu: ["N", "дворе"], dana: ["N", "дня"], selidbe: ["N", "переезда"],
+  nekretninama: ["N", "недвижимостью"], adrese: ["N", "адреса"], srpskom: ["N", "сербском (na srpskom = по-сербски)"], gotovinom: ["N", "наличными"], centra: ["N", "центра"], stanovi: ["N", "квартиры"],
+  ja: ["P", "я"], ti: ["P", "ты"], on: ["P", "он"], ona: ["P", "она / они (ср. р.)"], ono: ["P", "оно"], mi: ["P", "мы"], vi: ["P", "вы"], oni: ["P", "они"], one: ["P", "они (жен.)"],
+  nas: ["P", "нас"], nam: ["P", "нам"], ništa: ["P", "ничего"], moj: ["P", "мой"], moja: ["P", "моя"], tvoja: ["P", "твоя"], vaše: ["P", "вашего"], vaši: ["P", "ваши"], ovaj: ["P", "этот"], ovoj: ["P", "этом"], svaki: ["P", "каждый"],
+  sam: ["V", "есть (я)"], si: ["V", "есть (ты)"], je: ["V", "есть (он/она/оно)"], smo: ["V", "есть (мы)"], ste: ["V", "есть (вы)"], su: ["V", "есть (они)"],
+  nisam: ["V", "не есть (я)"], nisi: ["V", "не есть (ты)"], nije: ["V", "не есть (он/она)"], nismo: ["V", "не есть (мы)"], niste: ["V", "не есть (вы)"], nisu: ["V", "не есть (они)"],
+  jesam: ["V", "есть, да (я)"], jesi: ["V", "есть (ты), долгая форма"], jeste: ["V", "есть (вы), долгая форма"], jesu: ["V", "есть (они), долгая форма"],
+  radim: ["V", "работаю"], radiš: ["V", "работаешь"], radi: ["V", "работает"], radimo: ["V", "работаем"],
+  učim: ["V", "учу"], uče: ["V", "учатся"], učimo: ["V", "учим"],
+  gledamo: ["V", "смотрим"], gledaš: ["V", "смотришь"], gledaju: ["V", "смотрят"],
+  jedem: ["V", "ем"], jedeš: ["V", "ешь"], jedete: ["V", "едите"], jedu: ["V", "едят"],
+  ima: ["V", "имеет, есть"], imamo: ["V", "имеем, у нас есть"], imate: ["V", "имеете, у вас есть"], nema: ["V", "нет, не имеет"], nemam: ["V", "не имею, у меня нет"],
+  živim: ["V", "живу"], živi: ["V", "живёт"], žive: ["V", "живут"], živimo: ["V", "живём"],
+  govori: ["V", "говорит"], govorite: ["V", "говорите"], govore: ["V", "говорят"],
+  znam: ["V", "знаю"], zna: ["V", "знает"],
+  plaćamo: ["V", "платим"], plaćate: ["V", "платите"], plaćaju: ["V", "платят"], platim: ["V", "заплатить (я)"],
+  tražim: ["V", "ищу"], tražimo: ["V", "ищем"], čekamo: ["V", "ждём"],
+  razumem: ["V", "понимаю"], razumeju: ["V", "понимают"],
+  pijete: ["V", "пьёте"], piješ: ["V", "пить (ты)"], volim: ["V", "люблю"], volimo: ["V", "любим"], piše: ["V", "пишет"],
+  mogu: ["V", "могу / могут"], može: ["V", "может"], možete: ["V", "можете"],
+  hoću: ["V", "хочу"], hoćeš: ["V", "хочешь"], nećemo: ["V", "не хотим"],
+  idem: ["V", "иду"], ideš: ["V", "идёшь"], idu: ["V", "идут"],
+  zovem: ["V", "зову (zovem se = меня зовут)"], zovete: ["V", "зовёте (kako se zovete = как вас зовут)"],
+  dođe: ["V", "прийти (он)"], dođete: ["V", "прийти (вы)"], iznajmim: ["V", "снять в аренду (я)"],
+  se: ["T", "себя, -ся"], li: ["T", "ли (вопрос)"], ne: ["T", "не"],
+  i: ["C", "и"], ali: ["C", "но"],
+  u: ["R", "в"], na: ["R", "на"], iz: ["R", "из"], od: ["R", "от, с"], do: ["R", "до"], za: ["R", "для, на, по"], sa: ["R", "с"], kod: ["R", "у"],
+  gde: ["Q", "где / куда"], šta: ["Q", "что"], kako: ["Q", "как"], odakle: ["Q", "откуда"],
+  danas: ["D", "сегодня"], sutra: ["D", "завтра"], sad: ["D", "сейчас"], sada: ["D", "сейчас"], ovde: ["D", "здесь"], već: ["D", "уже"], još: ["D", "ещё"],
+  dobro: ["D", "хорошо"], veoma: ["D", "очень"], mesečno: ["D", "в месяц"], nedeljom: ["D", "по воскресеньям"], previše: ["D", "слишком много"], peške: ["D", "пешком"], online: ["D", "онлайн"], zajedno: ["D", "вместе"],
+  "450": ["M", "450"], dve: ["M", "две"], devet: ["M", "девять"], pet: ["M", "пять"], prvi: ["M", "первый"],
+  rusije: ["N", "России"], beograda: ["N", "Белграда"], beogradu: ["N", "Белграде"], srbiju: ["N", "Сербию"], sankt: ["N", "Санкт-"], peterburga: ["N", "Петербурга"], sadu: ["N", "Саде"],
+  marko: ["N", "Марко (имя)"], ana: ["N", "Ана (имя)"], mihail: ["N", "Михаил (имя)"], petrović: ["N", "Петрович (фамилия)"], jović: ["N", "Йович (фамилия)"],
+  komšija: ["N", "сосед"], komšije: ["N", "соседи"], vlasnik: ["N", "владелец"], stana: ["N", "квартиры"], stan: ["N", "квартира"], stanom: ["N", "квартирой"], stanu: ["N", "квартире"],
+  agent: ["N", "агент"], agenta: ["N", "агента"], nekretnine: ["N", "недвижимость"], centru: ["N", "центре"], grada: ["N", "города"], stanari: ["N", "жильцы"],
+  kirija: ["N", "аренда"], kiriju: ["N", "аренду"], evra: ["N", "евро"], gospodin: ["N", "господин"], sestre: ["N", "сёстры"],
+  banka: ["N", "банк"], banci: ["N", "банке"], banke: ["N", "банка"], banku: ["N", "банк (куда?)"], računi: ["N", "счета"], račune: ["N", "счета"], račun: ["N", "счёт"],
+  stolu: ["N", "столе"], selidbu: ["N", "переезд"], dete: ["N", "ребёнок"], deca: ["N", "дети"], kupatilo: ["N", "ванная"], prijatelji: ["N", "друзья"],
+  žena: ["N", "жена"], ključevi: ["N", "ключи"], gazde: ["N", "хозяина"], gazda: ["N", "хозяин"], školi: ["N", "школе"], školu: ["N", "школу"],
+  pasoš: ["N", "паспорт"], ugovor: ["N", "договор"], torbi: ["N", "сумке"], klijent: ["N", "клиент"], student: ["N", "студент"], turisti: ["N", "туристы"],
+  internet: ["N", "интернет"], kući: ["N", "дому"], kuće: ["N", "дома (kod kuće = дома)"], kuhinji: ["N", "кухне"], pravu: ["N", "праве (u pravu = прав)"], put: ["N", "раз"], septembra: ["N", "сентября"],
+  televiziju: ["N", "телевизор"], doručak: ["N", "завтрак"], parking: ["N", "парковка"], sobe: ["N", "комнаты"], psa: ["N", "собаку"], roditelji: ["N", "родители"], adresu: ["N", "адрес"],
+  majstora: ["N", "мастера"], slatkiša: ["N", "сладкого"], kraj: ["N", "район"], kafu: ["N", "кофе"], karticom: ["N", "картой"], meso: ["N", "мясо"], poruke: ["N", "сообщения"],
+  početkom: ["N", "в начале"], meseca: ["N", "месяца"], ponedeljak: ["N", "понедельник"], lift: ["N", "лифт"], dan: ["N", "день"],
+  novi: ["A", "новый, новые"], novom: ["A", "Новом"], ljubazni: ["A", "любезные"], zatvorena: ["A", "закрыт(а)"], spremni: ["A", "готовы"], zauzeti: ["A", "заняты"], bolesno: ["A", "больное"],
+  čisto: ["A", "чистое"], zadovoljni: ["A", "довольны"], skup: ["A", "дорогой"], dužni: ["A", "должны"], uključen: ["A", "включён"], slobodan: ["A", "свободный"], umoran: ["A", "уставший"],
+  "zadovoljan/zadovoljna": ["A", "доволен/довольна"], "nov/nova": ["A", "новый/новая"], "kriv/kriva": ["A", "виноват(а)"], "siguran/sigurna": ["A", "уверен(а)"], "spreman/spremna": ["A", "готов(а)"], "umoran/umorna": ["A", "устал(а)"]
+};
+const BITI_F = ["sam", "si", "je", "smo", "ste", "su", "nisam", "nisi", "nije", "nismo", "niste", "nisu"];
+function analyze(text, over) {
+  const toks = text.replace(/<br>/g, " ").split(/[\s.,?!—]+/).filter(w => /\p{L}|\d/u.test(w));
+  const raw = text.replace(/<br>/g, " ");
+  return toks.map((w, i) => {
+    const lw = w.toLowerCase(), prev = (toks[i - 1] || "").toLowerCase(), nxt = (toks[i + 1] || "").toLowerCase();
+    let e = (over && over[lw]) || LEX[lw];
+    if (lw === "da") e = nxt === "li" ? ["T", "da li = вопрос «ли»"] : new RegExp("\\bda,", "i").test(raw) ? ["T", "да"] : ["C", "чтобы, что (связка)"];
+    if (lw === "malo") e = BITI_F.includes(prev) ? ["A", "маленькая(-ое)"] : ["D", "немного"];
+    if (["ruski", "srpski", "engleski"].includes(lw)) {
+      const ru = { ruski: "русский", srpski: "сербский", engleski: "английский" }[lw];
+      e = toks.slice(0, i).some(t => /^(govor|razum)/i.test(t)) ? ["D", "по-" + ru.slice(0, -2) + "и"] : ["A", ru + " (язык)"];
+    }
+    return { w, pos: e ? e[0] : "", ru: e ? e[1] : "" };
+  });
+}
+// Stress: which syllable carries it (1 = first). Serbian never stresses the last syllable of native words,
+// so one- and two-syllable words are stressed on the first; longer words are listed here. 0 = do not mark.
+const STRESS = {
+  interneta: 1, izvinite: 2, kolegu: 1, "komšiju": 1, konobara: 1, limunadu: 3, limunom: 1, "naručujem": 0, poznajem: 1, problema: 1, terasom: 1,
+  devojke: 1, dobili: 1, "došao": 1, fabrici: 1, formular: 2, gledali: 1, "izašla": 1, iznajmi: 2, izvini: 1, "išao": 1, kupili: 1, kupio: 1, morali: 1, "otišli": 1, pitala: 1, platila: 1, platili: 1, platimo: 1, platio: 1, pomogao: 1, popunili: 2, porodica: 1, "poslaću": 1, preselili: 2, radila: 1, radile: 1, radio: 1, spavalo: 1, stanarinu: 3, stigao: 1, svideo: 1, trajao: 1, trebalo: 1, velika: 1, videla: 1, video: 1, vratila: 1, vratiti: 1, "vratiću": 1, zaboravila: 2, zauzeta: 1, "živeli": 1,
+  budemo: 1, dobiti: 1, "dođemo": 1, "frižider": 1, "hoćemo": 1, "hoćete": 1, imala: 1, imao: 1, "javićemo": 1, "javiću": 1, kasnije: 1, "ključeve": 1, kupiti: 1, "kupiću": 1, menjati: 1, nedelju: 1, "obećavam": 3, "ostaćemo": 1, padala: 1, pitati: 1, "platiću": 1, popraviti: 1, pozovemo: 1, "pozvaćemo": 1, "pozvaću": 1, raditi: 1, "radiću": 1, stanodavca: 2, useliti: 1, "uveče": 2, uzeti: 1, "večeras": 2, "večeru": 1, "videćemo": 1, zakasniti: 2, "završila": 2, "završio": 2, "čekati": 1, "čekaću": 1, "živećemo": 1, "ćemo": 0, "ćete": 0,
+  stanodavac: 2, "pomoći": 1, "čujete": 1, "čekaju": 1, mislite: 1, "pričamo": 1, "pričate": 1, "komšiji": 1, "frižideru": 1, olovkom: 1, "raduješ": 1, odmoru: 1, lekara: 1,
+  milanova: 1, milanovi: 1, milanovog: 1, draganin: 1, draganinom: 1, markovo: 1, bakina: 1, ponedeljkom: 2, piceriju: 0, piceriji: 0, terasu: 1, terasi: 1, "rođendanu": 1, prijatelja: 1, prijateljem: 1, prijateljicu: 3, prijatelje: 1, prijateljice: 3, susedom: 1, putujemo: 1, autobusom: 2, karticu: 1, prodavnici: 1, prodavnica: 1, prodavnicu: 1, kuhinju: 1, notesa: 1, veseloj: 1, stanodavcu: 2, kuhinje: 1, haljine: 1, bioskopa: 1, slobodna: 1, gledati: 1, pozvati: 1, pozove: 1, "možemo": 1, platiti: 1, dosadno: 1, sladoled: 1, istinu: 1, periferiji: 3, prizemlju: 1, velikoj: 1, veliku: 1,
+  njegove: 1, igračke: 1, studentkinje: 2, adresa: 1, rusija: 1, italija: 1, država: 1,
+  njegovi: 1, njegova: 1, njihove: 1, njihova: 1, drugarice: 2, parkovi: 1, klubovi: 1, jezici: 1,
+  telefoni: 1, mostovi: 1, poslovi: 1, miševi: 1, noževi: 1, ministar: 1, sastanci: 1, orasi: 1, stolice: 1, trgovi: 1, kompjuter: 0, kompjuteri: 0,
+  udžbenik: 1, stolica: 1, olovka: 1, prezime: 1, kolega: 1, profesor: 2, učenik: 1, učenici: 1, gradovi: 1, stolovi: 1, brojevi: 1, turista: 2, lekarka: 1, profesorka: 2, učitelj: 1, konobar: 1,
+  kuvarica: 1, pevačica: 1, učenica: 1, službenik: 1, službenica: 1, policajac: 2, policajka: 2, imena: 1, učionica: 3, dijalog: 0, dijalozi: 0, prezimena: 0, učiteljica: 3, konobarica: 2,
+  studentkinja: 2, ekonomista: 0, ekonomistkinja: 0, komšinica: 1, koleginica: 3, programer: 0, programerka: 0, penzioner: 0, penzionerka: 0,
+  jedanaest: 2, četrnaest: 2, devetnaest: 2, devetnaesti: 2, četrdeset: 3, pedeset: 2, šezdeset: 2, devedeset: 3, dvadeset: 1, trideset: 1, četiristo: 1, četiri: 1,
+  hiljadu: 1, hiljade: 1, hiljada: 1, dvadesetog: 0, devedesete: 0, godina: 1, godinu: 1, godine: 1, meseci: 1, mesecu: 1, dolazi: 1, platite: 1, nedeljno: 1,
+  oktobra: 1, oktobar: 1, novembra: 1, januara: 1, decembra: 1, avgusta: 1, septembra: 1, sastanak: 1, stanujem: 1, koštaju: 1, kartici: 1, računu: 1, plaćanje: 1, moguće: 1, kirije: 1, uplata: 1,
+  izvolite: 2, podignem: 1, popunite: 2, uplatnicu: 1, šećera: 1, rođendan: 1, govorim: 1, potpišite: 2, pitanje: 1, njegovog: 1, predsednik: 1, pošaljite: 2, srpkinja: 1, srbiji: 1,
+  poštovani: 1, gospodine: 1, petroviću: 1, vremena: 1, zaboravite: 2, bolestan: 1, razgovaram: 2, kupujem: 1, veliki: 1, beograd: 1, autobus: 1, telefon: 1, agencija: 2, proviziju: 2,
+  minuta: 2, spratova: 1, depozit: 0, stanova: 1, bankomat: 0, najbliži: 1, besplatan: 1, biblioteka: 0, odeljenje: 0, studenti: 1, nevažno: 1,
+  plaćeni: 1, koliko: 1, srbije: 1,
+  subotu: 1, subotom: 1, useljavamo: 2, iznajmljuju: 2, odmaram: 1, odmaraš: 1, odmara: 1, odmaramo: 1, odmarate: 1, odmaraju: 1, sećaju: 1, osećam: 1, osećaš: 1, oseća: 1, osećate: 1,
+  igraju: 1, igramo: 1, počinje: 1, završava: 2, ostajem: 1, vraćamo: 1, vraćate: 1, vraćaju: 1, vidimo: 1, vidite: 1, izdaje: 1, budite: 1,
+  dvorištu: 1, selidbe: 2, nekretninama: 3, unapred: 1, vikendom: 1, stanovi: 1, tušira: 0, dešava: 0, useljavaju: 0, useljavate: 0, useljava: 0, gotovinom: 3, gotovinu: 3, gotovine: 3,
+  radimo: 1, učimo: 1, gledamo: 1, gledaju: 1, jedete: 1, imamo: 1, imate: 1, živimo: 1, govori: 1, govorite: 1, govore: 1,
+  plaćamo: 1, plaćate: 1, plaćaju: 1, tražimo: 1, čekamo: 1, razumem: 2, razumeju: 2, pijete: 1, volimo: 1, možete: 1,
+  nećemo: 1, zovete: 1, dođete: 1, iznajmim: 2, odakle: 1, veoma: 1, mesečno: 1, nedeljom: 1, previše: 1, online: 0,
+  zajedno: 1, rusije: 1, beograda: 1, beogradu: 1, srbiju: 1, peterburga: 1, mihail: 1, petrović: 1, komšija: 1, komšije: 1,
+  agenta: 2, nekretnine: 3, stanari: 2, kirija: 1, kiriju: 1, gospodin: 1, računi: 1, račune: 1, selidbu: 2, kupatilo: 2,
+  prijatelji: 1, ključevi: 1, ugovor: 1, turisti: 2, internet: 1, kuhinji: 1, televiziju: 3, doručak: 1,
+  roditelji: 1, adresu: 1, majstora: 1, slatkiša: 2, karticom: 1, poruke: 1, početkom: 1, meseca: 1, ponedeljak: 2,
+  ljubazni: 1, zatvorena: 1, zauzeti: 1, bolesno: 1, zadovoljni: 2, uključen: 1, slobodan: 1, umoran: 1, umorna: 1,
+  zadovoljan: 2, zadovoljna: 2, siguran: 1, sigurna: 1, engleski: 1,
+  devetsto: 1, dinara: 1, dvanaest: 1, petnaest: 1, selimo: 1, uzima: 1, "šesnaest": 1,
+  auto: 1, dragana: 1, dragani: 1, idemo: 1, imaju: 1, izlazi: 1, kupila: 1, mamina: 1, milanov: 1, mogao: 1, nalazim: 1, "našao": 1, pijaca: 1, putujem: 1, razredu: 1, rekao: 1, suseda: 1, ujaka: 1, ustajem: 1, velike: 1, vratio: 1, zatvoren: 1,
+  idite: 1, poruku: 1, koferi: 1, kolege: 1, ministri: 1, posao: 1, sokovi: 1, ulica: 1, ulice: 1, adrese: 1, ujutru: 1,
+  "zadovoljan/zadovoljna": 2, "umoran/umorna": 1, "siguran/sigurna": 1, "spreman/spremna": 1, "kriv/kriva": 1, "nov/nova": 1
+};
+// Clitics and short function words carry no stress of their own
+const UNSTRESSED = new Set(["sam", "si", "je", "smo", "ste", "su", "li", "se", "i", "u", "na", "iz", "od", "do", "za", "sa", "kod", "da", "ne", "ali", "mi", "nam", "nas"]);
+function nuclei(w) {
+  const V = c => c && "aeiou".includes(c), out = [];
+  for (let i = 0; i < w.length; i++) {
+    const c = w[i];
+    if (V(c)) out.push(i);
+    else if (c === "r" && !V(w[i - 1]) && !V(w[i + 1]) && w[i + 1] && /\p{L}/u.test(w[i + 1])) out.push(i);
+  }
+  return out;
+}
+// Index of the stressed letter in a word, or -1. One-syllable words get no mark (unless listed in STRESS)
+function stressAt(word, mono) {
+  const low = word.toLowerCase(), nu = nuclei(low);
+  if (UNSTRESSED.has(low) || !nu.length) return -1;
+  if (nu.length === 1 && !(low in STRESS)) return -1;
+  const n = low in STRESS ? STRESS[low] : (nu.length <= 2 ? 1 : 0);
+  return n && nu[n - 1] !== undefined ? nu[n - 1] : -1;
+}
+function stressHTML(text, conv, mono) {
+  conv = conv || (x => x);
+  return String(text).split(/(\s+|\/)/).map(tok => {
+    const m = tok.match(/^([^\p{L}]*)(\p{L}+)([^\p{L}]*)$/u);
+    if (!m) return conv(esc(tok));
+    const [, pre, word, post] = m, at = stressAt(word, mono);
+    if (at < 0) return conv(esc(tok));
+    return conv(esc(pre)) + `<span class="nw">` + conv(esc(word.slice(0, at))) + `<span class="st${word[at] !== word[at].toLowerCase() ? " up" : ""}${conv(word[at]) === "i" ? " i" : ""}">${conv(esc(word[at]))}</span>` + conv(esc(word.slice(at + 1))) + `</span>` + conv(esc(post));
+  }).join("");
+}
+// Sentence with a gap: whole words get stress marks; the gapped word is marked once filled
+function sentenceHTML(t, fill, cls) {
+  return t.split(/(<br>|\s+)/).map(tok => {
+    if (tok === "<br>") return "<br>";
+    if (!tok.includes("___")) return stressHTML(tok, null, false);
+    const pos = tok.indexOf("___");
+    if (fill == null) return esc(tok.slice(0, pos)) + '<span class="blank" id="blank">&nbsp;</span>' + esc(tok.slice(pos + 3));
+    const full = tok.slice(0, pos) + fill + tok.slice(pos + 3), m = full.match(/\p{L}+/u);
+    const sa = m ? stressAt(m[0], false) : -1, at = sa < 0 ? -1 : m.index + sa, a = pos, b = pos + fill.length;
+    let h = '<span class="nw">';
+    for (let i = 0; i <= full.length; i++) {
+      if (i === b) h += "</span>";
+      if (i === a) h += `<span class="blank ${cls}" id="blank">`;
+      if (i < full.length) h += i === at ? `<span class="st${full[i] !== full[i].toLowerCase() ? " up" : ""}${full[i] === "i" ? " i" : ""}">${esc(full[i])}</span>` : esc(full[i]);
+    }
+    return h + "</span>";
+  }).join("");
+}
+
+// Personal dictionary shared with recnik.html (same site => same browser storage)
+const DICT_KEY = "srpski-recnik-words";
+function dictLoad() { try { return JSON.parse(localStorage.getItem(DICT_KEY) || "[]"); } catch (e) { return []; } }
+const dictKey = (sr, ru) => (sr + "|" + ru).toLowerCase();
+function dictHas(sr, ru) { return dictLoad().some(w => dictKey(w.sr, w.ru) === dictKey(sr, ru)); }
+function dictAdd(sr, ru, ex) {
+  const list = dictLoad();
+  if (list.some(w => dictKey(w.sr, w.ru) === dictKey(sr, ru))) return true;
+  list.push({ id: "w" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), sr, ru, ex, box: 0, right: 0, wrong: 0, added: Date.now() });
+  try { localStorage.setItem(DICT_KEY, JSON.stringify(list)); return true; } catch (e) { return false; }
+}
+let lastParse = null;
+function breakdownHTML(text, over) {
+  const toks = analyze(text, over);
+  const ex = text.replace(/<br>/g, " ").replace(/\s+/g, " ").trim();
+  lastParse = toks.map((t, i) => {
+    const sr = i > 0 && t.w[0] !== t.w[0].toLowerCase() ? t.w : t.w.toLowerCase();
+    return { sr, ru: t.ru, ex };
+  });
+  return `<div class="parse"><span class="parse-h">Разбор <span class="st-note">· красный знак над ударной гласной </span>· нажми на слово, чтобы добавить его в <a href="recnik.html" class="noconv">словарь</a></span><div class="chips">` + toks.map((t, i) => {
+    const saved = t.ru && dictHas(lastParse[i].sr, t.ru);
+    return `<button type="button" class="chip pos-${t.pos}${saved ? " saved" : ""}" data-i="${i}" ${t.ru ? "" : "disabled"} title="${saved ? "Уже в словаре" : "Добавить в словарь"}"><span class="cw">${stressHTML(t.w)}</span><span class="cp">${POS[t.pos] || ""}</span><span class="cr">${t.ru}</span><span class="cs noconv">${saved ? "в словаре ✓" : "+ в словарь"}</span></button>`;
+  }).join("") + `</div></div>`;
+}
+document.addEventListener("click", e => {
+  const c = e.target.closest && e.target.closest(".chip[data-i]");
+  if (!c || !lastParse || c.classList.contains("saved")) return;
+  const t = lastParse[+c.dataset.i];
+  if (!t || !t.ru) return;
+  const ok = dictAdd(t.sr, t.ru, t.ex);
+  const lab = c.querySelector(".cs");
+  if (ok) { c.classList.add("saved"); lab.textContent = "в словаре ✓"; c.title = "Уже в словаре"; }
+  else lab.textContent = "не сохранилось";
+});
+
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function build(list) {
+  if (!STAGE_ORDER.length) return shuffle(list).slice(0, list === ITEMS ? PICK_N : list.length);
+  return STAGE_ORDER.flatMap(s => shuffle(list.filter(x => x.s === s)));
+}
+const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+const app = document.getElementById("app");
+let queue = [], idx = 0, correct = 0, misses = [], answered = false, qScript = [], inResult = false;
+
+// For the mixed mode: runs of 1–4 questions, alternating Latin and Cyrillic, random start
+function makeRuns(n) {
+  const out = [];
+  let s = Math.random() < 0.5 ? "lat" : "cyr";
+  while (out.length < n) {
+    const len = 1 + Math.floor(Math.random() * 4);
+    for (let i = 0; i < len && out.length < n; i++) out.push(s);
+    s = s === "lat" ? "cyr" : "lat";
+  }
+  return out;
+}
+
+const PROG_KEY = "imenice-progress";
+function start(list) {
+  queue = build(list); qScript = makeRuns(queue.length); idx = 0; correct = 0; misses = []; inResult = false; render(); saveProg(0);
+}
+
+// Unfinished run is kept in this browser so it can be resumed; each topic keeps its own
+const progKey = (t = topic) => t === "all" ? PROG_KEY : PROG_KEY + ":" + t;
+function saveProg(at) {
+  try { localStorage.setItem(progKey(), JSON.stringify({ q: queue.map(x => ITEMS.indexOf(x)), s: qScript, i: at, c: correct, m: misses.map(x => ITEMS.indexOf(x)) })); } catch (e) {}
+  // the home page shows «Продолжить» for the quiz touched last
+  try { localStorage.setItem("srpski-last", JSON.stringify({ k: PROG_KEY.replace(/-progress$/, ""), i: at, n: queue.length })); } catch (e) {}
+  renderTopics();
+}
+function clearProg() { try { localStorage.removeItem(progKey()); } catch (e) {} renderTopics(); }
+function loadProg(t) {
+  let p = null;
+  try { p = JSON.parse(localStorage.getItem(progKey(t)) || "null"); } catch (e) {}
+  return p && Array.isArray(p.q) && p.i > 0 && p.i < p.q.length && !p.q.some(i => !ITEMS[i]) ? p : null;
+}
+function resumeFrom(p) {
+  queue = p.q.map(i => ITEMS[i]); qScript = p.s && p.s.length === queue.length ? p.s : makeRuns(queue.length);
+  idx = p.i; correct = p.c || 0; misses = (p.m || []).map(i => ITEMS[i]).filter(Boolean); inResult = false; render();
+}
+function resumeOffer() {
+  document.body.classList.remove("q-active");
+  const p = loadProg();
+  if (!p) return false;
+  app.innerHTML = `
+    <section class="card result noconv">
+      <h3 style="margin:0">Тест не закончен</h3>
+      <p style="margin:0">Ты остановился на вопросе ${p.i + 1} из ${p.q.length}, верных ответов пока ${p.c}.</p>
+      <div class="actions">
+        <button class="btn" id="resume">Продолжить</button>
+        <button class="btn ghost" id="restart">Начать заново</button>
+      </div>
+    </section>`;
+  document.getElementById("resume").addEventListener("click", () => resumeFrom(p));
+  document.getElementById("restart").addEventListener("click", () => { clearProg(); start(pool()); });
+  document.getElementById("resume").focus();
+  return true;
+}
+
+const stageName = s => typeof STAGES !== "undefined" ? STAGES[s] : s;
+const EQUIV_W = { sada: "sad", kada: "kad", tada: "tad", nikada: "nikad", svuda: "svud", kuda: "kud", otkuda: "otkud", ali: "al", ili: "il" };
+function toLat(s) {
+  const c2l = { "љ": "lj", "њ": "nj", "џ": "dž", "а": "a", "б": "b", "ц": "c", "ч": "č", "ћ": "ć", "д": "d", "ђ": "đ", "е": "e", "ф": "f", "г": "g", "х": "h", "и": "i", "ј": "j", "к": "k", "л": "l", "м": "m", "н": "n", "о": "o", "п": "p", "р": "r", "с": "s", "ш": "š", "т": "t", "у": "u", "в": "v", "з": "z", "ж": "ž" };
+  return String(s).replace(/ль/gi, "lj").replace(/нь/gi, "nj").replace(/дж/gi, "dž").replace(/й/gi, "j")
+    .replace(/[а-шђјљњћџ]/gi, ch => c2l[ch.toLowerCase()] || ch);
+}
+function normType(s) {
+  return toLat(s).toLowerCase().replace(/[.,?!—–\-«»"“”'’():;…]/g, " ").trim().replace(/\s+/g, " ")
+    .split(" ").filter(Boolean).map(w => EQUIV_W[w] || w).join(" ");
+}
+const stripD = s => s.replace(/dž/g, "dz").replace(/đ/g, "dj").replace(/[čć]/g, "c").replace(/š/g, "s").replace(/ž/g, "z");
+
+function renderType(q) {
+  if (typeof syncMixCheat === "function") syncMixCheat(q);
+  const hint = q.h ? `<p class="ru"><span class="noconv">Подсказка:</span> ${esc(q.h)}${HRU[q.h] ? `<span class="noconv"> = ${HRU[q.h]}</span>` : ""}</p>` : "";
+  app.innerHTML = `
+    <div class="bar"><span>${idx + 1} / ${queue.length}</span><div class="track"><div class="fill" style="width:${idx / queue.length * 100}%"></div></div><span>✓ ${correct}</span></div>
+    <section class="card" aria-live="polite">
+      <span class="stage-tag">${stageName(q.s)}</span>
+      <p class="sentence noconv">Напиши по-сербски: «${q.ru}»</p>
+      ${hint}
+      <form class="type-form noconv" id="tform" autocomplete="off">
+        <input type="text" class="type-in noconv" id="tin" placeholder="Латиницей или кириллицей…" autocapitalize="sentences" autocomplete="off" spellcheck="false" aria-label="Ответ по-сербски">
+        <div class="char-bar noconv" id="charbar" aria-label="Сербские буквы">
+          ${["č","ć","đ","š","ž"].map(c => `<button type="button" class="ch-btn" data-ch="${c}">${c}</button>`).join("")}
+          <span class="ch-sep"></span>
+          ${["ђ","ј","љ","њ","ћ","џ"].map(c => `<button type="button" class="ch-btn" data-ch="${c}">${c}</button>`).join("")}
+        </div>
+        <div class="actions" id="tact"><button type="submit" class="btn" id="tcheck">Проверить</button></div>
+      </form>
+      <div id="fb"></div>
+      <div id="parse"></div>
+    </section>
+    <div class="next-bar" id="nextbar"></div>
+    <p class="keys tap noconv">Можно писать латиницей или кириллицей, краткой или полной формой. Enter — проверить и перейти дальше.</p>`;
+  const inp = document.getElementById("tin");
+  app.querySelectorAll(".ch-btn").forEach(b => {
+    b.addEventListener("mousedown", e => e.preventDefault());
+    b.addEventListener("click", () => {
+      if (answered) return;
+      const ch = b.dataset.ch, st = inp.selectionStart ?? inp.value.length, en = inp.selectionEnd ?? inp.value.length;
+      inp.value = inp.value.slice(0, st) + ch + inp.value.slice(en);
+      inp.focus();
+      inp.setSelectionRange(st + ch.length, st + ch.length);
+    });
+  });
+  document.getElementById("tform").addEventListener("submit", e => { e.preventDefault(); checkType(q); });
+  applyScript(app);
+  inp.focus();
+}
+
+function checkType(q) {
+  if (answered) return;
+  const inp = document.getElementById("tin"), raw = inp.value.trim(), u = normType(raw);
+  if (!u) { inp.focus(); return; }
+  answered = true;
+  let hit = q.a.findIndex(x => normType(x) === u), noDiac = false, missDiacOnly = false;
+  if (hit < 0) {
+    const dHit = q.a.findIndex(x => stripD(normType(x)) === stripD(u));
+    if (dHit >= 0) {
+      if (q.strict) missDiacOnly = true;
+      else { hit = dHit; noDiac = true; }
+    }
+  }
+  const ok = hit >= 0, shown = ok ? q.a[hit] : q.a[0];
+  const isCyr = /[а-шђјљњћџ]/i.test(raw);
+  const typedScr = isCyr ? "cyr" : "lat";
+  qScript[idx] = typedScr;
+  const dualHTML = x => isCyr
+    ? `<code class="noconv">${stressHTML(x, toCyr, false)}</code> <span class="muted noconv">/</span> <code class="noconv">${stressHTML(x, null, false)}</code>`
+    : `<code class="noconv">${stressHTML(x, null, false)}</code> <span class="muted noconv">/</span> <code class="noconv">${stressHTML(x, toCyr, false)}</code>`;
+  inp.disabled = true;
+  inp.classList.add(ok ? "ok" : "no");
+  document.getElementById("charbar").hidden = true;
+  document.getElementById("tact").hidden = true;
+  document.getElementById("parse").innerHTML = breakdownHTML(shown, q.g);
+  const others = q.a.filter(x => x !== shown).slice(0, 3);
+  const alt = others.length ? `<p>Можно и так: ${others.map(x => `<code>${stressHTML(x, null, false)}</code>`).join(", ")}</p>` : "";
+  let html;
+  if (ok) {
+    correct++;
+    const note = noDiac ? `<p>Засчитано! С диакритикой пишется так: ${dualHTML(shown)}</p>` : `<p>${dualHTML(shown)}</p>`;
+    html = `<div class="fb ok"><h3>Верно!</h3>${note}${alt}</div>`;
+  } else {
+    misses.push(q);
+    const dNote = missDiacOnly ? `<p>Почти! В тесте на правописание важны буквы с хвостиками (č, ć, đ, dž, š, ž).</p>` : "";
+    html = `<div class="fb no"><h3>Не совсем</h3>${dNote}<p>Правильно: ${dualHTML(q.a[0])}</p>${alt}${q.n ? `<p>${q.n}</p>` : ""}${clipNote(q.a[0])}</div>`;
+  }
+  const last = idx === queue.length - 1;
+  document.getElementById("fb").innerHTML = html;
+  document.getElementById("nextbar").innerHTML = `<button class="btn" id="next">${last ? "Результат" : "Дальше"}</button>`;
+  const nb = document.getElementById("next");
+  nb.addEventListener("click", next);
+  applyScript(app, typedScr);
+  if (last) { clearProg(); try { localStorage.setItem("srpski-last", JSON.stringify({ k: PROG_KEY.replace(/-progress$/, ""), i: queue.length, n: queue.length })); } catch (e) {} } else saveProg(idx + 1);
+  showVerdict();
+  nb.focus({ preventScroll: true });
+}
+
+function render() {
+  answered = false;
+  document.body.classList.toggle("q-active", idx > 0);
+  const q = queue[idx];
+  syncMixCheat(q);
+  if (q.k === "type") return renderType(q);
+  if (q.k === "order") return renderOrder(q);
+  const pick = q.k === "pick";
+  const rawOpts = q.o;
+  const keepOrder = !pick && ((q.o.length === 2 && q.o[1] === NONE) || (q.o.length === 3 && q.o[0] === "On" && q.o[1] === "Ona") || q.o.length >= 5);
+  const opts = keepOrder ? rawOpts.map((t, i) => ({ t, i })) : shuffle(rawOpts.map((t, i) => ({ t, i })));
+  const sentence = pick
+    ? (q.q ? esc(q.q) : `Как сказать: «${q.ru}»`)
+    : (q.h ? `<span class="hint">(${q.h}${HRU[q.h] ? " = " + HRU[q.h] : ""})</span> ` : "") + `<span id="sbody">${sentenceHTML(q.t)}</span>`;
+  app.innerHTML = `
+    <div class="bar"><span>${idx + 1} / ${queue.length}</span><div class="track"><div class="fill" style="width:${idx / queue.length * 100}%"></div></div><span>✓ ${correct}</span></div>
+    <section class="card" aria-live="polite">
+      <span class="stage-tag">${q.s}</span>
+      <p class="sentence">${sentence}</p>
+      ${pick ? (q.q ? `<p class="ru">${q.ru}</p>` : "") : `<p class="ru" id="ru" hidden>${q.ru}</p>`}
+      <div id="fb"></div>
+      <div id="parse"></div>
+    </section>
+    <div class="opts ${pick ? "wide" : ""}" id="opts">
+      ${opts.map((o, k) => `<button class="opt" id="opt${o.i}" data-i="${o.i}"><span class="k">${k + 1}</span><span>${stressHTML(o.t, null, false)}</span></button>`).join("")}
+    </div>
+    <div class="next-bar" id="nextbar"></div>
+    <p class="keys noconv">Можно отвечать цифрами на клавиатуре, Enter переходит дальше.</p>`;
+  app.querySelectorAll(".opt").forEach(b => b.addEventListener("click", () => choose(+b.dataset.i)));
+  applyScript(app);
+}
+
+function choose(i) {
+  if (answered) return;
+  answered = true;
+  const q = queue[idx];
+  const pick = q.k === "pick";
+  const rightIdx = q.ai;
+  const ok = i === rightIdx;
+  app.querySelectorAll(".opt").forEach(b => b.disabled = true);
+  document.getElementById("opt" + rightIdx).classList.add("ok");
+  if (!ok) document.getElementById("opt" + i).classList.add("no");
+  const fill = fillOf(q);
+  if (!pick) {
+    document.getElementById("sbody").innerHTML = sentenceHTML(q.t, fill || "—", ok ? "ok" : "no");
+    document.getElementById("ru").hidden = false;
+  }
+  const full = pick ? q.o[q.ai] : fill ? q.t.replace("___", fill) : q.t.replace(/___ ?/, "");
+  document.getElementById("parse").innerHTML = breakdownHTML(full, q.g);
+  let html;
+  if (ok) {
+    correct++;
+    html = `<div class="fb ok"><h3>Верно!</h3>${pick ? `<p>${stressHTML(q.o[q.ai], null, false)}</p>` : ""}</div>`;
+  } else {
+    misses.push(q);
+    html = `<div class="fb no"><h3>Не совсем</h3>${whyHTML(q, i)}${clipNote(full)}</div>`;
+  }
+  const last = idx === queue.length - 1;
+  document.getElementById("fb").innerHTML = html;
+  document.getElementById("nextbar").innerHTML = `<button class="btn" id="next">${last ? "Результат" : "Дальше"}</button>`;
+  const nb = document.getElementById("next");
+  nb.addEventListener("click", next);
+  applyScript(app);
+  if (last) { clearProg(); try { localStorage.setItem("srpski-last", JSON.stringify({ k: PROG_KEY.replace(/-progress$/, ""), i: queue.length, n: queue.length })); } catch (e) {} } else saveProg(idx + 1);
+  showVerdict();
+  nb.focus({ preventScroll: true });
+}
+
+// After an answer keep the question and the verdict in view (on a phone they can sit below the fold)
+function showVerdict() {
+  const fb = document.getElementById("fb"), card = fb && fb.closest(".card");
+  if (!card) return;
+  aiOffer();
+  ctxOffer();
+  const r = fb.getBoundingClientRect(), c = card.getBoundingClientRect();
+  if (c.top < 0 || r.bottom > innerHeight - 90) card.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+}
+function next() {
+  if (idx < queue.length - 1) { idx++; render(); } else finish();
+}
+
+function plain(q) {
+  if (q.k === "type") return `<span class="s"><b>${esc(q.a[0])}</b></span><div class="r">${q.ru}</div>`;
+  if (q.k === "order") return `<span class="s"><b>${esc(q.a[0])}</b></span><div class="r">${q.ru}</div>`;
+  if (q.k === "pick") return `<span class="s"><b>${esc(q.o[q.ai])}</b></span><div class="r">${q.ru}</div>`;
+  const f = fillOf(q);
+  const s = (f ? q.t.split("___").map(esc).join(`<b>${esc(f)}</b>`) : esc(q.t.replace(/___ ?/, ""))).replace(/&lt;br&gt;/g, " ");
+  return `<span class="s">${q.h ? `(${q.h}) ` : ""}${s}</span><div class="r">${q.ru}</div>`;
+}
+
+function finish() {
+  document.body.classList.remove("q-active");
+  const total = queue.length, pct = Math.round(correct / total * 100);
+  if (total === (typeof PICK_N !== "undefined" && PICK_N ? PICK_N : pool().length)) { try { localStorage.setItem(progKey() + ":done", JSON.stringify({ c: correct, n: total })); } catch (e) {} renderTopics(); }
+  const msg = pct === 100 ? "Без единой ошибки. Отлично!" : pct >= 85 ? "Очень хорошо. Повтори ошибки, и будет идеально." : pct >= 60 ? "Неплохо. Прогони ошибки ещё раз." : "Загляни в шпаргалку сверху и попробуй ещё раз.";
+  app.innerHTML = `
+    <section class="card result">
+      <p class="score">${correct}<small> из ${total} · ${pct}%</small></p>
+      <p style="margin:0">${msg}</p>
+      ${misses.length ? `<h3 style="margin:0">Где были ошибки</h3><ul class="miss">${misses.map(q => `<li>${plain(q)}</li>`).join("")}</ul>` : ""}
+      <div class="actions">
+        ${misses.length ? `<button class="btn" id="retry">Повторить ошибки (${misses.length})</button>` : ""}
+        <button class="btn ${misses.length ? "ghost" : ""}" id="again">Пройти заново</button>
+      </div>
+    </section>`;
+  const m = misses.slice();
+  const r = document.getElementById("retry");
+  if (r) { r.addEventListener("click", () => start(m)); r.focus(); }
+  document.getElementById("again").addEventListener("click", () => start(pool()));
+  inResult = true;
+  applyScript(app);
+}
+
+// Latin -> Serbian Cyrillic. Russian text has no Latin letters, so whole text nodes can be converted safely.
+const L2C = { lj: "љ", nj: "њ", "dž": "џ", a: "а", b: "б", c: "ц", "č": "ч", "ć": "ћ", d: "д", "đ": "ђ", e: "е", f: "ф", g: "г", h: "х", i: "и", j: "ј", k: "к", l: "л", m: "м", n: "н", o: "о", p: "п", r: "р", s: "с", "š": "ш", t: "т", u: "у", v: "в", z: "з", "ž": "ж" };
+function toCyr(s) {
+  return s.replace(/lj|nj|dž|[a-zčćđšž]/gi, m => {
+    const c = L2C[m.toLowerCase()];
+    if (!c) return m;
+    return m[0] === m[0].toUpperCase() && m[0] !== m[0].toLowerCase() ? c.toUpperCase() : c;
+  });
+}
+let script = "mix";
+try { const v = localStorage.getItem("imenice-script"); if (v === "lat" || v === "cyr") script = v; } catch (e) {}
+const base = () => script === "mix" ? "lat" : script;
+const cur = () => script !== "mix" ? script : (inResult ? "lat" : qScript[idx]);
+function applyScript(root, s = cur()) {
+  // the dot of i needs the stress mark higher; Cyrillic и has no dot
+  root.querySelectorAll(".st.i").forEach(e => e.classList.toggle("cy", s === "cyr"));
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode: n => n.parentElement.closest(".noconv") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT
+  });
+  let n;
+  while ((n = w.nextNode())) {
+    if (n._lat === undefined) n._lat = n.nodeValue;
+    n.nodeValue = s === "cyr" ? toCyr(n._lat) : n._lat;
+  }
+}
+function setScript(s) {
+  script = s;
+  try { localStorage.setItem("imenice-script", s); } catch (e) {}
+  ["mix", "lat", "cyr"].forEach(k => document.getElementById("sc-" + k).setAttribute("aria-pressed", s === k));
+  applyScript(document.querySelector(".wrap"), base());
+  applyScript(app);
+}
+document.getElementById("sc-mix").addEventListener("click", () => setScript("mix"));
+document.getElementById("sc-lat").addEventListener("click", () => setScript("lat"));
+document.getElementById("sc-cyr").addEventListener("click", () => setScript("cyr"));
+
+document.addEventListener("keydown", e => {
+  if (e.target.closest && e.target.closest(".ai, summary")) return;
+  if (!queue.length) return;
+  if (answered && e.key === "Enter" && document.activeElement?.id !== "next") {
+    e.preventDefault(); next(); return;
+  }
+  if (!document.getElementById("opts")) return;
+  const n = parseInt(e.key, 10);
+  if (!answered && n >= 1) {
+    const b = app.querySelectorAll(".opt")[n - 1];
+    if (b) { e.preventDefault(); choose(+b.dataset.i); }
+  }
+});
+
+// Topic picker: all questions in stage order, or one stage only
+const TOPIC_KEY = PROG_KEY + "-topic";
+const TOPICS = [...new Set(ITEMS.map(x => x.s))];
+let topic = "all";
+try { const v = localStorage.getItem(TOPIC_KEY); if (v && TOPICS.map(String).includes(v)) topic = v; } catch (e) {}
+function pool() { return topic === "all" ? ITEMS : ITEMS.filter(x => String(x.s) === topic); }
+function renderTopics() {
+  const el = document.getElementById("topics");
+  if (typeof NO_TOPICS !== "undefined") { el.hidden = true; return; }
+  const badge = (k, n) => {
+    const p = loadProg(k);
+    if (p) return `${p.i}/${p.q.length}`;
+    let d = null;
+    try { d = JSON.parse(localStorage.getItem(progKey(k) + ":done") || "null"); } catch (e) {}
+    return d ? `✓ ${d.c}/${d.n}` : n;
+  };
+  el.innerHTML = [["all", "Все темы", ITEMS.length], ...TOPICS.map(s => [String(s), stageName(s), ITEMS.filter(x => x.s === s).length])]
+    .map(([k, l, n]) => `<button type="button" data-t="${k}" aria-pressed="${k === topic}">${l}<span class="n">${badge(k, n)}</span></button>`).join("");
+  el.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+    topic = b.dataset.t;
+    try { localStorage.setItem(TOPIC_KEY, topic); } catch (e) {}
+    renderTopics();
+    const p = loadProg();
+    if (p) resumeFrom(p); else start(pool());
+  }));
+  // On a phone the topics are one swipeable row: keep its scroll position, show the chosen topic, fade the edge only while more is hidden
+  const sel = el.querySelector('[aria-pressed="true"]');
+  if (!el._seen) {
+    el._seen = true;
+    const x = sel ? sel.getBoundingClientRect().left - el.getBoundingClientRect().left : 0;
+    if (sel && x + sel.offsetWidth > el.clientWidth) el.scrollLeft = x - 16;
+  } else el.scrollLeft = el._x || 0;
+  const edge = () => { el._x = el.scrollLeft; el.classList.toggle("at-end", el.scrollLeft + el.clientWidth >= el.scrollWidth - 4); };
+  edge();
+  if (!el._edge) { el._edge = true; el.addEventListener("scroll", edge, { passive: true }); }
+}
+renderTopics();
+if (!resumeOffer()) start(pool());
+// Stress marks on/off, shared by all pages of the site
+let stressOn = true;
+try { stressOn = localStorage.getItem("srpski-stress") !== "off"; } catch (e) {}
+function setStress(on) {
+  stressOn = on;
+  try { localStorage.setItem("srpski-stress", on ? "on" : "off"); } catch (e) {}
+  document.body.classList.toggle("nostress", !on);
+  const b = document.getElementById("stress-tg");
+  b.setAttribute("aria-pressed", on);
+  b.innerHTML = on ? 'Ударения<span class="hide-m">: вкл</span>' : 'Ударения<span class="hide-m">: выкл</span>';
+}
+document.getElementById("stress-tg").addEventListener("click", () => setStress(!stressOn));
+setStress(stressOn);
+setScript(script);
+(() => {
+  const th = document.getElementById("theme-tg");
+  if (!th) return;
+  const isDark = () => document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+  const sync = () => { const d = isDark(); th.textContent = d ? "☀️" : "🌙"; th.setAttribute("aria-pressed", d); };
+  try { const t = localStorage.getItem("srpski-theme"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t; } catch (e) {}
+  sync();
+  th.addEventListener("click", () => {
+    const next = isDark() ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("srpski-theme", next); } catch (e) {}
+    sync();
+  });
+})();
+// === AI-PANEL JS: «Спросить ИИ» после ответа (одинаковый блок в biti-quiz.html и glagoli-quiz.html) ===
+// Google Gemini или OpenRouter по личному ключу ученика. Ключ лежит только в localStorage этого браузера
+// и уходит только своему сервису (generativelanguage.googleapis.com / openrouter.ai). Сайт ключ не видит и никуда не отправляет.
+const AI_KEY = "srpski-ai-key", AI_MODEL = "srpski-ai-model";
+const AI_DEFAULT_MODEL = "gemini-flash-latest";
+// provider, set on ai.html: "free" (default, no key: free public services LLM7 / Pollinations),
+// "gemini" (own Google key) or "openrouter" (own OpenRouter key, incl. free DeepSeek / Qwen models)
+const AI_PROV = "srpski-ai-provider", AI_OR_KEY = "srpski-ai-or-key", AI_OR_MODEL = "srpski-ai-or-model";
+const AI_OR_DEFAULT = "deepseek/deepseek-v4-flash-0731:free";
+const AI_FREE_SVC = "srpski-ai-free", AI_FREE_MODEL = "srpski-ai-free-model";
+const AI_FREE = {
+  llm7: { name: "LLM7", chat: "https://api.llm7.io/v1/chat/completions", models: "https://api.llm7.io/v1/models", auth: "Bearer unused", model: "" },
+  pollinations: { name: "Pollinations", chat: "https://text.pollinations.ai/openai", models: "https://text.pollinations.ai/models", auth: "", model: "openai" }
+};
+// model ids from a public list (OpenAI {data:[{id}]} or Pollinations [{name}]), text chat models only
+const aiModelIds = d => (Array.isArray(d) ? d : (d && (d.data || d.models)) || []).map(x => typeof x === "string" ? x : x.id || x.name || "")
+  .filter(id => id && !/image|tts|audio|embed|whisper|flux|midjourney|dall|moderation|realtime|transcri|speech/i.test(id));
+const AI_ASKS = ["Почему именно так?", "Объясни правило проще", "Дай ещё 3 примера", "Как это сказать иначе?"];
+const aiGet = k => { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } };
+// keys are plain ASCII (AQ.… or AIza…); a phone paste can bring spaces, line breaks or invisible characters,
+// and fetch() refuses a header with non-Latin-1 characters before sending anything
+const aiCleanKey = k => String(k || "").replace(/[^A-Za-z0-9._-]/g, "");
+const aiCleanModel = m => String(m || "").trim().replace(/^models\//, "").replace(/[^A-Za-z0-9._:\/-]/g, "");
+function aiConf() {
+  const p = aiGet(AI_PROV);
+  if (p !== "gemini" && p !== "openrouter") {
+    const svc = AI_FREE[aiGet(AI_FREE_SVC)] ? aiGet(AI_FREE_SVC) : "llm7";
+    return { p: "free", svc, key: "free", model: aiCleanModel(aiGet(AI_FREE_MODEL)) || AI_FREE[svc].model };
+  }
+  return p === "openrouter"
+    ? { p: "openrouter", key: aiCleanKey(aiGet(AI_OR_KEY)), model: aiCleanModel(aiGet(AI_OR_MODEL)) || AI_OR_DEFAULT }
+    : { p: "gemini", key: aiCleanKey(aiGet(AI_KEY)), model: aiCleanModel(aiGet(AI_MODEL)) || AI_DEFAULT_MODEL };
+}
+const aiPut = (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) {} };
+const aiEsc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+let aiState = null; // { ctx, hist: [{ role: "user" | "model", text }], busy }
+
+// Tiny safe Markdown: escape first, then **bold**, *italic*, `code`, lists and paragraphs
+function aiMd(src) {
+  const inline = t => aiEsc(t).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<i>$2</i>");
+  const out = []; let list = null;
+  for (const raw of String(src).replace(/\r/g, "").split("\n")) {
+    const line = raw.trim();
+    const m = line.match(/^(?:[-*•]|(\d+)[.)])\s+(.*)$/);
+    if (m) {
+      const tag = m[1] ? "ol" : "ul";
+      if (!list || list.tag !== tag) { if (list) out.push(`</${list.tag}>`); list = { tag }; out.push(`<${tag}>`); }
+      out.push(`<li>${inline(m[2])}</li>`); continue;
+    }
+    if (list) { out.push(`</${list.tag}>`); list = null; }
+    if (!line) continue;
+    const h = line.match(/^#{1,6}\s+(.*)$/);
+    out.push(h ? `<p><b>${inline(h[1])}</b></p>` : `<p>${inline(line)}</p>`);
+  }
+  if (list) out.push(`</${list.tag}>`);
+  return out.join("");
+}
+
+// Everything the model needs to know about the question just answered, read from the screen
+function aiContext() {
+  const card = document.getElementById("fb")?.closest(".card");
+  if (!card) return "";
+  const txt = el => (el ? el.textContent : "").replace(/\s+/g, " ").trim();
+  const q = (typeof queue !== "undefined" && queue[idx]) || {};
+  const optTxt = b => b ? txt(b.querySelector("span:last-child") || b) : "";
+  const opts = [...app.querySelectorAll(".opt")].map(optTxt);
+  const okOpt = optTxt(app.querySelector(".opt.ok")), badOpt = optTxt(app.querySelector(".opt.no"));
+  const typed = document.getElementById("tin")?.value.trim();
+  const built = [...document.querySelectorAll("#built .tile")].map(txt).join(" ");
+  const right = card.querySelector(".fb.ok") !== null;
+  const fbEl = card.querySelector(".fb"), fbClone = fbEl && fbEl.cloneNode(true);
+  if (fbClone) fbClone.querySelector("h3")?.remove();
+  const chips = [...card.querySelectorAll(".chip")].map(c => [txt(c.querySelector(".cw")), txt(c.querySelector(".cp")), txt(c.querySelector(".cr"))].filter(Boolean).join(" — "));
+  const answers = Array.isArray(q.a) ? q.a : q.a ? [q.a] : [];
+  return [
+    `Тема теста: ${txt(document.querySelector("h1"))}`,
+    txt(card.querySelector(".stage-tag")) && `Этап: ${txt(card.querySelector(".stage-tag"))}`,
+    `Задание: ${txt(card.querySelector(".sentence"))}`,
+    opts.length && `Варианты ответа: ${opts.join(" | ")}`,
+    `Ответ ученика: ${typed || built || badOpt || okOpt || "—"} (${right ? "верно" : "неверно"})`,
+    okOpt ? `Правильный ответ: ${okOpt}` : answers.length ? `Правильный ответ: ${answers.join(" / ")}` : "",
+    q.ru && `Перевод фразы: ${String(q.ru).replace(/<[^>]+>/g, "")}`,
+    fbClone && txt(fbClone) && `Объяснение в тесте: ${txt(fbClone)}`,
+    chips.length && `Разбор по словам: ${chips.join("; ")}`
+  ].filter(Boolean).join("\n");
+}
+
+function aiSystem() {
+  const scr = (typeof cur === "function" && cur() === "cyr") ? "кириллицей" : "латиницей";
+  return "Ты — терпеливый репетитор сербского языка. Ученик говорит по-русски, живёт в Сербии и учит бытовой сербский (банк, квартира, магазин, врач). " +
+    "Он только что ответил на вопрос теста, данные вопроса даны в первом сообщении. Отвечай на его уточняющие вопросы:\n" +
+    "- по-русски, просто, как ребёнку, коротко (обычно 3–8 предложений или короткий список);\n" +
+    `- сербские слова и примеры пиши ${scr}, стандартная сербская экавица; после каждого сербского примера давай русский перевод в скобках;\n` +
+    "- полезно сравнивать с русским языком;\n" +
+    "- не выдумывай правил; если не уверен, так и скажи;\n" +
+    "- можно использовать **жирный** и списки, без таблиц и заголовков;\n" +
+    "- если вопрос не про сербский язык, вежливо верни разговор к заданию.";
+}
+
+function aiOffer() {
+  aiState = null;
+  const card = document.getElementById("fb")?.closest(".card"), bar = document.getElementById("nextbar");
+  if (!card || document.getElementById("ai")) return;
+  // its own card under the answer options, so the options stay right under the question
+  const box = document.createElement("section");
+  box.id = "ai"; box.className = "card ai noconv";
+  if (bar && bar.parentNode === card.parentNode) bar.before(box); else card.after(box);
+  aiDraw();
+}
+
+// Key and model are set once on ai.html («Настроить ИИ», linked from the home page); here only the chat
+const aiSetupUrl = () => "ai.html?back=" + encodeURIComponent(location.pathname.split("/").pop() || "index.html");
+function aiDraw() {
+  const box = document.getElementById("ai");
+  if (!box) return;
+  if (!aiState) {
+    box.innerHTML = `<button type="button" class="ai-open" id="ai-open">✨ Спросить ИИ</button>`;
+    document.getElementById("ai-open").addEventListener("click", () => {
+      aiState = { ctx: aiContext(), hist: [], busy: false };
+      aiDraw();
+    });
+    return;
+  }
+  if (!aiConf().key) { // only with a provider that needs the learner's own key
+    box.innerHTML = `
+      <div class="ai-head"><span class="ai-h">✨ Спросить ИИ</span></div>
+      <p class="ai-txt">ИИ ответит на вопрос про это задание: почему так, другие примеры, как сказать иначе. Для этого один раз вставь свой бесплатный ключ (Google Gemini или OpenRouter) на странице настройки. Прогресс теста сохранится.</p>
+      <div class="ai-row"><a class="btn" href="${aiSetupUrl()}">Настроить ИИ</a><button type="button" class="ai-link" id="ai-cancel">Не сейчас</button></div>`;
+    document.getElementById("ai-cancel").addEventListener("click", () => { aiState = null; aiDraw(); });
+    return;
+  }
+  const st = aiState;
+  box.innerHTML = `
+    <div class="ai-head"><span class="ai-h">✨ Спросить ИИ</span><a class="ai-link" href="${aiSetupUrl()}">⚙ ${aiConf().p === "free" ? aiEsc(AI_FREE[aiConf().svc].name + (aiConf().model ? " · " + aiConf().model : "")) : "настройки ИИ"}</a></div>
+    <div class="ai-log" id="ai-log" aria-live="polite">${st.hist.map(m => `<div class="ai-msg ${m.role === "user" ? "me" : m.err ? "err" : "bot"}">${m.role === "user" ? `<p>${aiEsc(m.text)}</p>` : aiMd(m.text)}${m.err ? `<p><a class="ai-link" href="${aiSetupUrl()}">Проверить подключение на странице настроек</a></p>` : ""}</div>`).join("")}${st.busy ? `<div class="ai-msg bot wait">ИИ думает…</div>` : ""}</div>
+    ${st.hist.length || st.busy ? "" : `<div class="ai-chips">${AI_ASKS.map(a => `<button type="button" class="ai-chip">${a}</button>`).join("")}</div>`}
+    <form class="ai-form" id="ai-form" autocomplete="off">
+      <textarea class="ai-in" id="ai-in" rows="1" placeholder="Твой вопрос про это задание…" aria-label="Вопрос ИИ" ${st.busy ? "disabled" : ""}></textarea>
+      <button type="submit" class="btn" ${st.busy ? "disabled" : ""}>Спросить</button>
+    </form>`;
+  box.querySelectorAll(".ai-chip").forEach(b => b.addEventListener("click", () => aiAsk(b.textContent)));
+  const inp = document.getElementById("ai-in");
+  document.getElementById("ai-form").addEventListener("submit", e => { e.preventDefault(); aiAsk(inp.value); });
+  inp.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); aiAsk(inp.value); } });
+  if (!st.busy) inp.focus({ preventScroll: true });
+}
+
+async function aiAsk(text) {
+  const st = aiState, box = document.getElementById("ai");
+  text = String(text || "").trim();
+  if (!st || st.busy || !text || !box) return;
+  const c = aiConf();
+  if (!c.key) { aiDraw(); return; }
+  let who = c.p === "openrouter" ? "OpenRouter" : c.p === "free" ? AI_FREE[c.svc].name : "Google";
+  st.hist.push({ role: "user", text });
+  st.busy = true; aiDraw();
+  const msgs = st.hist.filter(m => !m.err).map((m, i) => ({ role: m.role, text: i === 0 ? `Данные вопроса:\n${st.ctx}\n\nМой вопрос: ${m.text}` : m.text }));
+  let reply, err = false;
+  const oaMsgs = () => [{ role: "system", content: aiSystem() }, ...msgs.map(m => ({ role: m.role === "model" ? "assistant" : "user", content: m.text }))];
+  const freeCall = async svc => {
+    const S = AI_FREE[svc];
+    let model = svc === c.svc ? c.model : S.model;
+    if (!model) { // no model chosen yet: take the first one from the service's public list
+      const d = await (await fetch(S.models, { headers: S.auth ? { "Authorization": S.auth } : {} })).json().catch(() => null);
+      model = aiModelIds(d)[0] || "";
+      if (model && svc === c.svc) aiPut(AI_FREE_MODEL, model);
+    }
+    return fetch(S.chat, { method: "POST", headers: Object.assign({ "Content-Type": "application/json" }, S.auth ? { "Authorization": S.auth } : {}),
+      body: JSON.stringify(Object.assign({ messages: oaMsgs(), temperature: 0.4 }, model ? { model } : {})) });
+  };
+  try {
+    let r;
+    if (c.p === "free") {
+      try { r = await freeCall(c.svc); }
+      catch (e) { // the service is unreachable from this browser: try the other free one once
+        const other = c.svc === "llm7" ? "pollinations" : "llm7";
+        r = await freeCall(other); who = AI_FREE[other].name;
+      }
+    } else if (c.p === "openrouter") {
+      r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + c.key, "X-Title": "Srpski trener" },
+        body: JSON.stringify({ model: c.model, temperature: 0.4, messages: oaMsgs() })
+      });
+    } else {
+      const gen = { temperature: 0.4 };
+      if (/flash/i.test(c.model) && !/2\.0|lite/i.test(c.model)) gen.thinkingConfig = { thinkingBudget: 0 };
+      const askGem = g => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(c.model)}:generateContent`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": c.key },
+        body: JSON.stringify({ systemInstruction: { parts: [{ text: aiSystem() }] }, contents: msgs.map(m => ({ role: m.role, parts: [{ text: m.text }] })), generationConfig: g })
+      });
+      r = await askGem(gen);
+      if (r.status === 400 && gen.thinkingConfig) {
+        const e = await r.clone().json().catch(() => ({}));
+        if (!/key/i.test((e.error && e.error.message) || "")) r = await askGem({ temperature: 0.4 });
+      }
+    }
+    const data = await r.json().catch(() => ({}));
+    const m = (data.error && (data.error.message || data.error.status)) || "";
+    if (!r.ok || data.error) {
+      err = true;
+      reply = c.p !== "free" && (r.status === 401 || (r.status === 400 && /key/i.test(m))) ? `${who} не принял ключ. Вставь его заново на странице настроек ИИ.`
+        : c.p === "free" && (r.status === 402 || r.status === 429) ? `Бесплатный сервис ${who} просит подождать: у него лимит на число вопросов. Подожди минуту и спроси снова или выбери другой сервис на странице настроек ИИ.`
+        : r.status === 402 ? "На OpenRouter нужен положительный баланс для этой модели. Выбери бесплатную модель (с «:free») на странице настроек ИИ."
+        : r.status === 404 ? `Модель «${c.model}» сейчас недоступна. Выбери другую на странице настроек ИИ.`
+        : r.status === 429 ? "Лимит бесплатных запросов на сейчас исчерпан. Подожди минуту и спроси снова (или выбери другую модель в настройках)."
+        : `${who} ответил ошибкой ${r.status}. ${m}`;
+    } else if (c.p !== "gemini") {
+      const ch = data.choices && data.choices[0];
+      reply = String((ch && ch.message && ch.message.content) || "").replace(/<think>[\s\S]*?<\/think>/g, "").trim();
+    } else {
+      const cand = data.candidates && data.candidates[0];
+      reply = ((cand && cand.content && cand.content.parts) || []).filter(p => !p.thought).map(p => p.text || "").join("").trim();
+    }
+    if (!err && !reply) { err = true; reply = "ИИ не дал ответа. Попробуй переформулировать вопрос или выбери другую модель в настройках."; }
+  } catch (e) {
+    err = true;
+    const why = `${(e && e.name) || "Error"}: ${(e && e.message) || e}`;
+    reply = /ISO-8859-1|header/i.test(why) ? `В ключе лишние символы, браузер не может его отправить. Открой страницу настроек ИИ и вставь ключ заново.\n\nТекст ошибки: \`${why}\``
+      : `Запрос не дошёл до ${who}. Обычно это блокировщик рекламы, VPN или «экономия трафика» в браузере, либо пропал интернет. Попробуй ещё раз или в другом браузере.\n\nТекст ошибки: \`${why}\``;
+  }
+  if (aiState !== st) return; // the learner already moved on to the next question
+  st.hist.push(err ? { role: "model", text: reply, err: true } : { role: "model", text: reply });
+  st.busy = false; aiDraw();
+}
+// === /AI-PANEL JS ===
+// === CTX-SHEET JS: шпаргалка соседней темы у вопроса (одинаковый блок в biti-quiz.html и glagoli-quiz.html) ===
+// Вопрос одной темы часто задевает другую: «Deca su u školi» в тесте biti требует местного падежа.
+// После ответа под объяснением появляется кнопка «📘 u školi — где? местный падеж», она открывает нужную шпаргалку поверх теста.
+// Тема определяется по самой фразе (ctxTags); своё поле q.cs: ["lok", "rod"] у вопроса заменяет автоматику ([] = без кнопок).
+// Шпаргалку своего теста не предлагаем: она и так открывается сверху.
+const CTX_SHEETS = {
+  lok: { own: "padezi", btn: "где? местный падеж", title: "Где? Местный падеж слов", url: "pravila.html?only=padezi&part=lok" },
+  rod: { own: "rod", btn: "какой род?", title: "Род и окончания", url: "pravila.html?only=rod" },
+  pron: { own: "padezi", btn: "местоимения по падежам", title: "Местоимения по падежам", url: "padezi-tablica.html?embed" },
+  biti: { own: "biti", btn: "глагол biti", title: "Глагол biti", url: "pravila.html?only=biti" },
+  glagoli: { own: "glagoli", btn: "окончания глаголов", title: "Глаголы по лицам", url: "pravila.html?only=glagoli" },
+  se: { own: "se", btn: "глаголы с se", title: "Возвратные глаголы с se", url: "pravila.html?only=se" },
+  futur: { own: "futur", btn: "будущее время", title: "Будущее время", url: "pravila.html?only=futur" },
+  perfekat: { own: "perfekat", btn: "прошедшее время", title: "Прошедшее время", url: "pravila.html?only=perfekat" }
+};
+const CTX_MIX = { biti: "biti", "Глаголы": "glagoli", se: "se", "Числа": "brojevi", "Правописание": "pisanje", "Порядок слов": "red", "Род": "rod", "Образцы": "obrasci", "Падежи": "padezi", "Будущее": "futur", "Прошедшее": "perfekat" };
+// слова после u / na / o / pri / po, которые стоят в местном падеже (где? о чём?); новое слово из нового вопроса добавляй сюда
+const CTX_LOK = "banci centru beogradu školi stanu sadu računu kuhinji mesecu prodavnici stolu torbi parku dvorištu sobi grupi spratu kartici pošti džepu kasi srbiji knjizi gradu razredu periferiji prizemlju frižideru filmu komšiji rođendanu piceriji terasi kući apoteci ruci selu moru zgradi ulici hotelu poslu restoranu autobusu vozu".split(" ");
+const CTX_PRON = "mene meni mnom tebe tebi te tobom njega ga njemu mu njim nju joj njoj njom nas nama vas vama njih ih njima im".split(" ");
+const CTX_BITI = "sam si je smo ste su nisam nisi nije nismo niste nisu jesam jesi jeste jesmo jesu".split(" ");
+// слова на -o / -la / -li прошедшего времени (radio sam, došla je); новое слово из нового вопроса добавляй сюда
+const CTX_PERF = "bio bila bilo bili bile dobio dobila dobili došao došla došli došle gledao gledala gledali hteo htela hteli imao imala imali izašao izašla izašli išao išla išli jeo jela jeli kupio kupila kupili mogao mogla mogli našao našla našli otišao otišla otišli pio pila pilo pitao pitala platio platila platili popunili preselili radio radila radili radile rekao rekla rekli spavao spavala spavalo stigao stigla stigli trajao video videla videli vratio vratila vratili zaboravio zaboravila zvao zvala zvali živeo živela živeli čitao čitala čitali".split(" ");
+const CTX_FUT = "ću ćeš će ćemo ćete neću nećeš neće nećemo nećete hoću hoćeš hoće hoćemo hoćete".split(" ");
+// -> [[тег, слово-повод], ...] по готовой фразе и вариантам ответа
+function ctxTags(q, full) {
+  const out = [], add = (t, w) => { if (!out.some(x => x[0] === t)) out.push([t, w]); };
+  const w = String(full || "").replace(/<br>/g, " ").replace(/[.,?!«»:;—–]/g, " ").split(/\s+/).filter(Boolean);
+  const lw = w.map(x => x.toLowerCase());
+  for (let i = 0; i < lw.length - 1; i++) {
+    if (!["u", "na", "o", "pri", "po"].includes(lw[i])) continue;
+    let j = i + 1;
+    if (/(om|oj|em)$/.test(lw[j]) && lw[j + 1]) j++;
+    if (CTX_LOK.includes(lw[j])) add("lok", w.slice(i, j + 1).join(" "));
+  }
+  const opts = !q.k && Array.isArray(q.o) ? q.o.map(x => String(x).toLowerCase()) : [];
+  const ai = typeof q.ai === "number" ? q.ai : opts.indexOf(String(q.a || "").toLowerCase());
+  const one = ai >= 0 && opts.length > 1 && opts.every(x => /^[a-zčćđšž]+$/.test(x));
+  if (one) { // moj / moja / moje, Milanov / Milanova / Milanovo, dva / dve
+    const st = x => x.replace(/[aoei]$/, ""), e = new Set(opts.map(x => x.slice(st(x).length)));
+    if (opts.every(x => st(x) === st(opts[0]) && st(x).length > 1) && e.has("a") && (e.has("e") || (e.has("") && e.has("o")))) add("rod", q.o[ai]);
+  }
+  const pm = String(q.p || "").match(/^([^(]+?) \(= (on|ona|ono|oni|one)\b/); // biti: «kirija (= ona)»
+  if (pm && !/ i |^(to|ovo|ono|ja|ti|on|ona|mi|vi|oni|one)$/.test(pm[1])) add("rod", pm[1]);
+  lw.forEach((x, i) => {
+    if (CTX_PRON.includes(x) ||
+      ((x === "mi" || x === "ti") && i > 0 && /^(sviđa|treba|drago|žao|hladno|toplo|javi|pošalji|pošaljite|daj|dajte|reci|recite|pokaži|pomozi|to|stan)$/.test(lw[i - 1])) ||
+      ((x === "mi" || x === "ti") && lw[i + 1] === "se" && /^(sviđa|dopada)$/.test(lw[i + 2] || ""))) add("pron", w[i]);
+  });
+  if (one && CTX_BITI.includes(opts[ai]) && opts.filter(x => CTX_BITI.includes(x)).length > 1) add("biti", q.o[ai]);
+  const fw = lw.find(x => CTX_FUT.includes(x) || /^(bi|radi|plati|zva|vide|kupi|javi|pozva|čeka|žive)(ću|ćeš|će|ćemo|ćete)$/.test(x));
+  if (fw) add("futur", w[lw.indexOf(fw)]);
+  const pw = lw.find(x => CTX_PERF.includes(x));
+  if (pw && lw.some(x => CTX_BITI.includes(x) || x === "se") && !lw.some(x => /^bud(em|eš|e|emo|ete|u)$/.test(x))) add("perfekat", w[lw.indexOf(pw)]);
+  if (one && !CTX_BITI.includes(opts[ai]) && !CTX_FUT.includes(opts[ai]) && opts.filter(x => /(m|š|mo|te|ju)$/.test(x)).length >= 2) {
+    const st = x => x.replace(/(mo|te|ju|m|š|e|u|i|a)$/, "");
+    if (opts.filter(x => st(x) === st(opts[ai])).length >= 2) add("glagoli", q.o[ai]);
+  }
+  if (opts.includes("без se") || (opts.includes("se") && opts.length <= 3)) add("se", "se");
+  return out;
+}
+// Фраза, которую тест только что разобрал по словам: её запоминаем по пути в breakdownHTML
+let ctxLast = "";
+const ctxBreakdown = breakdownHTML;
+breakdownHTML = function (text, over) { ctxLast = text; return ctxBreakdown(text, over); };
+function ctxOwn(q) {
+  if (q && typeof q.s === "string" && q.s.includes(" · ")) return CTX_MIX[q.s.split(" · ")[0]] || "";
+  return PROG_KEY.replace(/-progress$/, "");
+}
+function ctxOffer() {
+  const q = (typeof queue !== "undefined" && queue[idx]) || null, fb = document.querySelector("#fb .fb");
+  if (!q || !fb || fb.querySelector(".ctx-row")) return;
+  const full = Array.isArray(q.a) ? q.a[0] : q.k === "pick" ? q.o[q.ai] : ctxLast;
+  const own = ctxOwn(q);
+  const tags = (Array.isArray(q.cs) ? q.cs.map(t => [t, ""]) : ctxTags(q, full))
+    .filter(([t]) => CTX_SHEETS[t] && CTX_SHEETS[t].own !== own).slice(0, 2);
+  if (!tags.length) return;
+  const row = document.createElement("div");
+  row.className = "ctx-row";
+  row.innerHTML = tags.map(([t, w]) => `<button type="button" class="ctx-btn" data-ctx="${t}">📘 ${w ? `<span class="ctx-w">${esc(w)}</span><span class="noconv"> — ${CTX_SHEETS[t].btn}</span>` : `<span class="noconv">Шпаргалка: ${CTX_SHEETS[t].title}</span>`}</button>`).join("");
+  row.addEventListener("click", e => { const b = e.target.closest(".ctx-btn"); if (b) ctxOpen(b.dataset.ctx, b); });
+  row.addEventListener("keydown", e => e.stopPropagation());
+  fb.append(row);
+  applyScript(row);
+}
+let ctxBack = null;
+function ctxOpen(t, btn) {
+  const c = CTX_SHEETS[t];
+  if (!c) return;
+  // в однофайловой версии для друзей у страниц нет адресов: просто переходим на страницу
+  if (window.parent !== window && window.parent.go) { window.parent.go(c.url.split(/[.?]/)[0]); return; }
+  let ov = document.getElementById("ctx-ov");
+  if (!ov) {
+    ov = document.createElement("div");
+    ov.id = "ctx-ov"; ov.className = "ctx-ov noconv"; ov.hidden = true;
+    ov.innerHTML = `<div class="ctx-sheet" role="dialog" aria-modal="true" aria-labelledby="ctx-t"><div class="ctx-h"><b id="ctx-t"></b><a id="ctx-open" href="#" target="_blank" rel="noopener">Открыть отдельно</a><button type="button" class="ctx-x" id="ctx-x" aria-label="Закрыть">×</button></div><iframe id="ctx-f" title="Шпаргалка"></iframe></div>`;
+    document.body.append(ov);
+    ov.addEventListener("click", e => { if (e.target === ov) ctxClose(); });
+    ov.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Escape") ctxClose(); });
+    document.getElementById("ctx-x").addEventListener("click", ctxClose);
+  }
+  ctxBack = btn;
+  document.getElementById("ctx-t").textContent = c.title;
+  document.getElementById("ctx-open").href = c.url.replace("?embed", "");
+  document.getElementById("ctx-f").src = c.url;
+  ov.hidden = false;
+  document.body.classList.add("ctx-lock");
+  document.getElementById("ctx-x").focus();
+}
+function ctxClose() {
+  const ov = document.getElementById("ctx-ov");
+  if (!ov || ov.hidden) return;
+  ov.hidden = true;
+  document.getElementById("ctx-f").src = "about:blank";
+  document.body.classList.remove("ctx-lock");
+  if (ctxBack && ctxBack.isConnected) ctxBack.focus({ preventScroll: true });
+}
+addEventListener("keydown", e => { if (e.key === "Escape") ctxClose(); });
+// === /CTX-SHEET JS ===
+</script>
+<script src="sync.js"></script>
+</body>
+</html>
