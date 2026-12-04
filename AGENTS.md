@@ -33,6 +33,7 @@
 | `ucebnik.html` | Уроки трёх учебников и видеокурса Юлии Сопильняк → какие тесты их тренируют, с отметкой покрытия | генерируется `build-ucebnik.js` |
 | `tools/pages.py` | **Реестр страниц**: какие тесты есть, какие страницы ручные, какие генерируются. Новую страницу регистрируй здесь. | вручную |
 | `tools/build.py` | Пересобирает все генерируемые страницы. С `--bundle` ещё и `dist/srpski-trener.html` (весь сайт одним файлом для друзей; только по просьбе, в git не коммитится). | — |
+| `tools/build_apk.py`, `android/` | **Android-приложение (APK)**: WebView, весь сайт внутри (`assets/www`), работает без интернета; `android/` — манифест, `MainActivity.java`, ресурсы, иконка, подготовка сайта и шрифтов, проверка страниц. Собирать только по просьбе владельца, APK и ключ подписи в git не коммитятся. См. `skills/serbian-android-apk`. | вручную |
 | `tools/check.py` | **Проверка согласованности** всего сайта. Запускать после каждого изменения. | — |
 | `tools/src/` | Исходники генераторов: `build-*.js`, `*-items.js` (вопросы тестов), `pd_cheat.html` (шпаргалка падежей), `imenice_cheat.html` (шпаргалка «Падежи слов: что? кого? чего?»), `futur_cheat.html` (шпаргалка будущего времени), `perfekat_cheat.html` (шпаргалка прошедшего времени). | вручную |
 | `skills/` | Пошаговые инструкции (skills) под типовые задачи — см. раздел 6. | вручную |
@@ -51,6 +52,7 @@ python3 tools/build.py      # пересобрать сгенерированн�
 python3 tools/build.py --bundle  # + dist/srpski-trener.html, только когда владелец просит файл для друзей
 python3 tools/check.py      # проверить, что всё согласовано (0 errors = можно публиковать)
 python3 tools/sync_skills.py  # после правки skills/
+python3 tools/build_apk.py --test  # dist/srpski-trener-<версия>.apk для телефона, только по просьбе владельца
 ```
 
 После любого изменения — проверить **все** доки (`README.md`, `AGENTS.md`, `skills/`, `docs/*.md`) по разделу «Документация» в `skills/serbian-consistency-check/SKILL.md`. До правки сообщить владельцу, что будешь менять; в итоге перечислить каждый документ: изменён (что именно) или проверен без изменений.
@@ -160,6 +162,7 @@ STRESS: номер ударного слога; 1–2-сложные слова 
 | Справочник по грамматике `gramatika.html` | [`skills/serbian-grammar-page/SKILL.md`](skills/serbian-grammar-page/SKILL.md) |
 | Связка с учебниками `ucebnik.html` | [`skills/serbian-textbook-map/SKILL.md`](skills/serbian-textbook-map/SKILL.md) |
 | Главная страница `index.html` (темы, справочник, прогресс, оверлей) | [`skills/serbian-home-page/SKILL.md`](skills/serbian-home-page/SKILL.md) |
+| Android-приложение: собрать APK, выпустить новую версию, поправить `android/` | [`skills/serbian-android-apk/SKILL.md`](skills/serbian-android-apk/SKILL.md) |
 | Публикация на сайт (ветка, PR, GitHub Pages, файл для друзей) | [`skills/serbian-publish/SKILL.md`](skills/serbian-publish/SKILL.md) |
 | **Проверка согласованности после любого изменения** | [`skills/serbian-consistency-check/SKILL.md`](skills/serbian-consistency-check/SKILL.md) |
 
@@ -169,7 +172,7 @@ STRESS: номер ударного слога; 1–2-сложные слова 
 
 - **Править источники, а не собранные HTML.** Вопросы — в `tools/src/<key>-items.js`, шпаргалки — в `tools/src/build-quizzes.js`/`pd_cheat.html`, грамматика — в `build-gramatika.js`. Сгенерированные страницы не открывать целиком и не переписывать: сборка сделает их сама.
 - **Большие файлы читать точечно**: сначала `grep -n` (или поиск), потом только нужные строки. Никогда не читать целиком `mix-quiz.html`, `gramatika.html`, `dist/srpski-trener.html`, `build-gramatika.js`. Для ручных страниц (`biti-quiz.html`, `glagoli-quiz.html`, `recnik.html`) — тоже по кускам: LEX и STRESS править заменой строки, а не перепечаткой файла.
-- **Бандл `dist/srpski-trener.html` собирать только по просьбе** владельца (перед отправкой друзьям): `python3 tools/build.py --bundle`. Обычная сборка его не делает.
+- **Бандл `dist/srpski-trener.html` собирать только по просьбе** владельца (перед отправкой друзьям): `python3 tools/build.py --bundle`. Обычная сборка его не делает. Так же и APK (`tools/build_apk.py`): только по просьбе.
 - **Одна задача — один тред/сессия.** Закончили задачу, опубликовали, закрыли; следующая просьба — в новой сессии. Весь нужный контекст новая сессия берёт из этого файла и `skills/`, а не из длинной истории переписки.
 - Несколько мелких правок — одной пачкой: одна сборка, одна проверка, один PR.
 
