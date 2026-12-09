@@ -111,6 +111,14 @@ td.f b { color: var(--accent); font-weight: 500; }
 .btn { font: inherit; font-weight: 700; padding: 11px 20px; border-radius: 10px; border: none; cursor: pointer; background: var(--accent); color: var(--surface); }
 .btn.ghost { background: transparent; color: var(--accent); border: 1.5px solid var(--accent); }
 .btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.vgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; }
+.vbtn { font: inherit; text-align: left; display: flex; flex-direction: column; gap: 1px; min-height: 48px; padding: 8px 12px; border-radius: 10px;
+  border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.vbtn:hover { border-color: var(--accent); }
+.vbtn .vv { font-weight: 700; }
+.vbtn .vr { font-size: 0.85rem; color: var(--muted); }
+.vbtn .vd { font-size: 0.8rem; color: var(--good); font-weight: 700; }
+.vbtn.done { border-color: var(--good); }
 .keys { font-size: 0.85rem; color: var(--muted); }
 
 .result { display: flex; flex-direction: column; gap: 14px; }
@@ -292,7 +300,7 @@ body.ctx-lock { overflow: hidden; }
       <button type="button" class="theme-tg noconv" id="theme-tg" aria-label="Переключить тему" title="Светлая / тёмная тема">🌙</button>
     </div>
     <h1>Глаголы <em>по лицам</em></h1>
-    <p class="sub">В каждом предложении пропущено либо окончание глагола, либо местоимение. 19 частых глаголов, настоящее время.</p>
+    <p class="sub">В каждом предложении пропущено либо окончание глагола, либо местоимение. 19 частых глаголов, настоящее время. В режиме «✍ Все лица» — 45 глаголов: выбираешь глагол и сам пишешь фразу для каждого лица.</p>
     <div class="tbar noconv">
       <div class="script noconv" role="group" aria-label="Алфавит">
         <button id="sc-mix" aria-pressed="true">Вперемешку</button>
@@ -444,6 +452,78 @@ const ITEMS = [
 const STAGES = { end: "Окончание", pron: "Кто это?", full: "Неправильный глагол", type: "Напиши сам" };
 
 const HRU = { ja: "я", ti: "ты", on: "он", ona: "она", mi: "мы", vi: "вы", oni: "они", ono: "оно", one: "они (ж.)", Vi: "Вы, вежливо" };
+// «Все лица»: the learner picks a verb and translates the same sentence for ja, ti, on, mi, vi, oni, typing it in full.
+// F: Serbian forms, R: Russian forms (ja..oni), x / rx: the rest of the sentence; RU: whole Russian sentences when the
+// pattern does not fit (у меня есть…); neg: «не» before the verb; se: se after the pronoun (Ja se vraćam / Vraćam se).
+// g: own translation of words in the breakdown; n: extra note shown on a mistake.
+const VERBS = [
+  { v: "raditi", ru: "работать", F: ["radim", "radiš", "radi", "radimo", "radite", "rade"], R: ["работаю", "работаешь", "работает", "работаем", "работаете", "работают"], x: "u banci", rx: "в банке" },
+  { v: "živeti", ru: "жить", F: ["živim", "živiš", "živi", "živimo", "živite", "žive"], R: ["живу", "живёшь", "живёт", "живём", "живёте", "живут"], x: "u Beogradu", rx: "в Белграде", n: "živeti хоть и на -eti, но спрягается на -im: živim, živiš, živi…" },
+  { v: "govoriti", ru: "говорить", F: ["govorim", "govoriš", "govori", "govorimo", "govorite", "govore"], R: ["говорю", "говоришь", "говорит", "говорим", "говорите", "говорят"], x: "srpski", rx: "по-сербски", n: "«По-сербски» после govoriti — просто srpski, без предлога." },
+  { v: "razumeti", ru: "понимать", F: ["razumem", "razumeš", "razume", "razumemo", "razumete", "razumeju"], R: ["понимаю", "понимаешь", "понимает", "понимаем", "понимаете", "понимают"], x: "srpski", rx: "по-сербски", n: "razumeti: для oni особое окончание -eju: razumeju." },
+  { v: "učiti", ru: "учить", F: ["učim", "učiš", "uči", "učimo", "učite", "uče"], R: ["учу", "учишь", "учит", "учим", "учите", "учат"], x: "srpski", rx: "сербский", g: { srpski: ["A", "сербский (язык)"] } },
+  { v: "znati", ru: "знать", F: ["znam", "znaš", "zna", "znamo", "znate", "znaju"], R: ["знаю", "знаешь", "знает", "знаем", "знаете", "знают"], x: "adresu", rx: "адрес" },
+  { v: "imati", ru: "иметь", F: ["imam", "imaš", "ima", "imamo", "imate", "imaju"], R: ["имею", "имеешь", "имеет", "имеем", "имеете", "имеют"], x: "auto", rx: "машину",
+    RU: ["У меня есть машина.", "У тебя есть машина.", "У него есть машина.", "У нас есть машина.", "У вас есть машина.", "У них есть машина."], n: "«У меня есть» по-сербски — ja imam (я имею)." },
+  { v: "gledati", ru: "смотреть", F: ["gledam", "gledaš", "gleda", "gledamo", "gledate", "gledaju"], R: ["смотрю", "смотришь", "смотрит", "смотрим", "смотрите", "смотрят"], x: "stan", rx: "квартиру" },
+  { v: "tražiti", ru: "искать", F: ["tražim", "tražiš", "traži", "tražimo", "tražite", "traže"], R: ["ищу", "ищешь", "ищет", "ищем", "ищете", "ищут"], x: "stan", rx: "квартиру" },
+  { v: "plaćati", ru: "платить", F: ["plaćam", "plaćaš", "plaća", "plaćamo", "plaćate", "plaćaju"], R: ["плачу", "платишь", "платит", "платим", "платите", "платят"], x: "kiriju", rx: "за квартиру", n: "kirija — плата за съём квартиры; «платить за квартиру» = plaćati kiriju, без предлога." },
+  { v: "čekati", ru: "ждать", F: ["čekam", "čekaš", "čeka", "čekamo", "čekate", "čekaju"], R: ["жду", "ждёшь", "ждёт", "ждём", "ждёте", "ждут"], x: "autobus", rx: "автобус" },
+  { v: "voleti", ru: "любить", F: ["volim", "voliš", "voli", "volimo", "volite", "vole"], R: ["люблю", "любишь", "любит", "любим", "любите", "любят"], x: "Srbiju", rx: "Сербию", n: "voleti, как и živeti, спрягается на -im: volim, voliš, voli…" },
+  { v: "jesti", ru: "есть", F: ["jedem", "jedeš", "jede", "jedemo", "jedete", "jedu"], R: ["ем", "ешь", "ест", "едим", "едите", "едят"], x: "supu", rx: "суп", n: "jesti меняет основу на jed-: jedem, jedeš, jede…" },
+  { v: "piti", ru: "пить", F: ["pijem", "piješ", "pije", "pijemo", "pijete", "piju"], R: ["пью", "пьёшь", "пьёт", "пьём", "пьёте", "пьют"], x: "kafu", rx: "кофе", n: "piti меняет основу на pij-: pijem, piješ, pije…" },
+  { v: "pisati", ru: "писать", F: ["pišem", "pišeš", "piše", "pišemo", "pišete", "pišu"], R: ["пишу", "пишешь", "пишет", "пишем", "пишете", "пишут"], x: "poruku", rx: "сообщение", n: "pisati: s меняется на š во всех лицах: pišem, pišeš, piše…" },
+  { v: "kupovati", ru: "покупать", F: ["kupujem", "kupuješ", "kupuje", "kupujemo", "kupujete", "kupuju"], R: ["покупаю", "покупаешь", "покупает", "покупаем", "покупаете", "покупают"], x: "hleb", rx: "хлеб", n: "Глаголы на -ovati меняют -ova- на -uj-: kupovati → kupujem, kupuješ, kupuje…" },
+  { v: "putovati", ru: "путешествовать", F: ["putujem", "putuješ", "putuje", "putujemo", "putujete", "putuju"], R: ["путешествую", "путешествуешь", "путешествует", "путешествуем", "путешествуете", "путешествуют"], x: "po Srbiji", rx: "по Сербии", n: "Глаголы на -ovati меняют -ova- на -uj-: putovati → putujem, putuješ, putuje…" },
+  { v: "prodavati", ru: "продавать", F: ["prodajem", "prodaješ", "prodaje", "prodajemo", "prodajete", "prodaju"], R: ["продаю", "продаёшь", "продаёт", "продаём", "продаёте", "продают"], x: "auto", rx: "машину", n: "prodavati, как и русское «продавать», теряет -va-: prodajem, prodaješ, prodaje…" },
+  { v: "ustajati", ru: "вставать", F: ["ustajem", "ustaješ", "ustaje", "ustajemo", "ustajete", "ustaju"], R: ["встаю", "встаёшь", "встаёт", "встаём", "встаёте", "встают"], x: "rano", rx: "рано", n: "ustajati, как «вставать», теряет -a-: ustajem, ustaješ, ustaje…" },
+  { v: "počinjati", ru: "начинать", F: ["počinjem", "počinješ", "počinje", "počinjemo", "počinjete", "počinju"], R: ["начинаю", "начинаешь", "начинает", "начинаем", "начинаете", "начинают"], x: "posao u devet", rx: "работу в девять", n: "počinjati: počinjem, počinješ, počinje… (окончания на -em)." },
+  { v: "završavati", ru: "заканчивать", F: ["završavam", "završavaš", "završava", "završavamo", "završavate", "završavaju"], R: ["заканчиваю", "заканчиваешь", "заканчивает", "заканчиваем", "заканчиваете", "заканчивают"], x: "posao u pet", rx: "работу в пять" },
+  { v: "čitati", ru: "читать", F: ["čitam", "čitaš", "čita", "čitamo", "čitate", "čitaju"], R: ["читаю", "читаешь", "читает", "читаем", "читаете", "читают"], x: "knjigu", rx: "книгу" },
+  { v: "slušati", ru: "слушать", F: ["slušam", "slušaš", "sluša", "slušamo", "slušate", "slušaju"], R: ["слушаю", "слушаешь", "слушает", "слушаем", "слушаете", "слушают"], x: "muziku", rx: "музыку" },
+  { v: "pitati", ru: "спрашивать", F: ["pitam", "pitaš", "pita", "pitamo", "pitate", "pitaju"], R: ["спрашиваю", "спрашиваешь", "спрашивает", "спрашиваем", "спрашиваете", "спрашивают"], x: "gazdu", rx: "хозяина" },
+  { v: "kuvati", ru: "готовить", F: ["kuvam", "kuvaš", "kuva", "kuvamo", "kuvate", "kuvaju"], R: ["готовлю", "готовишь", "готовит", "готовим", "готовите", "готовят"], x: "ručak", rx: "обед" },
+  { v: "spavati", ru: "спать", F: ["spavam", "spavaš", "spava", "spavamo", "spavate", "spavaju"], R: ["сплю", "спишь", "спит", "спим", "спите", "спят"], x: "do osam", rx: "до восьми" },
+  { v: "igrati", ru: "играть", F: ["igram", "igraš", "igra", "igramo", "igrate", "igraju"], R: ["играю", "играешь", "играет", "играем", "играете", "играют"], x: "fudbal", rx: "в футбол", n: "«Играть в футбол» = igrati fudbal, без предлога." },
+  { v: "otvarati", ru: "открывать", F: ["otvaram", "otvaraš", "otvara", "otvaramo", "otvarate", "otvaraju"], R: ["открываю", "открываешь", "открывает", "открываем", "открываете", "открывают"], x: "prozor", rx: "окно" },
+  { v: "spremati", ru: "убирать", F: ["spremam", "spremaš", "sprema", "spremamo", "spremate", "spremaju"], R: ["убираю", "убираешь", "убирает", "убираем", "убираете", "убирают"], x: "stan", rx: "квартиру" },
+  { v: "menjati", ru: "менять", F: ["menjam", "menjaš", "menja", "menjamo", "menjate", "menjaju"], R: ["меняю", "меняешь", "меняет", "меняем", "меняете", "меняют"], x: "novac", rx: "деньги" },
+  { v: "dobijati", ru: "получать", F: ["dobijam", "dobijaš", "dobija", "dobijamo", "dobijate", "dobijaju"], R: ["получаю", "получаешь", "получает", "получаем", "получаете", "получают"], x: "platu", rx: "зарплату" },
+  { v: "uzimati", ru: "брать", F: ["uzimam", "uzimaš", "uzima", "uzimamo", "uzimate", "uzimaju"], R: ["беру", "берёшь", "берёт", "берём", "берёте", "берут"], x: "taksi", rx: "такси" },
+  { v: "voziti", ru: "водить (машину)", F: ["vozim", "voziš", "vozi", "vozimo", "vozite", "voze"], R: ["вожу", "водишь", "водит", "водим", "водите", "водят"], x: "auto", rx: "машину" },
+  { v: "misliti", ru: "думать", F: ["mislim", "misliš", "misli", "mislimo", "mislite", "misle"], R: ["думаю", "думаешь", "думает", "думаем", "думаете", "думают"], x: "o poslu", rx: "о работе" },
+  { v: "sedeti", ru: "сидеть", F: ["sedim", "sediš", "sedi", "sedimo", "sedite", "sede"], R: ["сижу", "сидишь", "сидит", "сидим", "сидите", "сидят"], x: "kod kuće", rx: "дома", n: "sedeti, как živeti и voleti, спрягается на -im: sedim, sediš, sedi…" },
+  { v: "dolaziti", ru: "приходить", F: ["dolazim", "dolaziš", "dolazi", "dolazimo", "dolazite", "dolaze"], R: ["прихожу", "приходишь", "приходит", "приходим", "приходите", "приходят"], x: "na posao", rx: "на работу" },
+  { v: "koristiti", ru: "пользоваться", F: ["koristim", "koristiš", "koristi", "koristimo", "koristite", "koriste"], R: ["пользуюсь", "пользуешься", "пользуется", "пользуемся", "пользуетесь", "пользуются"], x: "karticu", rx: "картой", n: "koristiti без se и с винительным падежом: koristim karticu (пользуюсь картой)." },
+  { v: "trčati", ru: "бегать", F: ["trčim", "trčiš", "trči", "trčimo", "trčite", "trče"], R: ["бегаю", "бегаешь", "бегает", "бегаем", "бегаете", "бегают"], x: "u parku", rx: "в парке", n: "trčati, хоть и на -ati, спрягается на -im: trčim, trčiš, trči…" },
+  { v: "želeti", ru: "желать, хотеть", F: ["želim", "želiš", "želi", "želimo", "želite", "žele"], R: ["хочу", "хочешь", "хочет", "хотим", "хотите", "хотят"], x: "čaj", rx: "чай", n: "želeti — вежливое «хотеть, желать»: želim, želiš, želi…" },
+  { v: "zvati", ru: "звать, звонить", F: ["zovem", "zoveš", "zove", "zovemo", "zovete", "zovu"], R: ["звоню", "звонишь", "звонит", "звоним", "звоните", "звонят"], x: "gazdu", rx: "хозяину", n: "zvati меняет основу на zov-: zovem, zoveš, zove… Звонить кому? — по-сербски zvati koga: zovem gazdu." },
+  { v: "pomagati", ru: "помогать", F: ["pomažem", "pomažeš", "pomaže", "pomažemo", "pomažete", "pomažu"], R: ["помогаю", "помогаешь", "помогает", "помогаем", "помогаете", "помогают"], x: "prijatelju", rx: "другу", n: "pomagati: g меняется на ž, окончания на -em: pomažem, pomažeš, pomaže…" },
+  { v: "vraćati se", ru: "возвращаться", F: ["vraćam", "vraćaš", "vraća", "vraćamo", "vraćate", "vraćaju"], R: ["возвращаюсь", "возвращаешься", "возвращается", "возвращаемся", "возвращаетесь", "возвращаются"], x: "kući", rx: "домой", se: true,
+    g: { "kući": ["D", "домой"] }, n: "se стоит вторым словом: Ja se vraćam kući, но без местоимения — Vraćam se kući." },
+  { v: "ići", ru: "идти", F: ["idem", "ideš", "ide", "idemo", "idete", "idu"], R: ["иду", "идёшь", "идёт", "идём", "идёте", "идут"], x: "u banku", rx: "в банк", irr: true, n: "ići — неправильный глагол: idem, ideš, ide, idemo, idete, idu." },
+  { v: "moći", ru: "мочь", F: ["mogu", "možeš", "može", "možemo", "možete", "mogu"], R: ["могу", "можешь", "может", "можем", "можете", "могут"], x: "danas", rx: "сегодня", neg: true, irr: true, n: "moći: g меняется на ž во всех формах, кроме ja и oni: mogu." },
+  { v: "hteti", ru: "хотеть", F: ["hoću", "hoćeš", "hoće", "hoćemo", "hoćete", "hoće"], R: ["хочу", "хочешь", "хочет", "хотим", "хотите", "хотят"], x: "kafu", rx: "кофе", irr: true, n: "hteti — неправильный: hoću, hoćeš, hoće, hoćemo, hoćete, hoće." }
+];
+const RU_PRON = ["Я", "Ты", "Он", "Мы", "Вы", "Они"];
+const cap = s => s[0].toUpperCase() + s.slice(1);
+const licaCache = {};
+// One generated «type» question: verb + person
+function licaItem(vb, pi) {
+  const id = vb.v + "|" + pi;
+  if (licaCache[id]) return licaCache[id];
+  const ne = vb.neg ? "ne " : "", f = vb.F[pi], tail = vb.x ? " " + vb.x : "";
+  const withP = vb.se ? `${PRON[pi]} se ${ne}${f}${tail}` : `${PRON[pi]} ${ne}${f}${tail}`;
+  const noP = vb.se ? `${f} se${tail}` : `${ne}${f}${tail}`;
+  const ru = vb.RU ? vb.RU[pi] : `${RU_PRON[pi]} ${vb.neg ? "не " : ""}${vb.R[pi]}${vb.rx ? " " + vb.rx : ""}.`;
+  const g = Object.assign({}, vb.g);
+  g[f] = ["V", vb.R[pi]];
+  const all = vb.F.map((x, j) => `${PRON[j]} ${x}`).join(", ");
+  const n = `Для <b>${WHO_T[pi]}</b> форма глагола ${vb.v} — <b>${f}</b>. Все формы: ${all}.${vb.n ? " " + vb.n : ""}`;
+  return (licaCache[id] = { k: "type", lica: true, id, vb, pi, v: vb.v, ru, a: [cap(withP) + ".", cap(noP) + "."], g, n });
+}
+const licaItems = vb => vb.F.map((_, pi) => licaItem(vb, pi));
+const verbBy = v => VERBS.find(x => x.v === v);
 // Short (clipped) words: an error explanation also shows the full form, how it reads and where the stress is
 const CLIP = {
   sad: ["sada", "са́да", "сейчас"], kad: ["kada", "ка́да", "когда"], tad: ["tada", "та́да", "тогда"],
@@ -466,6 +546,28 @@ function clipNote(text) {
 // Word-by-word breakdown shown after each answer. P pronoun, V verb, N noun, A adjective, D adverb, R preposition, C conjunction, T particle, M numeral, Q question word
 const POS = { P: "мест.", V: "глагол", N: "сущ.", A: "прил.", D: "нареч.", R: "предлог", C: "союз", T: "частица", M: "числ.", Q: "вопр. слово" };
 const LEX = {
+  radite: ["V", "работаете"], rade: ["V", "работают"], "živiš": ["V", "живёшь"], "živite": ["V", "живёте"], "govoriš": ["V", "говоришь"], govorimo: ["V", "говорим"], "razumeš": ["V", "понимаешь"], razume: ["V", "понимает"],
+  razumemo: ["V", "понимаем"], razumete: ["V", "понимаете"], "učiš": ["V", "учишь"], "uči": ["V", "учит"], "učite": ["V", "учите"], znate: ["V", "знаете"], znaju: ["V", "знают"], "imaš": ["V", "имеешь"],
+  gleda: ["V", "смотрит"], gledate: ["V", "смотрите"], "tražiš": ["V", "ищешь"], "traži": ["V", "ищет"], "tražite": ["V", "ищете"], "traže": ["V", "ищут"], "plaćaš": ["V", "платишь"], "čekate": ["V", "ждёте"],
+  "voliš": ["V", "любишь"], volite: ["V", "любите"], vole: ["V", "любят"], jede: ["V", "ест"], jedemo: ["V", "едим"], pije: ["V", "пьёт"], pijemo: ["V", "пьём"], piju: ["V", "пьют"],
+  "pišemo": ["V", "пишем"], "pišete": ["V", "пишете"], "pišu": ["V", "пишут"], "kupuješ": ["V", "покупаешь"], kupuje: ["V", "покупает"], kupujemo: ["V", "покупаем"], kupujete: ["V", "покупаете"], kupuju: ["V", "покупают"],
+  "putuješ": ["V", "путешествуешь"], putuje: ["V", "путешествует"], putujete: ["V", "путешествуете"], putuju: ["V", "путешествуют"], prodajem: ["V", "продаю"], "prodaješ": ["V", "продаёшь"], prodaje: ["V", "продаёт"], prodajemo: ["V", "продаём"],
+  prodajete: ["V", "продаёте"], prodaju: ["V", "продают"], "ustaješ": ["V", "встаёшь"], ustaje: ["V", "встаёт"], ustajemo: ["V", "встаём"], ustajete: ["V", "встаёте"], ustaju: ["V", "встают"], "počinjem": ["V", "начинаю"],
+  "počinješ": ["V", "начинаешь"], "počinjemo": ["V", "начинаем"], "počinjete": ["V", "начинаете"], "počinju": ["V", "начинают"], "završavam": ["V", "заканчиваю"], "završavaš": ["V", "заканчиваешь"], "završavamo": ["V", "заканчиваем"], "završavate": ["V", "заканчиваете"],
+  "završavaju": ["V", "заканчивают"], "čitam": ["V", "читаю"], "čita": ["V", "читает"], "čitamo": ["V", "читаем"], "čitate": ["V", "читаете"], "čitaju": ["V", "читают"], "slušam": ["V", "слушаю"], "slušaš": ["V", "слушаешь"],
+  "sluša": ["V", "слушает"], "slušamo": ["V", "слушаем"], "slušate": ["V", "слушаете"], "slušaju": ["V", "слушают"], "pitaš": ["V", "спрашиваешь"], pita: ["V", "спрашивает"], pitamo: ["V", "спрашиваем"], pitate: ["V", "спрашиваете"],
+  pitaju: ["V", "спрашивают"], kuvam: ["V", "готовлю"], "kuvaš": ["V", "готовишь"], kuva: ["V", "готовит"], kuvamo: ["V", "готовим"], kuvate: ["V", "готовите"], kuvaju: ["V", "готовят"], spavam: ["V", "сплю"],
+  "spavaš": ["V", "спишь"], spavamo: ["V", "спим"], spavate: ["V", "спите"], spavaju: ["V", "спят"], igram: ["V", "играю"], igrate: ["V", "играете"], otvaram: ["V", "открываю"], "otvaraš": ["V", "открываешь"],
+  otvara: ["V", "открывает"], otvaramo: ["V", "открываем"], otvarate: ["V", "открываете"], otvaraju: ["V", "открывают"], spremam: ["V", "убираю"], "spremaš": ["V", "убираешь"], sprema: ["V", "убирает"], spremamo: ["V", "убираем"],
+  spremate: ["V", "убираете"], spremaju: ["V", "убирают"], menjam: ["V", "меняю"], "menjaš": ["V", "меняешь"], menja: ["V", "меняет"], menjamo: ["V", "меняем"], menjate: ["V", "меняете"], menjaju: ["V", "меняют"],
+  dobijam: ["V", "получаю"], "dobijaš": ["V", "получаешь"], dobija: ["V", "получает"], dobijamo: ["V", "получаем"], dobijate: ["V", "получаете"], dobijaju: ["V", "получают"], uzimam: ["V", "беру"], "uzimaš": ["V", "берёшь"],
+  uzimamo: ["V", "берём"], uzimate: ["V", "берёте"], uzimaju: ["V", "берут"], vozim: ["V", "вожу"], "voziš": ["V", "водишь"], vozi: ["V", "водит"], vozimo: ["V", "водим"], vozite: ["V", "водите"],
+  voze: ["V", "водят"], "misliš": ["V", "думаешь"], misli: ["V", "думает"], mislimo: ["V", "думаем"], misle: ["V", "думают"], sedim: ["V", "сижу"], "sediš": ["V", "сидишь"], sedi: ["V", "сидит"],
+  sedimo: ["V", "сидим"], sedite: ["V", "сидите"], sede: ["V", "сидят"], dolazim: ["V", "прихожу"], "dolaziš": ["V", "приходишь"], dolazimo: ["V", "приходим"], dolazite: ["V", "приходите"], dolaze: ["V", "приходят"],
+  koristim: ["V", "пользуюсь"], "koristiš": ["V", "пользуешься"], koristi: ["V", "пользуется"], koristimo: ["V", "пользуемся"], koristite: ["V", "пользуетесь"], koriste: ["V", "пользуются"], "trčim": ["V", "бегаю"], "trčiš": ["V", "бегаешь"],
+  "trči": ["V", "бегает"], "trčimo": ["V", "бегаем"], "trčite": ["V", "бегаете"], "trče": ["V", "бегают"], "želiš": ["V", "хочешь"], "želimo": ["V", "хотим"], "želite": ["V", "хотите"], "žele": ["V", "хотят"],
+  "pomažem": ["V", "помогаю"], "pomažeš": ["V", "помогаешь"], "pomaže": ["V", "помогает"], "pomažemo": ["V", "помогаем"], "pomažete": ["V", "помогаете"], "pomažu": ["V", "помогают"], "vraćaš": ["V", "возвращаешься"], idete: ["V", "идёте"],
+  "možeš": ["V", "можешь"], supu: ["N", "суп"], po: ["R", "по"], muziku: ["N", "музыку"], "ručak": ["N", "обед"], prozor: ["N", "окно"], platu: ["N", "зарплату"], prijatelju: ["N", "другу"],
   "flašu": ["N", "бутылку"], gazdu: ["N", "хозяина (вин. п.)"], hladna: ["A", "холодная"], hleba: ["N", "хлеба"], interneta: ["N", "интернета"], izvinite: ["V", "извините"], kafe: ["N", "кофе (род. п.)"], kiflu: ["N", "рогалик (вин. п.)"], kolegu: ["N", "коллегу"], "komšiju": ["N", "соседа (вин. п.)"], konobara: ["N", "официанта"], kraju: ["N", "конце"], lifta: ["N", "лифта"], limunadu: ["N", "лимонад (вин. п.)"], limunom: ["N", "лимоном"], litar: ["N", "литр"], mamu: ["N", "маму"], meda: ["N", "мёда"], mlekom: ["N", "молоком"], "naručujem": ["V", "заказываю"], opet: ["D", "опять"], "parče": ["N", "кусок"], pijem: ["V", "пью"], pitam: ["V", "спрашиваю"], piva: ["N", "пива"], pivo: ["N", "пиво"], poznajem: ["V", "знаю (кого-то)"], problema: ["N", "проблемы"], sina: ["N", "сына"], sobu: ["N", "комнату"], sok: ["N", "сок"], struje: ["N", "электричества"], tatu: ["N", "папу"], terasom: ["N", "террасой"], torte: ["N", "торта"], vina: ["N", "вина"], "više": ["D", "больше"], voda: ["N", "вода"], vode: ["N", "воды"], zgradi: ["N", "здании"], "ćerku": ["N", "дочь (вин. п.)"], "čaša": ["N", "стакан"], "čašu": ["N", "стакан (вин. п.)"], "šolju": ["N", "чашку"],
   bila: ["V", "была"], bile: ["V", "были (ж.)"], bili: ["V", "были"], celu: ["A", "всю (вин. п.)"], ceo: ["A", "весь, целый"], dala: ["V", "дала"], dao: ["V", "дал"], dati: ["V", "дать"], devojke: ["N", "девушки"], dobili: ["V", "получили"], "došao": ["V", "пришёл"], "došle": ["V", "пришли (ж.)"], dugo: ["D", "долго"], fabrici: ["N", "фабрике (мест. п.)"], formular: ["N", "анкета, бланк"], gledali: ["V", "смотрели"], htela: ["V", "хотела"], hteli: ["V", "хотели"], "izašla": ["V", "вышла"], iznajmi: ["V", "снимет (после da)"], izvini: ["V", "извини"], "išao": ["V", "шёл, ходил"], "išli": ["V", "шли, ходили"], kasno: ["D", "поздно"], kupili: ["V", "купили"], kupio: ["V", "купил"], maju: ["N", "мае (мест. п.)"], morali: ["V", "должны были"], "nešto": ["P", "что-то, что-нибудь"], "otišli": ["V", "ушли"], pilo: ["V", "пило"], pitala: ["V", "спросила"], platila: ["V", "заплатила"], platili: ["V", "заплатили"], platimo: ["V", "заплатим (после da)"], platio: ["V", "заплатил"], pomogao: ["V", "помог"], popunili: ["V", "заполнили"], porodica: ["N", "семья"], "poslaću": ["V", "отправлю"], poslu: ["N", "работе (мест. п.)"], pre: ["R", "до; назад (pre sat vremena — час назад)"], preselili: ["V", "переехали (с se)"], radila: ["V", "работала"], radile: ["V", "работали (ж.)"], radio: ["V", "работал"], rekla: ["V", "сказала"], spavalo: ["V", "спало"], stanarinu: ["N", "квартплату (вин. п.)"], stigao: ["V", "пришёл, прибыл"], svideo: ["V", "понравился (с se)"], ta: ["P", "эта, эти (ср. р.)"], trajao: ["V", "длился"], trebalo: ["V", "нужно было"], velika: ["A", "большая"], videla: ["V", "видела"], video: ["V", "видел"], vratila: ["V", "вернула (с se — вернулась)"], vratiti: ["V", "вернуться (с se)"], "vratiću": ["V", "вернусь (с se)"], zaboravila: ["V", "забыла"], zauzeta: ["A", "занята, заняты (ср. р.)"], znamo: ["V", "знаем"], zvali: ["V", "звали, звонили"], zvao: ["V", "звал, звонил"], "živeli": ["V", "жили"],
   ako: ["C", "если"], bake: ["N", "бабушки (род. п.)"], "biću": ["V", "буду"], blizu: ["R", "рядом с, близко"], bojler: ["N", "бойлер"], budemo: ["V", "будем (после kad / ako)"], "budeš": ["V", "будешь (после kad / ako)"], dobiti: ["V", "получить"], "dođemo": ["V", "придём (после da)"], "dođu": ["V", "придут (после da)"], "frižider": ["N", "холодильник"], "hoće": ["V", "будет (полная форма); хочет"], "hoćemo": ["V", "будем (полная форма); хотим"], "hoćete": ["V", "будете (полная форма); хотите"], imala: ["V", "имела"], imao: ["V", "имел"], "javićemo": ["V", "сообщим"], "javiću": ["V", "сообщу, дам знать"], kasnije: ["D", "позже"], "kiša": ["N", "дождь"], klimu: ["N", "кондиционер (вин. п.)"], "ključeve": ["N", "ключи (вин. п.)"], kupiti: ["V", "купить"], "kupiću": ["V", "куплю"], majstor: ["N", "мастер"], menjati: ["V", "менять"], "moći": ["V", "мочь"], nedelju: ["N", "воскресенье (вин. п.)"], "neće": ["V", "не будет, не будут"], "obećavam": ["V", "обещаю"], oko: ["R", "насчёт, вокруг"], "ostaćemo": ["V", "останемся"], ove: ["P", "этой, этого (род. п.)"], padala: ["V", "шла, падала (о дожде)"], pitati: ["V", "спросить"], "platiću": ["V", "заплачу"], "platiš": ["V", "заплатишь"], popraviti: ["V", "починить"], posla: ["N", "работы (род. п.)"], pozovemo: ["V", "вызовем, позовём"], "pozvaćemo": ["V", "пригласим, позовём"], "pozvaću": ["V", "позову, позвоню"], raditi: ["V", "работать"], "radiću": ["V", "буду работать"], stanodavca: ["N", "хозяина квартиры (вин. п.)"], stigli: ["V", "приехали, прибыли"], "stići": ["V", "прибыть, приехать"], useliti: ["V", "въехать"], "uveče": ["D", "вечером"], uzeti: ["V", "взять"], "večeras": ["D", "сегодня вечером"], "večeru": ["N", "ужин (вин. п.)"], "videćemo": ["V", "увидим"], vozom: ["N", "поездом"], zakasniti: ["V", "опоздать"], "završila": ["V", "закончила"], "završio": ["V", "закончил"], zovi: ["V", "позвони"], zvati: ["V", "звать, звонить"], "zvaćeš": ["V", "позвонишь"], "zvaću": ["V", "позвоню"], "će": ["V", "будет, будут (вспом.)"], "ćemo": ["V", "будем (вспом.)"], "ćete": ["V", "будете (вспом.)"], "ćeš": ["V", "будешь (вспом.)"], "čekati": ["V", "ждать"], "čekaću": ["V", "буду ждать"], "živećemo": ["V", "будем жить"],
@@ -829,6 +931,16 @@ function analyze(text, over) {
 // Stress: which syllable carries it (1 = first). Serbian never stresses the last syllable of native words,
 // so one- and two-syllable words are stressed on the first; longer words are listed here. 0 = do not mark.
 const STRESS = {
+  zovemo: 1,
+  radite: 1, "živite": 1, "govoriš": 1, govorimo: 1, "razumeš": 2, razume: 2, razumemo: 2, razumete: 2, "učite": 1, gledate: 1, "tražite": 1, "čekate": 1, volite: 1, jedemo: 1,
+  pijemo: 1, "pišemo": 1, "pišete": 1, "kupuješ": 1, kupuje: 1, kupujemo: 1, kupujete: 1, kupuju: 1, "putuješ": 1, putuje: 1, putujete: 1, putuju: 1, prodajem: 1, "prodaješ": 1,
+  prodaje: 1, prodajemo: 1, prodajete: 1, prodaju: 1, "ustaješ": 1, ustaje: 1, ustajemo: 1, ustajete: 1, ustaju: 1, "počinjem": 1, "počinješ": 1, "počinjemo": 1, "počinjete": 1, "počinju": 1,
+  "završavam": 2, "završavaš": 2, "završavamo": 2, "završavate": 2, "završavaju": 2, "čitamo": 1, "čitate": 1, "čitaju": 1, "slušamo": 1, "slušate": 1, "slušaju": 1, pitamo: 1, pitate: 1, pitaju: 1,
+  kuvamo: 1, kuvate: 1, kuvaju: 1, spavamo: 1, spavate: 1, spavaju: 1, igrate: 1, otvaram: 1, "otvaraš": 1, otvara: 1, otvaramo: 1, otvarate: 1, otvaraju: 1, spremamo: 1,
+  spremate: 1, spremaju: 1, menjamo: 1, menjate: 1, menjaju: 1, dobijam: 1, "dobijaš": 1, dobija: 1, dobijamo: 1, dobijate: 1, dobijaju: 1, uzimam: 1, "uzimaš": 1, uzimamo: 1,
+  uzimate: 1, uzimaju: 1, vozimo: 1, vozite: 1, mislimo: 1, sedimo: 1, sedite: 1, dolazim: 1, "dolaziš": 1, dolazimo: 1, dolazite: 1, dolaze: 1, koristim: 1, "koristiš": 1,
+  koristi: 1, koristimo: 1, koristite: 1, koriste: 1, "trčimo": 1, "trčite": 1, "želimo": 1, "želite": 1, "pomažem": 1, "pomažeš": 1, "pomaže": 1, "pomažemo": 1, "pomažete": 1, "pomažu": 1,
+  idete: 1, muziku: 1, prijatelju: 1,
   interneta: 1, izvinite: 2, kolegu: 1, "komšiju": 1, konobara: 1, limunadu: 3, limunom: 1, "naručujem": 0, poznajem: 1, problema: 1, terasom: 1,
   devojke: 1, dobili: 1, "došao": 1, fabrici: 1, formular: 2, gledali: 1, "izašla": 1, iznajmi: 2, izvini: 1, "išao": 1, kupili: 1, kupio: 1, morali: 1, "otišli": 1, pitala: 1, platila: 1, platili: 1, platimo: 1, platio: 1, pomogao: 1, popunili: 2, porodica: 1, "poslaću": 1, preselili: 2, radila: 1, radile: 1, radio: 1, spavalo: 1, stanarinu: 3, stigao: 1, svideo: 1, trajao: 1, trebalo: 1, velika: 1, videla: 1, video: 1, vratila: 1, vratiti: 1, "vratiću": 1, zaboravila: 2, zauzeta: 1, "živeli": 1,
   budemo: 1, dobiti: 1, "dođemo": 1, "frižider": 1, "hoćemo": 1, "hoćete": 1, imala: 1, imao: 1, "javićemo": 1, "javiću": 1, kasnije: 1, "ključeve": 1, kupiti: 1, "kupiću": 1, menjati: 1, nedelju: 1, "obećavam": 3, "ostaćemo": 1, padala: 1, pitati: 1, "platiću": 1, popraviti: 1, pozovemo: 1, "pozvaćemo": 1, "pozvaću": 1, raditi: 1, "radiću": 1, stanodavca: 2, useliti: 1, "uveče": 2, uzeti: 1, "večeras": 2, "večeru": 1, "videćemo": 1, zakasniti: 2, "završila": 2, "završio": 2, "čekati": 1, "čekaću": 1, "živećemo": 1, "ćemo": 0, "ćete": 0,
@@ -949,7 +1061,7 @@ document.addEventListener("click", e => {
 
 function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 // regular verbs (endings + pronouns) mixed together first, irregular after
-function build(list) { return [...shuffle(list.filter(x => x.k !== "full" && x.k !== "type")), ...shuffle(list.filter(x => x.k === "full")), ...shuffle(list.filter(x => x.k === "type"))]; }
+function build(list) { if (list.length && list.every(x => x.lica)) return list.slice(); return [...shuffle(list.filter(x => x.k !== "full" && x.k !== "type")), ...shuffle(list.filter(x => x.k === "full")), ...shuffle(list.filter(x => x.k === "type"))]; }
 const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const uniq = a => a.filter((x, i) => a.indexOf(x) === i);
 const pronLabel = p => p === "on" ? "on / ona" : p;
@@ -997,20 +1109,27 @@ function start(list) {
 // Unfinished run is kept in this browser so it can be resumed; each topic keeps its own
 const progKey = (t = topic) => t === "all" ? PROG_KEY : PROG_KEY + ":" + t;
 function saveProg(at) {
-  try { localStorage.setItem(progKey(), JSON.stringify({ q: queue.map(x => ITEMS.indexOf(x)), s: qScript, i: at, c: correct, m: misses.map(x => ITEMS.indexOf(x)) })); } catch (e) {}
+  try { localStorage.setItem(progKey(), JSON.stringify({ q: queue.map(enc), s: qScript, i: at, c: correct, m: misses.map(enc) })); } catch (e) {}
   // the home page shows «Продолжить» for the quiz touched last
   try { localStorage.setItem("srpski-last", JSON.stringify({ k: PROG_KEY.replace(/-progress$/, ""), i: at, n: queue.length })); } catch (e) {}
   renderTopics();
+}
+// A question is saved as its index in ITEMS, or as "verb|person" for the «Все лица» mode
+const enc = x => x.lica ? x.id : ITEMS.indexOf(x);
+function dec(i) {
+  if (typeof i !== "string") return ITEMS[i];
+  const [v, pi] = i.split("|"), vb = verbBy(v);
+  return vb && vb.F[+pi] ? licaItem(vb, +pi) : null;
 }
 function clearProg() { try { localStorage.removeItem(progKey()); } catch (e) {} renderTopics(); }
 function loadProg(t) {
   let p = null;
   try { p = JSON.parse(localStorage.getItem(progKey(t)) || "null"); } catch (e) {}
-  return p && Array.isArray(p.q) && p.i > 0 && p.i < p.q.length && !p.q.some(i => !ITEMS[i]) ? p : null;
+  return p && Array.isArray(p.q) && p.i > 0 && p.i < p.q.length && !p.q.some(i => !dec(i)) ? p : null;
 }
 function resumeFrom(p) {
-  queue = p.q.map(i => ITEMS[i]); qScript = p.s && p.s.length === queue.length ? p.s : makeRuns(queue.length);
-  idx = p.i; correct = p.c || 0; misses = (p.m || []).map(i => ITEMS[i]).filter(Boolean); inResult = false; render();
+  queue = p.q.map(dec); if (queue[0].lica) licaVerb = queue[0].vb; qScript = p.s && p.s.length === queue.length ? p.s : makeRuns(queue.length);
+  idx = p.i; correct = p.c || 0; misses = (p.m || []).map(dec).filter(Boolean); inResult = false; render();
 }
 function resumeOffer() {
   document.body.classList.remove("q-active");
@@ -1026,7 +1145,7 @@ function resumeOffer() {
       </div>
     </section>`;
   document.getElementById("resume").addEventListener("click", () => resumeFrom(p));
-  document.getElementById("restart").addEventListener("click", () => { clearProg(); start(pool()); });
+  document.getElementById("restart").addEventListener("click", () => { const q0 = dec(p.q[0]); if (q0 && q0.lica) licaVerb = q0.vb; clearProg(); begin(); });
   document.getElementById("resume").focus();
   return true;
 }
@@ -1048,7 +1167,7 @@ function renderType(q) {
   app.innerHTML = `
     <div class="bar"><span>${idx + 1} / ${queue.length}</span><div class="track"><div class="fill" style="width:${idx / queue.length * 100}%"></div></div><span>✓ ${correct}</span></div>
     <section class="card" aria-live="polite">
-      <div class="tags"><span class="stage-tag">${STAGES[q.k]}</span>${q.v ? `<span class="verb-tag">${q.v}</span>` : ""}</div>
+      <div class="tags"><span class="stage-tag">${q.lica ? "Все лица" : STAGES[q.k]}</span>${q.v ? `<span class="verb-tag">${q.v}${q.lica ? ` <span class="noconv">(${q.vb.ru})</span>` : ""}</span>` : ""}</div>
       <p class="sentence noconv">Напиши по-сербски: «${q.ru}»</p>
       ${hint}
       <form class="type-form noconv" id="tform" autocomplete="off">
@@ -1112,7 +1231,7 @@ function checkType(q) {
     html = `<div class="fb ok"><h3>Верно!</h3>${note}${alt}</div>`;
   } else {
     misses.push(q);
-    html = `<div class="fb no"><h3>Не совсем</h3><p>Правильно: ${dualHTML(q.a[0])}</p>${alt}${q.n ? `<p>${q.n}</p>` : ""}${clipNote(q.a[0])}</div>`;
+    html = `<div class="fb no"><h3>Не совсем</h3><p>Правильно: ${dualHTML(q.a[0])}</p>${alt}${q.lica ? licaWhy(q, u) : ""}${q.n ? `<p>${q.n}</p>` : ""}${clipNote(q.a[0])}</div>`;
   }
   const last = idx === queue.length - 1;
   document.getElementById("fb").innerHTML = html;
@@ -1123,6 +1242,18 @@ function checkType(q) {
   if (last) { clearProg(); try { localStorage.setItem("srpski-last", JSON.stringify({ k: PROG_KEY.replace(/-progress$/, ""), i: queue.length, n: queue.length })); } catch (e) {} } else saveProg(idx + 1);
   showVerdict();
   nb.focus({ preventScroll: true });
+}
+
+// «Все лица»: if the learner wrote the sentence for another person, say which one
+function licaWhy(q, u) {
+  const same = x => stripD(normType(x)) === stripD(u);
+  if (q.a.some(same)) return "";
+  const j = q.vb.F.findIndex((_, pi) => pi !== q.pi && licaItem(q.vb, pi).a.some(same));
+  if (j >= 0) return `<p>Ты написал фразу для <b>${WHO_T[j]}</b>, а в задании «${RU_PRON[q.pi].toLowerCase()}».</p>`;
+  const words = stripD(u).split(" ");
+  const f = q.vb.F.findIndex(x => words.includes(stripD(x)));
+  if (f >= 0 && q.vb.F[f] !== q.vb.F[q.pi]) return `<p><code>${esc(q.vb.F[f])}</code> — форма для «${WHO_T[f]}».</p>`;
+  return "";
 }
 
 function render() {
@@ -1225,7 +1356,11 @@ function plain(q) {
 function finish() {
   document.body.classList.remove("q-active");
   const total = queue.length, pct = Math.round(correct / total * 100);
-  if (total === pool().length) { try { localStorage.setItem(progKey() + ":done", JSON.stringify({ c: correct, n: total })); } catch (e) {} renderTopics(); }
+  if (total === pool().length) {
+    try { localStorage.setItem(progKey() + ":done", JSON.stringify({ c: correct, n: total })); } catch (e) {}
+    if (topic === "lica" && licaVerb) { const d = licaDone(); d[licaVerb.v] = [correct, total]; try { localStorage.setItem(LICA_DONE, JSON.stringify(d)); } catch (e) {} }
+    renderTopics();
+  }
   const msg = pct === 100 ? "Без единой ошибки. Отлично!" : pct >= 85 ? "Очень хорошо. Повтори ошибки, и будет идеально." : pct >= 60 ? "Неплохо. Прогони ошибки ещё раз." : "Загляни в шпаргалку сверху и попробуй ещё раз.";
   app.innerHTML = `
     <section class="card result">
@@ -1235,12 +1370,15 @@ function finish() {
       <div class="actions">
         ${misses.length ? `<button class="btn" id="retry">Повторить ошибки (${misses.length})</button>` : ""}
         <button class="btn ${misses.length ? "ghost" : ""}" id="again">Пройти заново</button>
+        ${topic === "lica" ? `<button class="btn ghost" id="other">Другой глагол</button>` : ""}
       </div>
     </section>`;
   const m = misses.slice();
   const r = document.getElementById("retry");
   if (r) { r.addEventListener("click", () => start(m)); r.focus(); }
-  document.getElementById("again").addEventListener("click", () => start(pool()));
+  document.getElementById("again").addEventListener("click", () => begin());
+  const o = document.getElementById("other");
+  if (o) o.addEventListener("click", showPicker);
   inResult = true;
   applyScript(app);
 }
@@ -1294,10 +1432,36 @@ function setScript(s) {
 
 // Topic picker: all questions or one stage only
 const TOPIC_KEY = PROG_KEY + "-topic";
-const TOPICS = Object.keys(STAGES);
+const TOPICS = [...Object.keys(STAGES), "lica"];
 let topic = "all";
 try { const v = localStorage.getItem(TOPIC_KEY); if (v && TOPICS.includes(v)) topic = v; } catch (e) {}
-function pool() { return topic === "all" ? ITEMS : ITEMS.filter(x => x.k === topic); }
+function pool() { return topic === "lica" ? (licaVerb ? licaItems(licaVerb) : []) : topic === "all" ? ITEMS : ITEMS.filter(x => x.k === topic); }
+let licaVerb = null;
+const LICA_DONE = PROG_KEY + ":lica-verbs";
+function licaDone() { try { return JSON.parse(localStorage.getItem(LICA_DONE) || "{}") || {}; } catch (e) { return {}; } }
+// «Все лица»: pick a verb, then write the same sentence for every person
+function showPicker() {
+  document.body.classList.remove("q-active");
+  queue = []; idx = 0; answered = false; inResult = true;
+  const d = licaDone();
+  app.innerHTML = `
+    <section class="card lica-pick">
+      <h3 style="margin:0" class="noconv">Выбери глагол</h3>
+      <p class="ru noconv" style="margin:0">Дальше одна и та же фраза по всем лицам: я, ты, он, мы, вы, они. Переведи её на сербский и напиши целиком сам: латиницей или кириллицей. Местоимение можно не писать.</p>
+      <div class="actions"><button type="button" class="btn" id="lica-rnd">🎲 Случайный глагол</button></div>
+      <div class="vgrid">${VERBS.map((vb, i) => `<button type="button" class="vbtn${d[vb.v] ? " done" : ""}" data-v="${i}"><span class="vv">${vb.v}</span><span class="vr noconv">${vb.ru}</span>${d[vb.v] ? `<span class="vd noconv">✓ ${d[vb.v][0]}/${d[vb.v][1]}</span>` : ""}</button>`).join("")}</div>
+    </section>`;
+  const go = vb => { licaVerb = vb; start(licaItems(vb)); };
+  app.querySelectorAll(".vbtn").forEach(b => b.addEventListener("click", () => go(VERBS[+b.dataset.v])));
+  document.getElementById("lica-rnd").addEventListener("click", () => {
+    const fresh = VERBS.filter(vb => !d[vb.v]);
+    const list = fresh.length ? fresh : VERBS;
+    go(list[Math.floor(Math.random() * list.length)]);
+  });
+  applyScript(app, base());
+}
+// Start the chosen topic; «Все лица» first asks which verb
+function begin() { if (topic === "lica" && !licaVerb) showPicker(); else start(pool()); }
 function renderTopics() {
   const el = document.getElementById("topics");
   const badge = (k, n) => {
@@ -1307,14 +1471,17 @@ function renderTopics() {
     try { d = JSON.parse(localStorage.getItem(progKey(k) + ":done") || "null"); } catch (e) {}
     return d ? `✓ ${d.c}/${d.n}` : n;
   };
-  el.innerHTML = [["all", "Все темы", ITEMS.length], ...TOPICS.map(k => [k, STAGES[k], ITEMS.filter(x => x.k === k).length])]
-    .map(([k, l, n]) => `<button type="button" data-t="${k}" aria-pressed="${k === topic}">${l}<span class="n">${badge(k, n)}</span></button>`).join("");
+  const nDone = Object.keys(licaDone()).filter(v => verbBy(v)).length;
+  const tb = ([k, l, n]) => `<button type="button" data-t="${k}" aria-pressed="${k === topic}">${l}<span class="n">${badge(k, n)}</span></button>`;
+  el.innerHTML = tb(["all", "Все темы", ITEMS.length]) +
+    `<button type="button" data-t="lica" aria-pressed="${topic === "lica"}">✍ Все лица<span class="n">${loadProg("lica") ? badge("lica") : nDone ? `✓ ${nDone}/${VERBS.length}` : VERBS.length + " гл."}</span></button>` +
+    Object.keys(STAGES).map(k => tb([k, STAGES[k], ITEMS.filter(x => x.k === k).length])).join("");
   el.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
     topic = b.dataset.t;
     try { localStorage.setItem(TOPIC_KEY, topic); } catch (e) {}
     renderTopics();
     const p = loadProg();
-    if (p) resumeFrom(p); else start(pool());
+    if (p) resumeFrom(p); else if (topic === "lica") showPicker(); else start(pool());
   }));
   const sel = el.querySelector('[aria-pressed="true"]');
   if (!el._seen) {
@@ -1327,7 +1494,7 @@ function renderTopics() {
   if (!el._edge) { el._edge = true; el.addEventListener("scroll", edge, { passive: true }); }
 }
 renderTopics();
-if (!resumeOffer()) start(pool());
+if (!resumeOffer()) begin();
 // Stress marks on/off, shared by all pages of the site
 let stressOn = true;
 try { stressOn = localStorage.getItem("srpski-stress") !== "off"; } catch (e) {}

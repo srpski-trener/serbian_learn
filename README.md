@@ -3,7 +3,7 @@
 Интерактивные тренажёры сербского для русскоговорящих. Каждый тест — один HTML-файл, открывается в любом браузере без установки.
 
 - `biti-quiz.html` — глагол biti в настоящем: sam, si, je, smo, ste, su, отрицание (nisam…), вопросы (Da li si…? / Jesi li…?), порядок слов. 95 вопросов, можно выбрать одну тему или пройти все подряд.
-- `glagoli-quiz.html` — 19 частых глаголов по лицам: пропуск окончания или местоимения, неправильные moći, hteti, ići, zvati se. 61 вопрос.
+- `glagoli-quiz.html` — 19 частых глаголов по лицам: пропуск окончания или местоимения, неправильные moći, hteti, ići, zvati se. 61 вопрос. Режим «✍ Все лица»: выбираешь любой из 45 глаголов и сам пишешь одну и ту же фразу для каждого лица (ja, ti, on, mi, vi, oni) латиницей или кириллицей.
 - `se-quiz.html` — возвратные глаголы с se: нужен ли se, форма глагола, место se в предложении, безличное se (Izdaje se stan). 59 вопросов.
 - `futur-quiz.html` — будущее время: ja ću raditi / radiću / ja ću da radim, глаголы на -ći (ići ću), neću, вопрос Hoćeš li…? и ответ Hoću / Neću, его / её / их и se с будущим (Čekaću je, Vratiću se, Javiću ti se), «когда буду» (kad budem imao). 76 вопросов.
 - `perfekat-quiz.html` — прошедшее время: ja sam radio / radila, radio sam, формы на -o / -la / -li, отрицание nisam, вопросы Da li si…? / Jesi li…? / Zar nisi…? и ответ Jesam / Nisam, особые формы (išao, došao, mogao, rekao, jeo), «настоящее в прошедшем» (hteo sam da…, trebalo je da…), его / её / их (Video sam ga, Video ju je, Dao sam mu ga) и se (Vratio se, Svideo mi se). 88 вопросов.
