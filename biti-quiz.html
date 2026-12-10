@@ -1178,19 +1178,21 @@ function renderType(q) {
   inp.focus();
 }
 
+// Words that differ only in letters with diacritics (banći → banci): shown when such an answer is counted wrong
+function diacNote(right, typed) {
+  const a = normType(right).split(" "), b = typed.split(" ");
+  const pairs = a.length === b.length ? a.map((w, i) => [b[i], w]).filter(([x, y]) => x !== y) : [];
+  const list = pairs.length ? ` ${pairs.map(([x, y]) => `<code>${esc(x)}</code> → <code>${esc(y)}</code>`).join(", ")}` : "";
+  return `<p>Почти! Ошибка только в буквах с хвостиками (č, ć, đ, dž, š, ž):${list}. Без них или с другим хвостиком это другое слово, поэтому ответ не засчитан.</p>`;
+}
 function checkType(q) {
   if (answered) return;
   const inp = document.getElementById("tin"), raw = inp.value.trim(), u = normType(raw);
   if (!u) { inp.focus(); return; }
   answered = true;
-  let hit = q.a.findIndex(x => normType(x) === u), noDiac = false, missDiacOnly = false;
-  if (hit < 0) {
-    const dHit = q.a.findIndex(x => stripD(normType(x)) === stripD(u));
-    if (dHit >= 0) {
-      if (q.strict) missDiacOnly = true;
-      else { hit = dHit; noDiac = true; }
-    }
-  }
+  // letters with diacritics are checked strictly in every quiz (owner's decision, 2026-12-10)
+  const hit = q.a.findIndex(x => normType(x) === u);
+  const dHit = hit < 0 ? q.a.findIndex(x => stripD(normType(x)) === stripD(u)) : -1;
   const ok = hit >= 0, shown = ok ? q.a[hit] : q.a[0];
   const isCyr = /[а-шђјљњћџ]/i.test(raw);
   const typedScr = isCyr ? "cyr" : "lat";
@@ -1208,11 +1210,11 @@ function checkType(q) {
   let html;
   if (ok) {
     correct++;
-    const note = noDiac ? `<p>Засчитано! С диакритикой пишется так: ${dualHTML(shown)}</p>` : `<p>${dualHTML(shown)}</p>`;
+    const note = `<p>${dualHTML(shown)}</p>`;
     html = `<div class="fb ok"><h3>Верно!</h3>${note}${alt}</div>`;
   } else {
     misses.push(q);
-    const dNote = missDiacOnly ? `<p>Почти! В тесте на правописание важны буквы с хвостиками (č, ć, đ, dž, š, ž).</p>` : "";
+    const dNote = dHit >= 0 ? diacNote(q.a[dHit], u) : "";
     html = `<div class="fb no"><h3>Не совсем</h3>${dNote}<p>Правильно: ${dualHTML(q.a[0])}</p>${alt}${q.n ? `<p>${q.n}</p>` : ""}${clipNote(q.a[0])}</div>`;
   }
   const last = idx === queue.length - 1;
