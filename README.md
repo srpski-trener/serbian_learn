@@ -45,3 +45,5 @@
 python3 tools/build.py   # пересобрать сгенерированные страницы (нужны Python 3 и Node.js)
 python3 tools/check.py   # проверить, что все страницы согласованы
 ```
+
+Есть и Android-приложение: тот же сайт внутри APK, работает без интернета (кроме ИИ и облака). Собирается командой `python3 tools/build_apk.py` без Android Studio, подробно в [skills/serbian-android-apk](skills/serbian-android-apk/SKILL.md).
