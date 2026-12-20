@@ -1242,6 +1242,43 @@ function diacNote(right, typed) {
   const list = pairs.length ? ` ${pairs.map(([x, y]) => `<code>${esc(x)}</code> → <code>${esc(y)}</code>`).join(", ")}` : "";
   return `<p>Почти! Ошибка только в буквах с хвостиками (č, ć, đ, dž, š, ž):${list}. Без них или с другим хвостиком это другое слово, поэтому ответ не засчитан.</p>`;
 }
+// Every wrong word of a typed answer (radio → radi, banki → banci): compare word by word with the closest right variant
+function wordsNote(variants, typed) {
+  const b = typed.split(" ");
+  const diff = right => {
+    const a = normType(right).split(" "), n = a.length, m = b.length;
+    const L = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+    for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--)
+      L[i][j] = a[i] === b[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+    const out = [];
+    let i = 0, j = 0, miss = [], extra = [];
+    const flush = () => {
+      const k = Math.min(miss.length, extra.length);
+      for (let t = 0; t < k; t++) out.push({ x: extra[t], y: miss[t] });
+      miss.slice(k).forEach(y => out.push({ y }));
+      extra.slice(k).forEach(x => out.push({ x }));
+      miss = []; extra = [];
+    };
+    while (i < n || j < m) {
+      if (i < n && j < m && a[i] === b[j]) { flush(); i++; j++; }
+      else if (j < m && (i >= n || L[i][j + 1] >= L[i + 1][j])) extra.push(b[j++]);
+      else miss.push(a[i++]);
+    }
+    flush();
+    return out;
+  };
+  const best = variants.map(diff).reduce((p, c) => c.length < p.length ? c : p);
+  if (!best.length) return "";
+  const hint = (x, y) => {
+    if (stripD(x) === stripD(y)) return " (буквы с хвостиками)";
+    const m = x.match(/^(.+)([kgh])i$/), r = { k: "c", g: "z", h: "s" };
+    if (m && y === m[1] + r[m[2]] + "i") return ` (местный падеж: ${m[2]} → ${r[m[2]]} перед -i)`;
+    return "";
+  };
+  const items = best.map(d => d.x && d.y ? `<code>${esc(d.x)}</code> → <code>${esc(d.y)}</code>${hint(d.x, d.y)}`
+    : d.y ? `не хватает <code>${esc(d.y)}</code>` : `лишнее <code>${esc(d.x)}</code>`);
+  return `<p>${items.length > 1 ? `Ошибки в ${items.length} словах` : "Ошибка в слове"}: ${items.join("; ")}.</p>`;
+}
 function checkType(q) {
   if (answered) return;
   const inp = document.getElementById("tin"), raw = inp.value.trim(), u = normType(raw);
@@ -1273,7 +1310,7 @@ function checkType(q) {
     html = `<div class="fb ok"><h3>Верно!</h3>${note}${alt}</div>`;
   } else {
     misses.push(q);
-    const dNote = dHit >= 0 ? diacNote(q.a[dHit], u) : "";
+    const dNote = dHit >= 0 ? diacNote(q.a[dHit], u) : wordsNote(q.a, u);
     html = `<div class="fb no"><h3>Не совсем</h3>${dNote}<div class="right-ans"><p><span class="ra-h">Правильно:</span> ${dualHTML(q.a[0])}</p>${alt}</div>${q.n ? `<p>${q.n}</p>` : ""}${clipNote(q.a[0])}</div>`;
   }
   const last = idx === queue.length - 1;
