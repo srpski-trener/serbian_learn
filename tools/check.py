@@ -136,6 +136,24 @@ for name in ("LEX", "STRESS"):
         if p in html and block(html[p], name) != base:
             err(f"{p}: {name} differs from biti-quiz.html (add the same words to biti-quiz.html, glagoli-quiz.html and recnik.html, then rebuild)")
 
+# 7a. «Частые слова» in recnik.html: every word of FREQ is in LEX, the home row tells the real count
+rec = html.get("recnik.html", "")
+fm = re.search(r"// FREQ-DATA START[^\n]*\n([\s\S]*?)\n// FREQ-DATA END", rec)
+if not fm:
+    err("recnik.html: FREQ-DATA block missing (run python3 tools/freq_words.py <sr_50k.txt>)")
+else:
+    lex_rec = set(re.findall(r'(?:^|[{,])\s*"?([^"\s:,{]+)"?\s*:\s*\[', block(rec, "LEX") or "", re.M))
+    fwords = re.findall(r'^\["([^"]+)"', fm.group(1), re.M)
+    missing = [w for w in fwords if w not in lex_rec]
+    if missing:
+        warn(f"recnik.html: FREQ has words that are not in LEX: {', '.join(missing[:10])} (re-run tools/freq_words.py)")
+    n_ok = len(fwords) - len(missing)
+    d = re.search(r'\{ f: "recnik\.html#freq"[^\n]*?d: "(\d+)', idx)
+    if not d:
+        err("index.html: no «Учить слова» row (f: \"recnik.html#freq\") in TOPICS")
+    elif int(d.group(1)) != n_ok:
+        err(f"index.html: «Учить слова» says {d.group(1)} words, recnik.html has {n_ok}")
+
 # 7b. Shared engine blocks are identical in both hand-written engines and in every quiz:
 #     AI-PANEL («Спросить ИИ») and CTX-SHEET (кнопка «📘 …» со шпаргалкой соседней темы у вопроса)
 def eng_blocks(s, name):

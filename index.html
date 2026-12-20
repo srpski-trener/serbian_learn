@@ -167,6 +167,8 @@ const TOPICS = [
     sh: "pravila.html", sht: "Все шпаргалки" },
   { f: "pisanje-quiz.html", k: "pisanje", g: "s1", t: "Как правильно писать", d: "č и ć, đ и dž, запятые · 63 вопроса", n: 63, sh: "pravila.html?only=pisanje",
     m: "č или ć, đ или dž, «пишется как слышится» (sladak → slatka), большая буква, слитно или раздельно, запятые." },
+  { f: "recnik.html#freq", k: "reci", g: "s1", words: true, t: "Учить слова", d: "1202 частых слов из тестов, наборы по 20",
+    m: "Слова, которые встречаются в тестах, от самых частых в живом сербском к более редким (je, ne, se, sam, šta, kako…). Учишь набор из 20 слов: перевод в обе стороны и написать самому, у каждого слова пример из тестов. Выученные слова видны здесь и в словаре на вкладке «Частые слова»." },
   { f: "biti-quiz.html", k: "biti", g: "s1", t: "Глагол biti", d: "sam, si, je, smo, ste, su · 95 вопросов", n: 95, sh: "pravila.html?only=biti",
     m: "Настоящее время глагола «быть»: утверждение (Ja sam student), отрицание (nisam, nisi), вопросы и краткие ответы (Da li si…? Jesi li…? Jesam.), куда ставить sam и je. Можно выбрать одну тему." },
   { f: "glagoli-quiz.html", k: "glagoli", g: "s1", t: "Глаголы по лицам", d: "radim, radiš, radi… · 61 вопрос + «Все лица»: 45 глаголов", n: 61, sh: "pravila.html?only=glagoli",
@@ -199,7 +201,15 @@ const GROUPS = [
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const read = k => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
 // Progress the quizzes store: "<k>-progress" while a run is unfinished, "<k>-progress:done" after a full run
+// «Учить слова»: words learned (3 right answers in a row) from "srpski-freq-words", written by recnik.html
+function wordsLearned() { const p = read("srpski-freq-words") || {}; return Object.values(p).filter(v => v && v.box >= 3).length; }
+const wordsTotal = x => +(x.d.match(/\d+/) || [0])[0];
+const isDone = x => x.words ? wordsLearned() >= wordsTotal(x) : !!((read(x.k + "-progress:done") || {}).n);
 function progHTML(x) {
+  if (x.words) {
+    const k = wordsLearned(), n = wordsTotal(x);
+    return k ? `<span class="prog go"><span class="bar"><i style="width:${Math.round(k / n * 100)}%"></i></span>Выучено ${k} из ${n} слов</span>` : "";
+  }
   const p = read(x.k + "-progress"), d = read(x.k + "-progress:done");
   if (p && Array.isArray(p.q) && p.i > 0 && p.i < p.q.length) {
     const pct = Math.round(p.i / p.q.length * 100);
@@ -228,7 +238,7 @@ function rowHTML(x, i, isNew, num) {
     <div class="trow${x.mix ? " mix" : ""}">
       <div class="tl"><a class="tt" href="${x.f}">${num ? num + ". " : ""}${esc(x.t)}${isNew && x.k === "pisanje" ? `<span class="start">начни отсюда</span>` : ""}</a><span class="d">${esc(x.d)}</span>${progHTML(x)}
         ${x.m ? `<details class="more"><summary>Подробнее</summary><p>${esc(x.m)}</p></details>` : ""}</div>
-      <button type="button" class="shb" data-i="${i}">📋 ${esc(x.sht || "Шпаргалка")}</button>
+      ${x.sh ? `<button type="button" class="shb" data-i="${i}">📋 ${esc(x.sht || "Шпаргалка")}</button>` : ""}
     </div>`;
 }
 function renderTopics() {
@@ -237,7 +247,7 @@ function renderTopics() {
   let num = 0; // topics are numbered 1…N in study order, simple → complex
   const groups = GROUPS.map(([gk, title]) => {
     const items = TOPICS.map((x, i) => [x, i]).filter(([x]) => x.g === gk);
-    const done = items.filter(([x]) => { const d = read(x.k + "-progress:done"); return d && d.n; }).length;
+    const done = items.filter(([x]) => isDone(x)).length;
     const allDone = done === items.length;
     return `<section class="grp"><div class="grp-h"><span>${title}</span><span class="grp-p${allDone ? " done" : ""}">${allDone ? "✓ " : ""}${done} из ${items.length} пройдено</span></div>${items.map(([x, i]) => rowHTML(x, i, isNew, ++num)).join("")}</section>`;
   }).join("");
