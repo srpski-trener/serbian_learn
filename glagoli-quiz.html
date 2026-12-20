@@ -106,6 +106,10 @@ td.f b { color: var(--accent); font-weight: 500; }
 .fb.no h3 { color: var(--bad); }
 .fb p { margin: 0; }
 .fb code { font-family: var(--mono); font-size: 0.92em; }
+.fb .right-ans { background: var(--good-soft); border: 1.5px solid var(--good); border-radius: 10px; padding: 8px 12px; color: var(--ink); }
+.fb .right-ans p { margin: 0.2em 0; }
+.fb .right-ans .ra-h { color: var(--good); font-weight: 700; }
+.fb code.good { background: var(--good-soft); color: var(--good); border-radius: 6px; padding: 0 5px; }
 
 .actions { display: flex; gap: 10px; flex-wrap: wrap; }
 .btn { font: inherit; font-weight: 700; padding: 11px 20px; border-radius: 10px; border: none; cursor: pointer; background: var(--accent); color: var(--surface); }
@@ -1207,6 +1211,43 @@ function diacNote(right, typed) {
   const list = pairs.length ? ` ${pairs.map(([x, y]) => `<code>${esc(x)}</code> → <code>${esc(y)}</code>`).join(", ")}` : "";
   return `<p>Почти! Ошибка только в буквах с хвостиками (č, ć, đ, dž, š, ž):${list}. Без них или с другим хвостиком это другое слово, поэтому ответ не засчитан.</p>`;
 }
+// Every wrong word of a typed answer (radio → radi, banki → banci): compare word by word with the closest right variant
+function wordsNote(variants, typed) {
+  const b = typed.split(" ");
+  const diff = right => {
+    const a = normType(right).split(" "), n = a.length, m = b.length;
+    const L = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+    for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--)
+      L[i][j] = a[i] === b[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+    const out = [];
+    let i = 0, j = 0, miss = [], extra = [];
+    const flush = () => {
+      const k = Math.min(miss.length, extra.length);
+      for (let t = 0; t < k; t++) out.push({ x: extra[t], y: miss[t] });
+      miss.slice(k).forEach(y => out.push({ y }));
+      extra.slice(k).forEach(x => out.push({ x }));
+      miss = []; extra = [];
+    };
+    while (i < n || j < m) {
+      if (i < n && j < m && a[i] === b[j]) { flush(); i++; j++; }
+      else if (j < m && (i >= n || L[i][j + 1] >= L[i + 1][j])) extra.push(b[j++]);
+      else miss.push(a[i++]);
+    }
+    flush();
+    return out;
+  };
+  const best = variants.map(diff).reduce((p, c) => c.length < p.length ? c : p);
+  if (!best.length) return "";
+  const hint = (x, y) => {
+    if (stripD(x) === stripD(y)) return " (буквы с хвостиками)";
+    const m = x.match(/^(.+)([kgh])i$/), r = { k: "c", g: "z", h: "s" };
+    if (m && y === m[1] + r[m[2]] + "i") return ` (местный падеж: ${m[2]} → ${r[m[2]]} перед -i)`;
+    return "";
+  };
+  const items = best.map(d => d.x && d.y ? `<code>${esc(d.x)}</code> → <code>${esc(d.y)}</code>${hint(d.x, d.y)}`
+    : d.y ? `не хватает <code>${esc(d.y)}</code>` : `лишнее <code>${esc(d.x)}</code>`);
+  return `<p>${items.length > 1 ? `Ошибки в ${items.length} словах` : "Ошибка в слове"}: ${items.join("; ")}.</p>`;
+}
 function checkType(q) {
   if (answered) return;
   const inp = document.getElementById("tin"), raw = inp.value.trim(), u = normType(raw);
@@ -1216,7 +1257,9 @@ function checkType(q) {
   const hit = q.a.findIndex(x => normType(x) === u);
   const dHit = hit < 0 ? q.a.findIndex(x => stripD(normType(x)) === stripD(u)) : -1;
   const ok = hit >= 0, shown = ok ? q.a[hit] : q.a[0];
-  const isCyr = /[а-шђјљњћџ]/i.test(raw);
+  // script of the answer = the one most letters are in (a stray Cyrillic «а» from a Russian keyboard must not flip it)
+  const nCyr = (raw.match(/[а-шђјљњћџ]/gi) || []).length, nLat = (raw.match(/[a-zčćđšž]/gi) || []).length;
+  const isCyr = nCyr > nLat;
   const typedScr = isCyr ? "cyr" : "lat";
   qScript[idx] = typedScr;
   const dualHTML = x => isCyr
@@ -1228,7 +1271,7 @@ function checkType(q) {
   document.getElementById("tact").hidden = true;
   document.getElementById("parse").innerHTML = breakdownHTML(shown, q.g);
   const others = q.a.filter(x => x !== shown).slice(0, 3);
-  const alt = others.length ? `<p>Можно и так: ${others.map(x => `<code>${stressHTML(x, null, false)}</code>`).join(", ")}</p>` : "";
+  const alt = others.length ? `<p><span class="ra-h">Можно и так:</span> ${others.map(dualHTML).join("; ")}</p>` : "";
   let html;
   if (ok) {
     correct++;
@@ -1236,7 +1279,7 @@ function checkType(q) {
     html = `<div class="fb ok"><h3>Верно!</h3>${note}${alt}</div>`;
   } else {
     misses.push(q);
-    html = `<div class="fb no"><h3>Не совсем</h3>${dHit >= 0 ? diacNote(q.a[dHit], u) : ""}<p>Правильно: ${dualHTML(q.a[0])}</p>${alt}${q.lica ? licaWhy(q, u) : ""}${q.n ? `<p>${q.n}</p>` : ""}${clipNote(q.a[0])}</div>`;
+    html = `<div class="fb no"><h3>Не совсем</h3>${dHit >= 0 ? diacNote(q.a[dHit], u) : wordsNote(q.a, u)}<div class="right-ans"><p><span class="ra-h">Правильно:</span> ${dualHTML(q.a[0])}</p>${alt}</div>${q.lica ? licaWhy(q, u) : ""}${q.n ? `<p>${q.n}</p>` : ""}${clipNote(q.a[0])}</div>`;
   }
   const last = idx === queue.length - 1;
   document.getElementById("fb").innerHTML = html;
@@ -1246,6 +1289,7 @@ function checkType(q) {
   applyScript(app, typedScr);
   if (last) { clearProg(); try { localStorage.setItem("srpski-last", JSON.stringify({ k: PROG_KEY.replace(/-progress$/, ""), i: queue.length, n: queue.length })); } catch (e) {} } else saveProg(idx + 1);
   showVerdict();
+  applyScript(document.getElementById("fb"), typedScr); // cheat-sheet buttons follow the answer's script too
   nb.focus({ preventScroll: true });
 }
 
@@ -1291,15 +1335,15 @@ function explain(q, i) {
   let h = "";
   if (q.k === "end") {
     const ci = CLS[q.c].indexOf(opts[i].slice(1));
-    h += `<p>Правильно: <code>${esc(formOf(q, q.pi))}</code>, потому что ${subjOf(q)}.</p>`;
+    h += `<p>Правильно: <code class="good">${esc(formOf(q, q.pi))}</code>, потому что ${subjOf(q)}.</p>`;
     h += `<p><code>${esc(formOf(q, ci))}</code> это форма для «${CLS[q.c].map((e, j) => e === CLS[q.c][ci] ? WHO_T[j] : null).filter(Boolean).join(" и ")}».</p>`;
     if (!q.n) h += `<p>${q.v}: ${CLS[q.c].map((e, j) => q.st + e).join(", ")}.</p>`;
   } else if (q.k === "pron") {
     const verb = formOf(q, q.pi);
-    h += `<p>Правильно: <code>${esc(opts[right])}</code>. Окончание <b>-${CLS[q.c][q.pi]}</b> в <code>${esc(verb)}</code> бывает только у «${RU_P[q.pi]}».</p>`;
+    h += `<p>Правильно: <code class="good">${esc(opts[right])}</code>. Окончание <b>-${CLS[q.c][q.pi]}</b> в <code>${esc(verb)}</code> бывает только у «${RU_P[q.pi]}».</p>`;
     h += `<p>Для «${PRON[i]}» было бы <code>${esc(formOf(q, i))}</code>.</p>`;
   } else {
-    h += `<p>Правильно: <code>${esc(opts[right])}</code>, потому что ${subjOf(q)}.</p>`;
+    h += `<p>Правильно: <code class="good">${esc(opts[right])}</code>, потому что ${subjOf(q)}.</p>`;
     h += `<p><code>${esc(opts[i])}</code> это форма для «${personsOfFull(q, opts[i])}».</p>`;
   }
   if (q.n) h += `<p>${q.n}</p>`;
