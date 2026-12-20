@@ -2,7 +2,7 @@
 """Rebuild the «Частые слова» list in recnik.html (block between FREQ-DATA START / END).
 
 Words = entries of the shared LEX that appear in the Serbian frequency list, most frequent first.
-No new words: only words that the quizzes already have (LEX), each with the shortest quiz
+The script adds no words itself: only words of LEX, each with the shortest quiz
 sentence that contains it as an example (sentence + its Russian translation from the quiz).
 
 Frequency list: FrequencyWords by Hermit Dave (OpenSubtitles 2018, Serbian, CC BY-SA 4.0):
