@@ -106,6 +106,10 @@ td.f b { color: var(--accent); font-weight: 500; }
 .fb.no h3 { color: var(--bad); }
 .fb p { margin: 0; }
 .fb code { font-family: var(--mono); font-size: 0.92em; }
+.fb .right-ans { background: var(--good-soft); border: 1.5px solid var(--good); border-radius: 10px; padding: 8px 12px; color: var(--ink); }
+.fb .right-ans p { margin: 0.2em 0; }
+.fb .right-ans .ra-h { color: var(--good); font-weight: 700; }
+.fb code.good { background: var(--good-soft); color: var(--good); border-radius: 6px; padding: 0 5px; }
 
 .actions { display: flex; gap: 10px; flex-wrap: wrap; }
 .btn { font: inherit; font-weight: 700; padding: 11px 20px; border-radius: 10px; border: none; cursor: pointer; background: var(--accent); color: var(--surface); }
@@ -1216,7 +1220,9 @@ function checkType(q) {
   const hit = q.a.findIndex(x => normType(x) === u);
   const dHit = hit < 0 ? q.a.findIndex(x => stripD(normType(x)) === stripD(u)) : -1;
   const ok = hit >= 0, shown = ok ? q.a[hit] : q.a[0];
-  const isCyr = /[а-шђјљњћџ]/i.test(raw);
+  // script of the answer = the one most letters are in (a stray Cyrillic «а» from a Russian keyboard must not flip it)
+  const nCyr = (raw.match(/[а-шђјљњћџ]/gi) || []).length, nLat = (raw.match(/[a-zčćđšž]/gi) || []).length;
+  const isCyr = nCyr > nLat;
   const typedScr = isCyr ? "cyr" : "lat";
   qScript[idx] = typedScr;
   const dualHTML = x => isCyr
@@ -1228,7 +1234,7 @@ function checkType(q) {
   document.getElementById("tact").hidden = true;
   document.getElementById("parse").innerHTML = breakdownHTML(shown, q.g);
   const others = q.a.filter(x => x !== shown).slice(0, 3);
-  const alt = others.length ? `<p>Можно и так: ${others.map(x => `<code>${stressHTML(x, null, false)}</code>`).join(", ")}</p>` : "";
+  const alt = others.length ? `<p><span class="ra-h">Можно и так:</span> ${others.map(dualHTML).join("; ")}</p>` : "";
   let html;
   if (ok) {
     correct++;
@@ -1236,7 +1242,7 @@ function checkType(q) {
     html = `<div class="fb ok"><h3>Верно!</h3>${note}${alt}</div>`;
   } else {
     misses.push(q);
-    html = `<div class="fb no"><h3>Не совсем</h3>${dHit >= 0 ? diacNote(q.a[dHit], u) : ""}<p>Правильно: ${dualHTML(q.a[0])}</p>${alt}${q.lica ? licaWhy(q, u) : ""}${q.n ? `<p>${q.n}</p>` : ""}${clipNote(q.a[0])}</div>`;
+    html = `<div class="fb no"><h3>Не совсем</h3>${dHit >= 0 ? diacNote(q.a[dHit], u) : ""}<div class="right-ans"><p><span class="ra-h">Правильно:</span> ${dualHTML(q.a[0])}</p>${alt}</div>${q.lica ? licaWhy(q, u) : ""}${q.n ? `<p>${q.n}</p>` : ""}${clipNote(q.a[0])}</div>`;
   }
   const last = idx === queue.length - 1;
   document.getElementById("fb").innerHTML = html;
@@ -1246,6 +1252,7 @@ function checkType(q) {
   applyScript(app, typedScr);
   if (last) { clearProg(); try { localStorage.setItem("srpski-last", JSON.stringify({ k: PROG_KEY.replace(/-progress$/, ""), i: queue.length, n: queue.length })); } catch (e) {} } else saveProg(idx + 1);
   showVerdict();
+  applyScript(document.getElementById("fb"), typedScr); // cheat-sheet buttons follow the answer's script too
   nb.focus({ preventScroll: true });
 }
 
@@ -1291,15 +1298,15 @@ function explain(q, i) {
   let h = "";
   if (q.k === "end") {
     const ci = CLS[q.c].indexOf(opts[i].slice(1));
-    h += `<p>Правильно: <code>${esc(formOf(q, q.pi))}</code>, потому что ${subjOf(q)}.</p>`;
+    h += `<p>Правильно: <code class="good">${esc(formOf(q, q.pi))}</code>, потому что ${subjOf(q)}.</p>`;
     h += `<p><code>${esc(formOf(q, ci))}</code> это форма для «${CLS[q.c].map((e, j) => e === CLS[q.c][ci] ? WHO_T[j] : null).filter(Boolean).join(" и ")}».</p>`;
     if (!q.n) h += `<p>${q.v}: ${CLS[q.c].map((e, j) => q.st + e).join(", ")}.</p>`;
   } else if (q.k === "pron") {
     const verb = formOf(q, q.pi);
-    h += `<p>Правильно: <code>${esc(opts[right])}</code>. Окончание <b>-${CLS[q.c][q.pi]}</b> в <code>${esc(verb)}</code> бывает только у «${RU_P[q.pi]}».</p>`;
+    h += `<p>Правильно: <code class="good">${esc(opts[right])}</code>. Окончание <b>-${CLS[q.c][q.pi]}</b> в <code>${esc(verb)}</code> бывает только у «${RU_P[q.pi]}».</p>`;
     h += `<p>Для «${PRON[i]}» было бы <code>${esc(formOf(q, i))}</code>.</p>`;
   } else {
-    h += `<p>Правильно: <code>${esc(opts[right])}</code>, потому что ${subjOf(q)}.</p>`;
+    h += `<p>Правильно: <code class="good">${esc(opts[right])}</code>, потому что ${subjOf(q)}.</p>`;
     h += `<p><code>${esc(opts[i])}</code> это форма для «${personsOfFull(q, opts[i])}».</p>`;
   }
   if (q.n) h += `<p>${q.n}</p>`;

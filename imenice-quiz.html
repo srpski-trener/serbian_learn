@@ -101,6 +101,10 @@ td.f { font-family: var(--mono); font-size: 0.95rem; color: var(--accent); }
 .fb.no h3 { color: var(--bad); }
 .fb p { margin: 0; }
 .fb code { font-family: var(--mono); font-size: 0.92em; }
+.fb .right-ans { background: var(--good-soft); border: 1.5px solid var(--good); border-radius: 10px; padding: 8px 12px; color: var(--ink); }
+.fb .right-ans p { margin: 0.2em 0; }
+.fb .right-ans .ra-h { color: var(--good); font-weight: 700; }
+.fb code.good { background: var(--good-soft); color: var(--good); border-radius: 6px; padding: 0 5px; }
 
 .actions { display: flex; gap: 10px; flex-wrap: wrap; }
 .btn {
@@ -1171,7 +1175,9 @@ function checkType(q) {
   const hit = q.a.findIndex(x => normType(x) === u);
   const dHit = hit < 0 ? q.a.findIndex(x => stripD(normType(x)) === stripD(u)) : -1;
   const ok = hit >= 0, shown = ok ? q.a[hit] : q.a[0];
-  const isCyr = /[а-шђјљњћџ]/i.test(raw);
+  // script of the answer = the one most letters are in (a stray Cyrillic «а» from a Russian keyboard must not flip it)
+  const nCyr = (raw.match(/[а-шђјљњћџ]/gi) || []).length, nLat = (raw.match(/[a-zčćđšž]/gi) || []).length;
+  const isCyr = nCyr > nLat;
   const typedScr = isCyr ? "cyr" : "lat";
   qScript[idx] = typedScr;
   const dualHTML = x => isCyr
@@ -1183,7 +1189,7 @@ function checkType(q) {
   document.getElementById("tact").hidden = true;
   document.getElementById("parse").innerHTML = breakdownHTML(shown, q.g);
   const others = q.a.filter(x => x !== shown).slice(0, 3);
-  const alt = others.length ? `<p>Можно и так: ${others.map(x => `<code>${stressHTML(x, null, false)}</code>`).join(", ")}</p>` : "";
+  const alt = others.length ? `<p><span class="ra-h">Можно и так:</span> ${others.map(dualHTML).join("; ")}</p>` : "";
   let html;
   if (ok) {
     correct++;
@@ -1192,7 +1198,7 @@ function checkType(q) {
   } else {
     misses.push(q);
     const dNote = dHit >= 0 ? diacNote(q.a[dHit], u) : "";
-    html = `<div class="fb no"><h3>Не совсем</h3>${dNote}<p>Правильно: ${dualHTML(q.a[0])}</p>${alt}${q.n ? `<p>${q.n}</p>` : ""}${clipNote(q.a[0])}</div>`;
+    html = `<div class="fb no"><h3>Не совсем</h3>${dNote}<div class="right-ans"><p><span class="ra-h">Правильно:</span> ${dualHTML(q.a[0])}</p>${alt}</div>${q.n ? `<p>${q.n}</p>` : ""}${clipNote(q.a[0])}</div>`;
   }
   const last = idx === queue.length - 1;
   document.getElementById("fb").innerHTML = html;
@@ -1202,6 +1208,7 @@ function checkType(q) {
   applyScript(app, typedScr);
   if (last) { clearProg(); try { localStorage.setItem("srpski-last", JSON.stringify({ k: PROG_KEY.replace(/-progress$/, ""), i: queue.length, n: queue.length })); } catch (e) {} } else saveProg(idx + 1);
   showVerdict();
+  applyScript(document.getElementById("fb"), typedScr); // cheat-sheet buttons follow the answer's script too
   nb.focus({ preventScroll: true });
 }
 
