@@ -46,7 +46,7 @@ module.exports = { STAGES: { 1: "…", 2: "…" }, ITEMS: [
 ## 5. Зарегистрировать везде
 
 - `tools/pages.py`: `QUIZZES["<key>"] = "<key>-quiz.html"` и `GENERATED["<key>-quiz.html"] = "build-quizzes.js"`.
-- `index.html`: строка в `TOPICS` с полем рубрики `g: "verbs" | "cases" | "phrase" | "life"` (подробности в `skills/serbian-home-page`), число вопросов в `d` и `n`, и «всего N» у строки микса.
+- `index.html`: строка в `TOPICS` с полем шага `g: "s1" | "s2" | "s3" | "s4"` на своём месте по сложности (подробности в `skills/serbian-home-page`), число вопросов в `d` и `n`, и «всего N» у строки микса.
 - `tools/src/build-pravila.js`: элемент `SECTIONS` `["<key>", "Название", body("<key>-quiz.html"), "<key>-quiz.html"]`.
 - `tools/src/build-ucebnik.js`: `Q.<key>` и ключ в нужных уроках (`skills/serbian-textbook-map`).
 - `README.md`: строка о тесте с числом вопросов.
